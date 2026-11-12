@@ -1,0 +1,49 @@
+<mujoco model="test_bot">
+  <!-- Minimal cart-pole / inverted pendulum for Domain 200 physics testing -->
+  <option timestep="0.02" gravity="0 0 -9.81" iterations="50" solver="Newton"/>
+
+  <default>
+    <joint damping="0.1" frictionloss="0.01"/>
+    <geom type="capsule" rgba="0.7 0.7 0.7 1" contype="1" conaffinity="1"/>
+    <motor ctrlrange="-10 10" ctrllimited="true"/>
+  </default>
+
+  <worldbody>
+    <!-- Ground plane -->
+    <geom name="ground" type="plane" size="5 5 0.1" rgba="0.2 0.2 0.2 1"/>
+
+    <!-- Cart body (slides along x-axis) -->
+    <body name="cart" pos="0 0 0.2">
+      <geom name="cart_geom" type="box" size="0.2 0.15 0.1" rgba="0.3 0.5 0.8 1" mass="1.0"/>
+      <joint name="cart_slider" type="slide" axis="1 0 0" limited="true" range="-2.4 2.4"/>
+
+      <!-- Pole body (hinge at top of cart) -->
+      <body name="pole" pos="0 0 0.15">
+        <geom name="pole_geom" type="capsule" fromto="0 0 0 0 0 0.6" size="0.04" rgba="0.9 0.3 0.3 1" mass="0.1"/>
+        <joint name="pole_hinge" type="hinge" axis="0 1 0" limited="false"/>
+        <site name="pole_tip" pos="0 0 0.6" size="0.02"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- Motor driving the cart slider -->
+    <motor name="cart_motor" joint="cart_slider" gear="10"/>
+    <!-- Optional motor on pole hinge (for testing) -->
+    <motor name="pole_motor" joint="pole_hinge" gear="1"/>
+  </actuator>
+
+  <sensor>
+    <!-- Cart state -->
+    <jointpos name="cart_pos" joint="cart_slider"/>
+    <jointvel name="cart_vel" joint="cart_slider"/>
+    <!-- Pole state -->
+    <jointpos name="pole_pos" joint="pole_hinge"/>
+    <jointvel name="pole_vel" joint="pole_hinge"/>
+
+  </sensor>
+
+  <keyframe>
+    <key name="upright" qpos="0 0.01" qvel="0 0"/>
+  </keyframe>
+</mujoco>
