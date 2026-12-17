@@ -1,0 +1,34 @@
+W1217 19:08:43.724000 20555 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1217 19:08:43.761000 20555 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading base=unsloth/Qwen3-4B-Instruct-2507 adapter=/content/szm_ai_training_v2/checkpoints/adapters/v0001_7f9f2e59 max_seq_len=768
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+Unsloth: xformers does not load with torch 2.14.1+cu130, using PyTorch attention (UNSLOTH_ENABLE_LOGGING=1 for the fix).
+🦥 Unsloth Zoo will now patch everything to make training faster!
+==((====))==  Unsloth 2026.12.10: Fast Qwen3 patching. Transformers: 5.18.0.
+   \\   /|    Tesla T4. Num GPUs = 1. Max memory: 14.563 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.14.1+cu130. CUDA: 7.5. CUDA Toolkit: 13.0. Triton: 3.8.0
+\        /    Bfloat16 = FALSE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:00<05:00,  1.32it/s]Loading weights:  15%|█▍        | 58/398 [00:00<00:04, 83.16it/s]Loading weights:  20%|█▉        | 79/398 [00:01<00:03, 83.32it/s]Loading weights:  30%|███       | 121/398 [00:01<00:02, 137.79it/s]Loading weights:  42%|████▏     | 166/398 [00:01<00:01, 195.80it/s]Loading weights:  53%|█████▎    | 212/398 [00:01<00:00, 247.06it/s]Loading weights:  64%|██████▍   | 254/398 [00:01<00:00, 286.37it/s]Loading weights:  74%|███████▍  | 295/398 [00:01<00:00, 314.75it/s]Loading weights:  85%|████████▌ | 339/398 [00:01<00:00, 347.11it/s]Loading weights:  95%|█████████▌| 380/398 [00:02<00:00, 252.65it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 182.45it/s]
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+[energy] FINAL: 75 Wh
+[clearance] FINAL: 0.24 mm
+[thermal] FINAL: 45 K
+[sampling] FINAL: 125 Hz
+[force_balance] FINAL: 300 N
+[mass_flow] FINAL: 12 kg/s
+[interval] FINAL: PASS
+[reject] FINAL: FAIL
+[insufficient] FINAL: INSUFFICIENT
+[traceability] FINAL: HOLD
+Saved evaluation report: /content/szm_ai_training_v2/eval/v0001.json

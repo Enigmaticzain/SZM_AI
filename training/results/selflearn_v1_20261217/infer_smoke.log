@@ -1,0 +1,16 @@
+W1217 19:10:23.361000 21051 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1217 19:10:23.413000 21051 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Using promoted adapter v0001: /content/szm_ai_training_v2/checkpoints/adapters/v0001_7f9f2e59
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+Unsloth: xformers does not load with torch 2.14.1+cu130, using PyTorch attention (UNSLOTH_ENABLE_LOGGING=1 for the fix).
+🦥 Unsloth Zoo will now patch everything to make training faster!
+==((====))==  Unsloth 2026.12.10: Fast Qwen3 patching. Transformers: 5.18.0.
+   \\   /|    Tesla T4. Num GPUs = 1. Max memory: 14.563 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.14.1+cu130. CUDA: 7.5. CUDA Toolkit: 13.0. Triton: 3.8.0
+\        /    Bfloat16 = FALSE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:01<06:55,  1.05s/it]Loading weights:  12%|█▏        | 49/398 [00:01<00:05, 58.54it/s]Loading weights:  20%|█▉        | 78/398 [00:01<00:05, 56.25it/s]Loading weights:  31%|███▏      | 125/398 [00:01<00:02, 102.31it/s]Loading weights:  42%|████▏     | 168/398 [00:01<00:01, 147.45it/s]Loading weights:  54%|█████▍    | 214/398 [00:01<00:00, 198.46it/s]Loading weights:  66%|██████▌   | 262/398 [00:02<00:00, 247.98it/s]Loading weights:  76%|███████▌  | 302/398 [00:02<00:00, 278.63it/s]Loading weights:  88%|████████▊ | 350/398 [00:02<00:00, 323.52it/s]Loading weights:  98%|█████████▊| 392/398 [00:02<00:00, 169.98it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 140.52it/s]
+Both `max_new_tokens` (=128) and `max_length`(=262144) seem to have been set. `max_new_tokens` will take precedence. Please refer to the documentation for more information. (https://huggingface.co/docs/transformers/main/en/main_classes/text_generation)
+FINAL: 75 Wh
+Energy = power x time = 180 W x 25 min = 180 W x 25/60 h = 75 Wh.

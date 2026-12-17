@@ -45,8 +45,10 @@ inbox notes ──ingest.py──▶ data/engineering_corpus.jsonl (append-only,
 | `promote_adapter.py` | Applies the gate and records `promoted` / `rejected` without deleting artifacts |
 | `evaluate_adapter.py` | Runs base/candidate generation on the benchmark (GPU) |
 | `infer.py` | Inference using the latest promoted adapter; explicit `--adapter`/`--no-adapter` overrides |
+| `build_selflearn_seed.py` | Deterministic generator for the curated 92-row Q/A seed drills (`selflearn_seed_inbox/engineering_qa_seed.jsonl`) |
 | `tests/test_selflearn.py` | CPU-only stdlib/unittest suite (no torch/unsloth needed) |
-| `selflearn_seed_inbox/` | Six authored seed engineering notes for pipeline testing; not "recovered" data |
+| `selflearn_seed_inbox/` | Six authored seed engineering notes plus the curated 92-row Q/A seed; smoke-test data, not "recovered" data |
+| `results/selflearn_v1_20261217/` | Preserved reports, logs, registry/gate metadata, and README from the 2026-12-17 T4 run (no weights) |
 
 ### Promotion gate
 
@@ -125,9 +127,25 @@ To continue from an existing adapter, pass `--init-adapter <adapter_dir>` to `co
 - Training writes versioned adapter directories and registers candidates; inference only auto-loads promoted adapters.
 - Threshold/acceptance decisions are separate from training loss and are unit-tested on CPU.
 
-## Current status (2026-12-17)
+### Corrected training target and seed format (2026-12-17)
 
-- Local pipeline implemented and **CPU-only tests pass** (18 tests). Seed ingestion accepts 6/6 notes; replay split is 4 train / 2 eval by source file.
-- No remote self-learning training/evaluation run has been executed yet after this rewrite.
-- The fresh Colab T4 runtime had 15.5 GB free VRAM but old `/content` artifacts and packages (`unsloth`, `trl`, `bitsandbytes`) were absent after the runtime reset. Earlier Qwen3/Qwen2.5 adapters that lived only in `/content` were not persisted and are not in GitHub.
-- `acceptance_benchmark_v1.json` is a reconstruction of the rubric in `ENGINEERING_BENCHMARK_V1.md`; the original ephemeral `benchmark-v1.json` was lost in the reset. Treat this as a rebuilt acceptance gate, not the byte-identical original.
+- Earlier v3 candidates produced collapsed one-line answers and scored 0/10 under the strict scorer. Root cause: rendering the assistant turn through the Qwen3 chat template wrapped the completion in thinking-template tokens, so training targets did not match the plain `FINAL: ...` completion seen at inference.
+- `continual_train.py` now builds the prompt with the chat template and encodes the completion directly with `tokenizer.encode(completion, add_special_tokens=False)` plus EOS; labels still mask the prompt tokens.
+- `build_selflearn_seed.py` regenerates all drills so the first line is only the answer/disposition (`60 Wh`, `PASS`, `INSUFFICIENT`, etc.) and the explanation starts on the next line. `tests/test_selflearn.py` enforces both target alignment and seed first-line format.
+
+## Run record (2026-12-17, Colab Tesla T4)
+
+Executed on the connected T4 in fresh work dir `/content/szm_ai_training_v2`; old `/content/szm_ai_training` was left untouched. Small artifacts are preserved under `training/results/selflearn_v1_20261217/` (see its README for checksums and full metadata).
+
+- **Local checks:** 21/21 CPU-only tests pass.
+- **Ingest:** corrected 92-row curated seed (SHA-256 `b307f5fec2e0431648ea26f4661be10b1c855701568d8b28042e82842cf0439b`) plus seed notes → 98 records appended, 0 rejected, corpus SHA-256 `7f9f2e59abf89d3c58f7a6de981849392ac14302b6d3f27616c36ce196a7edd6`.
+- **Replay:** `replay_7f9f2e59abf8` has 96 train / 2 eval records, split by source file (`drag_calc.txt`, `lift_calc.txt` held out).
+- **Training:** `unsloth/Qwen3-4B-Instruct-2507`, 2 epochs, lr 5e-5, grad_accum 4, max_seq_len 768, 48 steps, 164.77 s, train_loss `1.483907924965024`; adapter `v0001_7f9f2e59` (143,634,555 bytes).
+- **Acceptance (reconstructed v1, SHA-256 `240ab8167422983d704312c27e546dd08a10df379e9c256b84fc431ccc70bbaa`, strict):**
+  - Base: **7/10** — fails `energy`, `interval`, `reject`.
+  - Candidate `v0001`: **9/10** — fixes `energy` and `reject`, still fails `interval`; guards pass without regression. It emits `FINAL: PASS` for `interval` although its own explanation notes the interval is not fully contained (correct answer is `REVIEW`).
+- **Promotion:** gate promoted `v0001_7f9f2e59` at 2026-12-17T19:09:42Z (gain +2, no guard regressions); registry status `promoted`.
+- **Inference smoke:** default `infer.py` auto-loaded the promoted adapter and answered:
+  `FINAL: 75 Wh` / `Energy = power x time = 180 W x 25 min = 180 W x 25/60 h = 75 Wh.`
+- **Weight backup limitation:** the adapter weights exist only in ephemeral `/content/szm_ai_training_v2/checkpoints/adapters/v0001_7f9f2e59`. `/content/drive` was not mounted and no Drive/HF/GitHub credentials were available in the runtime, so weights are **not** durably backed up; only reports/logs/metadata are in GitHub. Earlier adapters remain only in prior ephemeral locations and are not assumed present.
+- **Benchmark caveat:** `acceptance_benchmark_v1.json` is a reconstruction of the rubric in `ENGINEERING_BENCHMARK_V1.md`; the original ephemeral `benchmark-v1.json` was lost in a runtime reset.
