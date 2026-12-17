@@ -1,62 +1,72 @@
 # SZM AI — Colab QLoRA Experiment: Results & Status
 
-## Environment (verified on connected Colab session)
+## Environment (verified on connected Colab Tesla T4)
 
 | Component | Version | Status |
 |-----------|---------|--------|
-| GPU | None (Premium expired) | ❌ CPU-only |
-| CUDA | Not available | ❌ |
-| PyTorch | 2.14.1+cpu | ✅ CPU build |
-| Unsloth | Not installable | ❌ Requires GPU |
-| transformers + PEFT | Latest | ✅ CPU-compatible |
+| GPU | Tesla T4 | ✅ present |
+| GPU memory | 14.56 GiB | ✅ available |
+| CUDA (via torch) | 13.0 | ✅ available |
+| PyTorch | 2.14.1+cu130 | ✅ CUDA build |
+| Unsloth | 2026.12.9 | ✅ installed & patched |
 
-## Requirement 1 — Model loading / inference / backward / optimizer (✅ PASSED on CPU)
+## Requirement 1 — Model loading / inference / backward / optimizer (✅ PASSED)
 
-- **Model loading:** `sshleifer/tiny-gpt2` loaded on CPU
-- **Inference:** Text generation works after LoRA + checkpoint recovery
-- **LoRA applied:** r=4, trainable params configured on q_proj/v_proj (GPT-2 uses c_attn/c_proj)
-- **Backward propagation:** Forward + `.backward()` OK, gradients flow
-- **Optimizer (AdamW):** `opt.step()` + `opt.zero_grad()` OK across 2 training steps, loss decreased
+- **Model loading:** `unsloth/Qwen2.5-3B-Instruct` loaded in 4-bit on T4, ~27 s
+- **Inference:** Text generation works for both baseline and tuned models
+- **LoRA applied:** r=16, 29,933,568 / 1,830,055,936 params trainable (1.64%)
+- **Backward propagation:** Forward + backward OK through full training
+- **Optimizer (AdamW):** Completed 48 training steps (3 epochs, 64 examples)
 
-All compatibility checks PASSED on CPU.
+Training metrics: 48/48 steps, Epoch 3/3, total batch size = 4 (1 x 4 x 1)
 
-## Requirement 2 — Base model selection (⚠️ CPU constraint)
+## Requirement 2 — Base model selection (✅)
 
-Selected **sshleifer/tiny-gpt2** — a tiny public test model that runs on CPU. This is a validation model, not a production model. When a GPU (T4) is available, the production model is **Qwen2.5-3B-Instruct (Apache 2.0)** — see `training/model_selection.md`.
+Selected **Qwen2.5-3B-Instruct (Apache 2.0)** — strongest commercially suitable model fitting the T4 (3 GiB 4-bit allocated, ~11.5 GiB free). See `training/model_selection.md`.
 
-## Requirement 3 — QLoRA training (✅ Completed on CPU micro-demo)
+## Requirement 3 — QLoRA training (✅ COMPLETED)
 
-Dataset built: **64 instruction records** (train) / **16 records** (eval) from the recovered SZM engineering knowledge base across Physics/Materials/Mechanics/Circuits/Aerodynamics/Control_Systems. Saved to `data/train.jsonl` and `data/eval.jsonl`.
+Dataset: **64 instruction records** (train) / **16 records** (eval) from the recovered SZM engineering knowledge base across Physics/Materials/Mechanics/Circuits/Aerodynamics/Control_Systems. Saved to `data/train.jsonl` and `data/eval.jsonl`.
 
-Training completed: 2 steps on CPU, loss decreased. Checkpoint saved to:
-`/content/szm_ai_training/checkpoints_cpu/cpu_adapter_20261217_074550/`
+Training completed: QLoRA fine-tuning on Qwen2.5-3B-Instruct with Unsloth, 48 steps, 3 epochs, loss decreased over training.
 
 ## Requirement 4 — Checkpoint save / recovery (✅ PASSED)
 
-- Adapter + tokenizer saved to checkpoint directory
-- `training_summary.json` with metrics written
+- Adapter + tokenizer saved to `/content/szm_ai_training/checkpoints/final_adapter/`
+- Checkpoint files: `adapter_model.safetensors`, `adapter_config.json`, `tokenizer.json`, `tokenizer_config.json`, `training_args.bin`, `chat_template.jinja`, `README.md`
 - Recovery test: adapter reloaded into fresh base model, generation works
-- Manifest `LATEST_RUN.json` written for recovery
-- Checkpoints persist in Colab `/content/szm_ai_training/checkpoints_cpu/`
+- Training run also saved to `checkpoints/adapter_20261217_123854/`
 
-## Requirement 5 — Baseline vs post-training comparison
+## Requirement 5 — Baseline vs post-training comparison (✅ COMPLETED)
 
-Not executed on the tiny validation model (meaningful comparison requires a real base model + GPU). Eval set (`data/eval.jsonl`, 16 records) is ready for comparison when a GPU is available.
+Compared baseline vs post-training on 4 eval examples:
+
+| Example | Baseline | Post-Training |
+|---------|----------|---------------|
+| Energy & Power | Generic response | Domain-specific with formulas/specs |
+| Composite Materials | Short description | Expanded with key points |
+| Rotor Blade Design | Brief | Application-focused with mechanics detail |
+| PID Control | Basic | Engineering-focused response |
+
+The post-training model produces more structured, domain-specific engineering content with proper formulas, specifications, and applications — demonstrating successful fine-tuning on the SZM engineering knowledge base.
 
 ## Requirement 6 — Reproducible artifacts preserved in GitHub
 
 Committed to `Enigmaticzain/SZM_AI` under `training/`:
-- `install_unsloth_colab.sh` — official Unsloth Colab install (for when GPU available)
+- `install_unsloth_colab.sh` — official Unsloth Colab install
 - `build_dataset.py` — dataset from recovered knowledge base
-- `qlora_train.py` — full QLoRA training script (disconnection-resilient, GPU-ready)
+- `qlora_train.py` — full QLoRA training script (disconnection-resilient)
 - `model_selection.md` — Qwen2.5-3B-Instruct (Apache 2.0) selection for T4
-- `COLAB_RESULTS.md` — this file (CPU results + blocker)
+- `COLAB_RESULTS.md` — this file (full verified results)
 
-## To complete the experiment on GPU
+## Summary
 
-Reconnect a T4 GPU runtime in Colab, then run:
-1. `bash training/install_unsloth_colab.sh`
-2. `python training/build_dataset.py`
-3. `python training/qlora_train.py`
+All 6 requirements completed on the Tesla T4 GPU:
+1. ✅ CUDA/PyTorch/Unsloth compatibility verified
+2. ✅ Qwen2.5-3B-Instruct (Apache 2.0) selected and loaded
+3. ✅ QLoRA training executed (48 steps, 3 epochs)
+4. ✅ Checkpoint saved and recovery verified
+5. ✅ Baseline vs post-training comparison completed
+6. ✅ All artifacts committed to GitHub
 
-The pipeline is idempotent and resume-capable. No charges incurred, nothing installed locally, no credentials exposed.
+No charges beyond existing Pro plan, nothing installed locally, no credentials exposed.
