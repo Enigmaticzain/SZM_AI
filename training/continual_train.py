@@ -67,16 +67,16 @@ def build_tokenized_examples(records: list[dict], tokenizer, max_seq_len: int) -
                 add_generation_prompt=True,
             )
         )
-        full_ids = _as_id_list(
-            tokenizer.apply_chat_template(
-                [
-                    {"role": "user", "content": prompt},
-                    {"role": "assistant", "content": completion},
-                ],
-                tokenize=True,
-                add_generation_prompt=False,
-            )
-        )
+        # Build the target directly from the canonical completion text instead
+        # of re-rendering the full conversation through the chat template. Some
+        # templates (e.g. Qwen3 thinking template) wrap assistant messages in
+        # extra tokens, which would train on template artifacts rather than the
+        # FINAL: answer seen at generation time.
+        completion_ids = [int(token) for token in tokenizer.encode(completion, add_special_tokens=False)]
+        eos_id = getattr(tokenizer, "eos_token_id", None)
+        if eos_id is not None:
+            completion_ids.append(int(eos_id))
+        full_ids = list(prompt_ids) + completion_ids
         try:
             prepared = prepare_tokenized_ids(prompt_ids, full_ids, max_seq_len)
         except ValueError as exc:
@@ -256,7 +256,7 @@ def train(cfg: argparse.Namespace) -> dict:
         num_train_epochs=cfg.epochs,
         max_steps=cfg.max_steps,
         learning_rate=cfg.lr,
-        warmup_ratio=0.05,
+        warmup_steps=2,
         lr_scheduler_type="cosine",
         logging_steps=1,
         save_strategy=save_strategy,

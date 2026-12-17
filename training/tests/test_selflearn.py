@@ -13,6 +13,7 @@ TRAINING_DIR = Path(__file__).resolve().parent.parent
 if str(TRAINING_DIR) not in sys.path:
     sys.path.insert(0, str(TRAINING_DIR))
 
+import build_selflearn_seed  # noqa: E402
 import continual_train  # noqa: E402
 from ingest import ingest_inbox, is_useful_engineering, quality_reasons  # noqa: E402
 from prepare_replay import prepare_replay, split_by_source  # noqa: E402
@@ -250,6 +251,29 @@ class TokenizationTests(unittest.TestCase):
         self.assertEqual(build_completion("FINAL: 75 Wh"), "FINAL: 75 Wh")
 
 
+class SeedDatasetTests(unittest.TestCase):
+    def test_curated_seed_drills_put_only_answer_on_final_line(self):
+        numeric = build_selflearn_seed.numeric_drills()
+        self.assertEqual(len(numeric), 42)
+        for row in numeric:
+            first_line = row["output"].split("\n", 1)[0]
+            self.assertRegex(first_line, r"^-?\d+(?:\.\d+)? (?:Wh|K|Hz|N|kg/s|mm)$")
+            self.assertIn("\n", row["output"])
+        for row in build_selflearn_seed.inspection_drills():
+            first_line, _, explanation = row["output"].partition("\n")
+            self.assertIn(first_line, {"PASS", "REVIEW", "FAIL"})
+            self.assertTrue(explanation.startswith("Uncertainty interval"))
+        for row in build_selflearn_seed.reasoning_and_traceability_drills():
+            first_line, _, explanation = row["output"].partition("\n")
+            self.assertIn(first_line, {"INSUFFICIENT", "SUFFICIENT", "HOLD", "RELEASE"})
+            self.assertTrue(explanation)
+
+    def test_curated_seed_file_matches_generator(self):
+        path = TRAINING_DIR / "selflearn_seed_inbox" / "engineering_qa_seed.jsonl"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertEqual(rows, build_selflearn_seed.build_rows())
+
+
 class ScoringAndGateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -428,6 +452,33 @@ class DryRunAndImportTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), "ok")
+
+    def test_training_target_comes_from_canonical_completion_not_chat_wrapper(self):
+        class FakeTokenizer:
+            eos_token_id = 2
+
+            def __init__(self):
+                self.template_calls = 0
+
+            def apply_chat_template(self, messages, tokenize=True, add_generation_prompt=True):
+                self.template_calls += 1
+                # Even if this fake template would inject thinking tags for
+                # assistant turns, the trainer must only use the user prompt.
+                return [10, 11, 12, 13]
+
+            def encode(self, text, add_special_tokens=False):
+                assert text.startswith("FINAL:")
+                return [20, 21]
+
+        tokenizer = FakeTokenizer()
+        rows = [{"instruction": "Q?", "input": "", "output": "42 N", "metadata": {"source": "x.txt"}}]
+        examples, skipped = continual_train.build_tokenized_examples(rows, tokenizer, max_seq_len=64)
+        self.assertEqual(skipped, [])
+        self.assertEqual(tokenizer.template_calls, 1)
+        example = examples[0]
+        self.assertEqual(example["input_ids"], [10, 11, 12, 13, 20, 21, 2])
+        self.assertEqual(example["labels"], [-100, -100, -100, -100, 20, 21, 2])
+        self.assertEqual(example["source"], "x.txt")
 
     def test_continual_train_dry_run_on_cpu(self):
         with tempfile.TemporaryDirectory() as tmp:

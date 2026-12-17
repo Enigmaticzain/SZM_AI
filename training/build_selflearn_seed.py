@@ -43,7 +43,7 @@ def numeric_drills() -> list[dict]:
         rows.append(
             _qa(
                 f"A lab heater draws {power} W for {minutes} min. How much energy is consumed in Wh?",
-                f"{_g(answer)} Wh. Energy = power x time = {power} W x ({minutes}/60 h) = {_g(answer)} Wh.",
+                f"{_g(answer)} Wh\nEnergy = power x time = {power} W x ({minutes}/60 h) = {_g(answer)} Wh.",
             )
         )
 
@@ -55,7 +55,7 @@ def numeric_drills() -> list[dict]:
         rows.append(
             _qa(
                 f"A component dissipates {_g(power)} W through a thermal resistance of {_g(resistance)} K/W. What is the temperature rise in K?",
-                f"{_g(answer)} K. Temperature rise = Q x R = {_g(power)} W x {_g(resistance)} K/W = {_g(answer)} K.",
+                f"{_g(answer)} K\nTemperature rise = Q x R = {_g(power)} W x {_g(resistance)} K/W = {_g(answer)} K.",
             )
         )
 
@@ -67,7 +67,7 @@ def numeric_drills() -> list[dict]:
         rows.append(
             _qa(
                 f"A sensor logger samples every {_g(period_ms)} ms. What is the Nyquist frequency in Hz?",
-                f"{_g(nyquist_hz)} Hz. fs = 1/({_g(period_ms)} ms) = {_g(fs_hz)} Hz; Nyquist = fs/2 = {_g(nyquist_hz)} Hz.",
+                f"{_g(nyquist_hz)} Hz\nfs = 1/({_g(period_ms)} ms) = {_g(fs_hz)} Hz; Nyquist = fs/2 = {_g(nyquist_hz)} Hz.",
             )
         )
 
@@ -77,7 +77,7 @@ def numeric_drills() -> list[dict]:
         rows.append(
             _qa(
                 f"A {_g(mass)} kg cart accelerates at {_g(accel)} m/s^2. What is the net force in N?",
-                f"{_g(force)} N. F = m x a = {_g(mass)} kg x {_g(accel)} m/s^2 = {_g(force)} N.",
+                f"{_g(force)} N\nF = m x a = {_g(mass)} kg x {_g(accel)} m/s^2 = {_g(force)} N.",
             )
         )
 
@@ -86,7 +86,7 @@ def numeric_drills() -> list[dict]:
         rows.append(
             _qa(
                 f"A {load} N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
-                f"{_g(reaction)} N. Symmetric support reaction = load/2 = {load} N / 2 = {_g(reaction)} N each.",
+                f"{_g(reaction)} N\nSymmetric support reaction = load/2 = {load} N / 2 = {_g(reaction)} N each.",
             )
         )
 
@@ -96,7 +96,7 @@ def numeric_drills() -> list[dict]:
         rows.append(
             _qa(
                 f"A fluid of density {density} kg/m^3 flows at {_g(flow)} m^3/s. What is the mass flow rate in kg/s?",
-                f"{_g(mass_flow)} kg/s. Mass flow = density x volumetric flow = {density} kg/m^3 x {_g(flow)} m^3/s = {_g(mass_flow)} kg/s.",
+                f"{_g(mass_flow)} kg/s\nMass flow = density x volumetric flow = {density} kg/m^3 x {_g(flow)} m^3/s = {_g(mass_flow)} kg/s.",
             )
         )
 
@@ -107,7 +107,7 @@ def numeric_drills() -> list[dict]:
         rows.append(
             _qa(
                 f"A bore measures {bore:.2f} mm and the mating pin measures {pin:.2f} mm. What is the diametral clearance in mm?",
-                f"{clearance:.2f} mm. Clearance = bore - pin = {bore:.2f} mm - {pin:.2f} mm = {clearance:.2f} mm.",
+                f"{clearance:.2f} mm\nClearance = bore - pin = {bore:.2f} mm - {pin:.2f} mm = {clearance:.2f} mm.",
             )
         )
     return rows
@@ -138,7 +138,7 @@ def inspection_drills() -> list[dict]:
                 f"Allowable dimensional range is {low:.3f} mm to {high:.3f} mm. Measurement is {measured:.3f} mm "
                 f"with uncertainty +/-{half:.3f} mm. Rule: PASS if the uncertainty interval is fully inside the "
                 f"allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
-                f"{disposition}. Uncertainty interval [{lo:.3f}, {hi:.3f}] mm vs allowable [{low:.3f}, {high:.3f}] mm; "
+                f"{disposition}\nUncertainty interval [{lo:.3f}, {hi:.3f}] mm vs allowable [{low:.3f}, {high:.3f}] mm; "
                 f"{why} -> {disposition}.",
             )
         )
@@ -150,42 +150,42 @@ def reasoning_and_traceability_drills() -> list[dict]:
         _qa(
             "A beam deflects 0.3 mm under an unknown applied load. Can the stiffness be computed? "
             "Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
-            "INSUFFICIENT. Stiffness needs the applied force (load), which is unknown.",
+            "INSUFFICIENT\nStiffness needs the applied force (load), which is unknown.",
         ),
         _qa(
             "A cantilever deflects 0.4 mm under an unknown force. Can stiffness be computed? "
             "Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
-            "INSUFFICIENT. Applied force (load) is missing, so stiffness cannot be computed.",
+            "INSUFFICIENT\nApplied force (load) is missing, so stiffness cannot be computed.",
         ),
         _qa(
             "A shaft transmits 12 N.m of torque but its angular speed is unknown. Can shaft power be computed? "
             "Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
-            "INSUFFICIENT. Shaft power = torque x angular speed; angular speed is missing.",
+            "INSUFFICIENT\nShaft power = torque x angular speed; angular speed is missing.",
         ),
         _qa(
             "A cantilever deflects 0.40 mm under a 20 N load. Can stiffness be computed? "
             "Answer INSUFFICIENT or SUFFICIENT and give the stiffness in N/mm.",
-            "SUFFICIENT. Stiffness = force / deflection = 20 N / 0.40 mm = 50 N/mm.",
+            "SUFFICIENT\nStiffness = force / deflection = 20 N / 0.40 mm = 50 N/mm.",
         ),
         _qa(
             "A shaft transmits 15 N.m of torque at 100 rad/s. Can shaft power be computed? "
             "Answer INSUFFICIENT or SUFFICIENT and give the power in W.",
-            "SUFFICIENT. Shaft power = torque x angular speed = 15 N.m x 100 rad/s = 1500 W.",
+            "SUFFICIENT\nShaft power = torque x angular speed = 15 N.m x 100 rad/s = 1500 W.",
         ),
         _qa(
             "An inspection record is missing the mandatory calibration certificate ID needed for release. "
             "Should the disposition be RELEASE or HOLD?",
-            "HOLD. Mandatory traceable calibration ID is missing, so release is blocked.",
+            "HOLD\nMandatory traceable calibration ID is missing, so release is blocked.",
         ),
         _qa(
             "A test report includes a valid traceable calibration ID and all checks pass. "
             "Should the disposition be RELEASE or HOLD?",
-            "RELEASE. Required traceable calibration ID is present and all checks pass.",
+            "RELEASE\nRequired traceable calibration ID is present and all checks pass.",
         ),
         _qa(
             "A calibration record references an expired calibration ID for a release measurement. "
             "Should the disposition be RELEASE or HOLD?",
-            "HOLD. Expired calibration is not valid traceable evidence for release.",
+            "HOLD\nExpired calibration is not valid traceable evidence for release.",
         ),
     ]
 
