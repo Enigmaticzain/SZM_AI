@@ -37,22 +37,44 @@ def resolve_adapter(work_dir: Path, explicit_adapter: str | None, no_adapter: bo
 
 def load_model(base_model: str, adapter: str | None, max_seq_len: int):
     import torch
-    from unsloth import FastLanguageModel
 
-    model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name=base_model,
-        max_seq_length=max_seq_len,
-        dtype=torch.float16,
-        load_in_4bit=True,
-    )
+    fast_lm = None
+    try:
+        from unsloth import FastLanguageModel as fast_lm
+    except Exception as exc:  # version mismatch or missing package -> plain PEFT path
+        print(f"[fallback] Unsloth unavailable ({type(exc).__name__}: {exc}); using transformers+peft+bitsandbytes")
+
+    if fast_lm is not None:
+        model, tokenizer = fast_lm.from_pretrained(
+            model_name=base_model,
+            max_seq_length=max_seq_len,
+            dtype=torch.float16,
+            load_in_4bit=True,
+        )
+    else:
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+        bnb_config = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.float16,
+            bnb_4bit_use_double_quant=True,
+        )
+        tokenizer = AutoTokenizer.from_pretrained(base_model, trust_remote_code=False)
+        model = AutoModelForCausalLM.from_pretrained(
+            base_model,
+            quantization_config=bnb_config,
+            torch_dtype=torch.float16,
+            device_map={"": 0},
+        )
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     if adapter:
         from peft import PeftModel
 
         model = PeftModel.from_pretrained(model, adapter)
-    if hasattr(FastLanguageModel, "for_inference"):
-        FastLanguageModel.for_inference(model)
+    if fast_lm is not None and hasattr(fast_lm, "for_inference"):
+        fast_lm.for_inference(model)
     model.eval()
     return model, tokenizer
 

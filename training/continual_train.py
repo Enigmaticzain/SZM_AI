@@ -123,7 +123,6 @@ def train(cfg: argparse.Namespace) -> dict:
     # validation does not require torch/unsloth/transformers.
     import torch
     from transformers import Trainer, TrainingArguments
-    from unsloth import FastLanguageModel
 
     try:
         from peft import PeftModel
@@ -136,34 +135,81 @@ def train(cfg: argparse.Namespace) -> dict:
     version, adapter_dir = allocate_adapter_dir(ckpt_root, registry, corpus_sha)
     print(f"Allocated adapter v{version:04d} -> {adapter_dir}")
 
-    model, tokenizer = FastLanguageModel.from_pretrained(
-        model_name=cfg.base_model,
-        max_seq_length=cfg.max_seq_len,
-        dtype=torch.float16,
-        load_in_4bit=True,
-    )
+    fast_lm = None
+    try:
+        from unsloth import FastLanguageModel as fast_lm
+    except Exception as exc:  # version mismatch or missing package -> plain PEFT path
+        print(f"[fallback] Unsloth unavailable ({type(exc).__name__}: {exc}); using transformers+peft+bitsandbytes")
+
+    if fast_lm is not None:
+        model, tokenizer = fast_lm.from_pretrained(
+            model_name=cfg.base_model,
+            max_seq_length=cfg.max_seq_len,
+            dtype=torch.float16,
+            load_in_4bit=True,
+        )
+    else:
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+        bnb_config = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.float16,
+            bnb_4bit_use_double_quant=True,
+        )
+        tokenizer = AutoTokenizer.from_pretrained(cfg.base_model, trust_remote_code=False)
+        model = AutoModelForCausalLM.from_pretrained(
+            cfg.base_model,
+            quantization_config=bnb_config,
+            torch_dtype=torch.float16,
+            device_map={"": 0},
+        )
+
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
-    if cfg.init_adapter:
-        if PeftModel is None:
-            raise SystemExit("peft is required for --init-adapter")
-        print(f"Warm-starting from existing adapter: {cfg.init_adapter}")
-        model = PeftModel.from_pretrained(model, cfg.init_adapter, is_trainable=True)
+
+    if fast_lm is not None:
+        if cfg.init_adapter:
+            if PeftModel is None:
+                raise SystemExit("peft is required for --init-adapter")
+            print(f"Warm-starting from existing adapter: {cfg.init_adapter}")
+            model = PeftModel.from_pretrained(model, cfg.init_adapter, is_trainable=True)
+        else:
+            model = fast_lm.get_peft_model(
+                model,
+                r=cfg.lora_r,
+                lora_alpha=cfg.lora_r * 2,
+                lora_dropout=0.0,
+                bias="none",
+                target_modules=TARGET_MODULES,
+                use_gradient_checkpointing=True,
+                random_state=cfg.seed,
+            )
+        if hasattr(fast_lm, "for_training"):
+            fast_lm.for_training(model)
     else:
-        model = FastLanguageModel.get_peft_model(
-            model,
-            r=cfg.lora_r,
-            lora_alpha=cfg.lora_r * 2,
-            lora_dropout=0.0,
-            bias="none",
-            target_modules=TARGET_MODULES,
-            use_gradient_checkpointing=True,
-            random_state=cfg.seed,
-        )
-    if hasattr(FastLanguageModel, "for_training"):
-        FastLanguageModel.for_training(model)
+        from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
+
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+        if cfg.init_adapter:
+            if PeftModel is None:
+                raise SystemExit("peft is required for --init-adapter")
+            print(f"Warm-starting from existing adapter: {cfg.init_adapter}")
+            model = PeftModel.from_pretrained(model, cfg.init_adapter, is_trainable=True)
+        else:
+            lora_config = LoraConfig(
+                r=cfg.lora_r,
+                lora_alpha=cfg.lora_r * 2,
+                lora_dropout=0.0,
+                bias="none",
+                target_modules=TARGET_MODULES,
+                task_type="CAUSAL_LM",
+            )
+            model = get_peft_model(model, lora_config)
+        model.train()
+
     if hasattr(model, "config"):
         model.config.use_cache = False
 
