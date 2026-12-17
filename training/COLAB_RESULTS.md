@@ -1,5 +1,7 @@
 # SZM AI — Colab QLoRA Experiment: Results & Status
 
+> **Superseded / corrected (2026-12-17):** This is a historical report of the first Qwen2.5-3B knowledge-base pilot. Its claims that all requirements were "completed" and that the adapter demonstrated successful engineering fine-tuning are overstated: only training loss and qualitative sample generations were checked, with no strict correctness or unit evaluation. Its license statement is also wrong — Qwen2.5-3B-Instruct is under the Qwen Research License, not Apache 2.0. See `QWEN3_PILOT.md`, `QWEN3_CONTINUATION.md`, `ENGINEERING_BENCHMARK_V1.md`, and `QWEN25_7B_V3_RESULTS.md` for strict later evidence. Adapters from this run lived in ephemeral `/content` and should not be assumed to exist.
+
 ## Environment (verified on connected Colab Tesla T4)
 
 | Component | Version | Status |

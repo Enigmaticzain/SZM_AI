@@ -1,0 +1,6 @@
+Drag Force Analysis:
+Drag is aerodynamic resistance opposite to motion, consisting of parasitic and induced drag.
+Formula: D = 0.5 x rho x v^2 x A x C_D
+Typical drone frame C_D: 0.25-0.45.
+Minimizing C_D extends flight time and range.
+Drag increases with the square of velocity.

@@ -1,0 +1,6 @@
+Lift Force Calculation:
+Lift is the aerodynamic force generated perpendicular to airflow, proportional to air density, velocity squared, and blade area.
+Formula: L = 0.5 x rho x v^2 x A x C_L
+Where rho = air density, v = airflow velocity, A = blade area, C_L = lift coefficient.
+For hover, thrust must equal weight: T = m x g where g = 9.81 m/s^2.
+Air density drops about 12% at 1000 m altitude.

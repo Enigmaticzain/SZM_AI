@@ -1,0 +1,7 @@
+PID Control Loop Tuning:
+PID output: u(t) = Kp e + Ki integral e dt + Kd de/dt.
+P = Proportional: output proportional to current error.
+I = Integral: accumulates past error and eliminates steady-state offset.
+D = Derivative: reacts to rate of error change and provides damping.
+Typical tuning order: Rate P -> Rate D -> Rate I -> Angle P.
+Rate loop frequency: 2-8 kHz.

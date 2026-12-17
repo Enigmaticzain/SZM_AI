@@ -1,0 +1,6 @@
+Inspection Specifications:
+Specification [400, 412] mm with uncertainty interval [402, 410] mm returns PASS because the interval is fully contained in the specification.
+Specification [5.00, 5.10] mm with interval [5.14, 5.18] mm returns FAIL because the intervals are disjoint.
+Specification [10, 20] mm with interval [12, 14] mm returns PASS.
+Specification [100, 200] mm with interval [210, 220] mm returns FAIL.
+Overlapping but not fully contained intervals return REVIEW under the inspection rule.

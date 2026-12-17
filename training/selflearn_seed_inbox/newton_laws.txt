@@ -1,0 +1,6 @@
+Newton's Laws Applied to Drones:
+First Law: A drone in hover remains in hover unless a net force is applied (equilibrium).
+Second Law: F_net = m x a governs all accelerations.
+Third Law: Rotors push air down, air pushes drone up (action-reaction thrust).
+Climb acceleration: a = (T - W - D) / m.
+Thrust-to-weight ratio: 1.0 minimum for hover, 2.0-4.0 for acrobatic flight.

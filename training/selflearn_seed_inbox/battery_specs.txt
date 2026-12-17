@@ -1,0 +1,6 @@
+Lithium Polymer Battery Specs:
+Nominal cell voltage is 3.7 V (fully charged 4.2 V, cutoff 3.3 V).
+Energy density is 150-260 Wh/kg.
+Maximum continuous current = C-rating x Capacity(Ah).
+Example: 6S 5000 mAh pack stores 111 Wh of energy.
+Thermal runaway risk rises above 60 C, so a BMS is required.

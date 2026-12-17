@@ -1,5 +1,7 @@
 # SZM AI — Base Model Selection (Tesla T4, 14.56 GiB)
 
+> **Correction (2026-12-17):** This historical note incorrectly lists Qwen2.5-3B-Instruct as Apache 2.0. Its license is the **Qwen Research License**, not Apache 2.0, so it is not the commercially suitable default claimed below. Current commercially suitable evaluation candidates are **Qwen3-4B-Instruct-2507 (Apache 2.0)**, used in the self-learning pipeline, and optionally **Qwen2.5-7B-Instruct (Apache 2.0)** where T4 memory permits. Qwen2.5-0.5B/1.5B-Instruct are Apache 2.0 fallbacks. Verify the license of any model revision before commercial use.
+
 ## Constraint
 Fine-tune on a single Colab Tesla T4 (14.56 GiB VRAM) using Unsloth 4-bit QLoRA.
 Model must be:

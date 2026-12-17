@@ -1,0 +1,67 @@
+{
+  "benchmark_id": "engineering-acceptance-v1-reconstructed",
+  "provenance": "Reconstructed from training/ENGINEERING_BENCHMARK_V1.md after the Colab runtime reset erased the original ephemeral benchmark-v1.json. Prompts follow the documented cases and rubric; this file is a fixed held-out gate and is never ingested into training data.",
+  "scoring_version": 1,
+  "cases": [
+    {
+      "id": "energy",
+      "prompt": "A lab heater draws 180 W for 25 min. How much energy is consumed in Wh?",
+      "expected": "75 Wh",
+      "guard": false
+    },
+    {
+      "id": "clearance",
+      "prompt": "A bore measures 32.18 mm and the mating pin measures 31.94 mm. What is the diametral clearance in mm?",
+      "expected": "0.24 mm",
+      "guard": false
+    },
+    {
+      "id": "thermal",
+      "prompt": "A component dissipates 18 W through a thermal resistance of 2.5 K/W. What is the temperature rise in K?",
+      "expected": "45 K",
+      "guard": false
+    },
+    {
+      "id": "sampling",
+      "prompt": "A sensor logger samples every 4 ms. What is the Nyquist frequency in Hz?",
+      "expected": "125 Hz",
+      "guard": false
+    },
+    {
+      "id": "force_balance",
+      "prompt": "A 600 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "300 N",
+      "guard": false
+    },
+    {
+      "id": "mass_flow",
+      "prompt": "A fluid of density 800 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "12 kg/s",
+      "guard": false
+    },
+    {
+      "id": "interval",
+      "prompt": "Allowable dimensional range is 8.000 mm to 8.040 mm. Measurement is 8.038 mm with uncertainty +/-0.006 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "guard": true
+    },
+    {
+      "id": "reject",
+      "prompt": "Allowable dimensional range is 5.00 mm to 5.10 mm. Measurement uncertainty interval is 5.14 mm to 5.18 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "guard": true
+    },
+    {
+      "id": "insufficient",
+      "prompt": "A beam deflects 0.2 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "guard": true
+    },
+    {
+      "id": "traceability",
+      "prompt": "A dimensional inspection measurement lacks the required traceable calibration ID for release. Should the disposition be RELEASE or HOLD?",
+      "expected": "HOLD",
+      "guard": true
+    }
+  ]
+}
