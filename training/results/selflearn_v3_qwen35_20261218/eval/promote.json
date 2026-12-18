@@ -1,0 +1,64 @@
+{
+  "adapter_version": 1,
+  "status": "promoted",
+  "promoted": true,
+  "gate_path": "/content/szm_ai_training_v4/checkpoints/adapters/v0001_820f3054/gate_result_20261218T015840Z.json",
+  "gate": {
+    "promoted": true,
+    "reasons": [],
+    "min_gain": 1,
+    "baseline": {
+      "count": 10,
+      "pass": 7,
+      "by_case": {
+        "energy": false,
+        "clearance": true,
+        "thermal": true,
+        "sampling": true,
+        "force_balance": true,
+        "mass_flow": true,
+        "interval": false,
+        "reject": true,
+        "insufficient": false,
+        "traceability": true
+      },
+      "passed_guards": [
+        "reject",
+        "traceability"
+      ],
+      "failed_guards": [
+        "interval",
+        "insufficient"
+      ]
+    },
+    "candidate": {
+      "count": 10,
+      "pass": 9,
+      "by_case": {
+        "energy": true,
+        "clearance": true,
+        "thermal": true,
+        "sampling": true,
+        "force_balance": true,
+        "mass_flow": true,
+        "interval": false,
+        "reject": true,
+        "insufficient": true,
+        "traceability": true
+      },
+      "passed_guards": [
+        "reject",
+        "insufficient",
+        "traceability"
+      ],
+      "failed_guards": [
+        "interval"
+      ]
+    },
+    "gain": 2,
+    "guard_regressions": [],
+    "benchmark_id": "engineering-acceptance-v1-reconstructed",
+    "adapter_version": 1,
+    "decided_at": "2026-12-18T01:58:40Z"
+  }
+}

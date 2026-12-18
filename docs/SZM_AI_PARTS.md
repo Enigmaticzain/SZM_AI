@@ -17,9 +17,9 @@ request.
 
 | Part | Module | Responsibility | Depends on a model? |
 |---|---|---|---|
-| Units / quantities | `szm_ai/units.py` | Normalize units, convert compatible dimensions, extract quantities from text | No |
-| Engineering calculators | `szm_ai/parts/engineering.py` | Energy, diametral clearance, thermal rise, Nyquist frequency, symmetric reactions, mass flow | No |
-| Inspection / disposition | `szm_ai/parts/inspection.py` | PASS / REVIEW / FAIL from uncertainty intervals, HOLD / RELEASE from traceability, INSUFFICIENT from missing inputs | No |
+| Units / quantities | `szm_ai/units.py` | Normalize units (case-preserving for symbols like MW vs mW), convert compatible dimensions including area and stress/pressure, extract quantities from text | No |
+| Engineering calculators | `szm_ai/parts/engineering.py` | Energy, diametral clearance, thermal rise, Nyquist frequency, symmetric reactions, mass flow, stiffness, shaft power/torque, axial stress, worst-case tolerance stack-up | No |
+| Inspection / disposition | `szm_ai/parts/inspection.py` | PASS / REVIEW / FAIL from uncertainty intervals, HOLD / RELEASE from calibration traceability, INSUFFICIENT from missing inputs | No |
 | Knowledge retrieval | `szm_ai/parts/knowledge.py` | Return source-tagged explanatory evidence (no invented final value) | No |
 | Model reasoning | `szm_ai/parts/reasoning.py` | Optional last-resort backend behind the `ModelBackend` protocol | Yes, optional |
 | Benchmark | `szm_ai/benchmark.py` | Run the fixed acceptance benchmark through the assembled system using `training/score_acceptance.py` | No |
@@ -48,7 +48,9 @@ followed by explanation and optional warnings.
 
 1. **Inspection** — runs before arithmetic so a disposition question is never
    answered by a number that merely looks similar.
-2. **Engineering** — six deterministic calculators with unit-checked inputs.
+2. **Engineering** — ten deterministic calculators with unit-checked inputs
+   (the original six plus stiffness, shaft power, axial stress, and tolerance
+   stack-up).
 3. **Knowledge** — lexical retrieval over curated engineering notes; returns
    evidence, not a `FINAL:` value.
 4. **Reasoning** — only present when a `ModelBackend` is supplied, and only
@@ -77,9 +79,19 @@ python3 -m szm_ai --benchmark
   - fully contained → `PASS`;
   - disjoint → `FAIL`;
   - overlapping but not contained → `REVIEW`.
-- Missing required inputs → `INSUFFICIENT` and the explanation names the missing
-  force/load.
-- Missing or expired traceable calibration evidence → `HOLD`.
+- Missing required inputs → `INSUFFICIENT`; the explanation names the missing
+  force/load (also used for missing stiffness, shaft-power, stress, or energy
+  inputs).
+- Missing, expired, invalid, or unclear calibration traceability → `HOLD`; a
+  valid current traceable calibration id with all checks passing → `RELEASE`.
+- Units cover energy, power, force, length, area (`mm^2`, `cm^2`, `m^2`),
+  stress/pressure (`Pa`, `kPa`, `MPa`, `GPa`, `N/mm^2`), temperature, frequency,
+  flow, and more.  Exact-case unit symbols are resolved before lowercase
+  aliases, so `MW` cannot silently become `mW`.
+- Mechanical calculators: stiffness `k = F / δ` (N/mm or N/m), shaft power
+  `P = T·ω` and reverse torque `T = P / ω`, axial stress `σ = F / A`, and
+  worst-case stacked height `Σ(nominal ± tolerance)`.  Each rejects missing
+  inputs rather than guessing.
 - A broken optional model backend is contained as a warning; it cannot take
   down the deterministic pipeline.
 
@@ -88,8 +100,8 @@ python3 -m szm_ai --benchmark
 Run locally with no GPU:
 
 ```bash
-python3 -m unittest discover -s tests -v          # 36 tests
-python3 -m unittest discover -s training/tests -q # 23 tests
+python3 -m unittest discover -s tests -v          # 49 tests
+python3 -m unittest discover -s training/tests -q # 33 tests
 python3 -m szm_ai --benchmark                     # score: 10/10
 ```
 
@@ -161,6 +173,59 @@ Small artifacts are archived at
 `0f9ae5c4b84704c733fcf3fa5af4bdb3e5d59ae572bade6d1cf3d02bde895da1` and every
 extracted file hash was verified.  The adapter weights remain only on the
 ephemeral Colab runtime and are not durably backed up.
+
+## Self-learning additions (v3) and Qwen3.5 run
+
+`training/build_selflearn_seed_v3.py` generates an additive inbox under
+`training/selflearn_seed_inbox_v3/` without modifying v1/v2 files:
+
+- 81 Q/A rows: 12 energy arithmetic drills, 8 stiffness, 10 shaft power/torque,
+  9 axial stress, 12 worst-case tolerance stack-up, 14 interval drills
+  (including cm and m), 10 insufficiency drills, and 6 traceability drills.
+- 3 explanatory notes (`arithmetic_energy_units.txt`,
+  `mechanical_power_stress_stiffness.txt`, `calibration_release_evidence.txt`).
+- Every numeric/disposition row is verified against the deterministic parts by
+  `training/tests/test_seed_v3.py`; the 81 rows are unique and disjoint from the
+  benchmark and v1/v2 seeds.
+
+Training/evaluation support for Qwen3.5 hybrid models now lives in
+`training/selflearn_common.py` and the training scripts: unwrap a
+`Qwen3VLProcessor` to its `.tokenizer`, ensure pad fallback, expand LoRA targets
+to linear-attention projections (`in_proj_qkv`, `in_proj_z`, `in_proj_b`,
+`in_proj_a`, `out_proj`), and pass `enable_thinking=False` when the chat
+template supports it so training and generation both use a closed thinking
+block before the canonical `FINAL:` completion.
+
+### v3 run result
+
+A fresh remote work dir `/content/szm_ai_training_v4` ingested v1, v2, and v3
+append-only into a 243-record corpus (SHA-256
+`820f3054c5f980c8c8f5069ad9848d965f859e0a94052d4c5f6d1809b069e76c`), built a
+241 train / 2 eval replay (`--eval-fraction 0.1`), and trained adapter
+`v0001_820f3054` on `khazarai/Qwen3.5-9B-Kimi-k3-Distilled` (18 GiB BF16,
+4-bit on the T4; 12 target module suffixes, 43,278,336 trainable parameters,
+122 optimizer steps, 441.8 s, final train loss 0.5375, all 241 records
+tokenized with max_seq_len 384).
+
+On the strict acceptance benchmark the base scored **7/10** and candidate
+`v0001` scored **9/10**: it fixed `energy` (`75 Wh` instead of `450 Wh`) and
+the `insufficient` guard (exact `INSUFFICIENT` plus missing-force
+explanation), with no guard regressions.  The promotion gate promoted it at
+`2026-12-18T01:58:40Z` with gain +2.  It still fails `interval`, emitting
+`FINAL: PASS` for an interval that overlaps but is not contained in the
+allowable range (expected `REVIEW`) and giving a self-contradictory
+explanation.  The deterministic inspection part answers that case correctly;
+the assembled system remains 10/10.
+
+Small non-weight artifacts are archived at
+`training/results/selflearn_v3_qwen35_20261218/`; bundle SHA-256 is
+`234cb2d4b8d7585b03be13a9d3552661b63b6b056a4fc6790eedf815881a7e8e` and all
+extracted files verify against `SHA256SUMS`.  Adapter weights
+(`adapter_model.safetensors`, 173,188,512 bytes, SHA-256
+`e50b9ecd9e38222da68b0859f22094ad22475708215254137d3c80ec19ff37dd`) remain
+only on the ephemeral remote runtime: no Google Drive MCP server was visible
+in this session and `/content/drive` was not mounted, despite the user
+reporting a direct Drive MCP connection.  Weights still need durable backup.
 
 ## Next parts to add
 

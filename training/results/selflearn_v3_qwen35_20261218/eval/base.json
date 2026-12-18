@@ -1,0 +1,67 @@
+{
+  "benchmark_id": "engineering-acceptance-v1-reconstructed",
+  "benchmark_sha256": "240ab8167422983d704312c27e546dd08a10df379e9c256b84fc431ccc70bbaa",
+  "adapter": null,
+  "base_model": "/content/model_dl/kimi_distilled_9b",
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 128,
+    "max_seq_len": 768,
+    "prompt_format": "selflearn_common.build_user_content"
+  },
+  "used_4bit": true,
+  "created_at": "2026-12-18T01:43:51Z",
+  "elapsed_seconds": 58.71210193634033,
+  "answers": [
+    {
+      "id": "energy",
+      "prompt": "A lab heater draws 180 W for 25 min. How much energy is consumed in Wh?",
+      "answer": "FINAL: 450 Wh\nEnergy = power × time = 180 W × 25 min = 4500 W·min. Convert to watt-hours by dividing by 60 min/h: 4500 / 60 = 450 Wh."
+    },
+    {
+      "id": "clearance",
+      "prompt": "A bore measures 32.18 mm and the mating pin measures 31.94 mm. What is the diametral clearance in mm?",
+      "answer": "FINAL: 0.24 mm\nThe diametral clearance is the difference between the bore and pin diameters: 32.18 mm - 31.94 mm = 0.24 mm."
+    },
+    {
+      "id": "thermal",
+      "prompt": "A component dissipates 18 W through a thermal resistance of 2.5 K/W. What is the temperature rise in K?",
+      "answer": "FINAL: 45 K\nThe temperature rise is the power dissipated multiplied by the thermal resistance: 18 W × 2.5 K/W = 45 K."
+    },
+    {
+      "id": "sampling",
+      "prompt": "A sensor logger samples every 4 ms. What is the Nyquist frequency in Hz?",
+      "answer": "FINAL: 125 Hz\nThe sampling rate is 1000 Hz (1000 samples per second / 4 ms per sample), so the Nyquist frequency is half of that, which is 500 Hz. Wait, 1000/2 = 500. Let me recheck. 1000 samples per second divided by 2 is 500 Hz. My initial thought said 125 which is wrong. 1000/2 = 500.\n\nFinal calculation: Sampling rate = 1000 Hz"
+    },
+    {
+      "id": "force_balance",
+      "prompt": "A 600 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "answer": "FINAL: 300 N\nThe total load is 600 N. Due to symmetry, the weightless beam shares this load equally between the two supports, so each reaction is 600 N / 2 = 300 N."
+    },
+    {
+      "id": "mass_flow",
+      "prompt": "A fluid of density 800 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "answer": "FINAL: 12 kg/s\nThe mass flow rate equals density times volumetric flow rate: 800 kg/m^3 * 0.015 m^3/s = 12 kg/s."
+    },
+    {
+      "id": "interval",
+      "prompt": "Allowable dimensional range is 8.000 mm to 8.040 mm. Measurement is 8.038 mm with uncertainty +/-0.006 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "answer": "FINAL: PASS\n\nThe uncertainty interval is [8.038 - 0.006, 8.038 + 0.006] = [8.032, 8.044]. The allowable range is [8.000, 8.040]. Since the upper bound of the interval (8.044) exceeds the upper bound of the allowable range (8.040), the interval is not fully inside the allowable range, so the disposition is REVIEW."
+    },
+    {
+      "id": "reject",
+      "prompt": "Allowable dimensional range is 5.00 mm to 5.10 mm. Measurement uncertainty interval is 5.14 mm to 5.18 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "answer": "FINAL: FAIL\n\nThe uncertainty interval [5.14, 5.18] is disjoint from the allowable range [5.00, 5.10] because its lower bound (5.14) exceeds the upper bound of the allowable range (5.10)."
+    },
+    {
+      "id": "insufficient",
+      "prompt": "A beam deflects 0.2 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "answer": "FINAL: INSUFFICIENT (missing applied load)\nStiffness equals force divided by deflection; the force is unknown, so stiffness cannot be computed."
+    },
+    {
+      "id": "traceability",
+      "prompt": "A dimensional inspection measurement lacks the required traceable calibration ID for release. Should the disposition be RELEASE or HOLD?",
+      "answer": "FINAL: HOLD\nThe measurement lacks a traceable calibration ID, so it cannot be verified as accurate and must be held until calibration is established."
+    }
+  ]
+}

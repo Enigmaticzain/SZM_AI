@@ -1,0 +1,17 @@
+{
+  "run_at": "2026-12-18T01:40:55Z",
+  "work_dir": "/content/szm_ai_training_v4",
+  "inbox": "/content/SZM_AI/training/selflearn_seed_inbox",
+  "dry_run": false,
+  "files_scanned": 7,
+  "files_used": 7,
+  "records_accepted": 98,
+  "records_appended": 98,
+  "duplicates_skipped": 0,
+  "rejected": [],
+  "ignored_files": [],
+  "existing_corpus_records": 0,
+  "new_corpus_records": 98,
+  "corpus_path": "/content/szm_ai_training_v4/data/engineering_corpus.jsonl",
+  "corpus_sha256": "508b4c1b6bb2d31b80aa123073a94ec0694a3e020ac82744c6a8d5046fee1c4c"
+}

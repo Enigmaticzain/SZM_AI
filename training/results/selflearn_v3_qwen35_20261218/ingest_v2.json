@@ -1,0 +1,48 @@
+{
+  "run_at": "2026-12-18T01:40:55Z",
+  "work_dir": "/content/szm_ai_training_v4",
+  "inbox": "/content/SZM_AI/training/selflearn_seed_inbox_v2",
+  "dry_run": false,
+  "files_scanned": 4,
+  "files_used": 4,
+  "records_accepted": 55,
+  "records_appended": 55,
+  "duplicates_skipped": 0,
+  "rejected": [
+    {
+      "source": "disposition_semantics.txt",
+      "chunk": 1,
+      "reasons": [
+        "no quantitative unit, formula, or disposition cue"
+      ]
+    },
+    {
+      "source": "disposition_semantics.txt",
+      "chunk": 3,
+      "reasons": [
+        "no engineering domain term"
+      ]
+    },
+    {
+      "source": "unit_consistency.txt",
+      "chunk": 1,
+      "reasons": [
+        "no engineering domain term",
+        "no quantitative unit, formula, or disposition cue"
+      ]
+    },
+    {
+      "source": "unit_consistency.txt",
+      "chunk": 3,
+      "reasons": [
+        "no engineering domain term",
+        "no quantitative unit, formula, or disposition cue"
+      ]
+    }
+  ],
+  "ignored_files": [],
+  "existing_corpus_records": 98,
+  "new_corpus_records": 153,
+  "corpus_path": "/content/szm_ai_training_v4/data/engineering_corpus.jsonl",
+  "corpus_sha256": "76e7ae6a1d7837af2e3e682dc111947ec262c63cdf2b91df1abc9d7f8ba0875b"
+}
