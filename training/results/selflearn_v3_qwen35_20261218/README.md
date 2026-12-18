@@ -77,18 +77,24 @@ runtime, and every extracted file was re-hashed locally against `SHA256SUMS`.
   used the slower reference PyTorch fallback.  `xformers` was also unavailable
   in this Colab environment.
 
-## Weight backup limitation
+## Weight backup
 
 The adapter weights (`adapter_model.safetensors`, 173,188,512 bytes, SHA-256
-`e50b9ecd9e38222da68b0859f22094ad22475708215254137d3c80ec19ff37dd`) plus
-tokenizer files exist only in ephemeral
-`/content/szm_ai_training_v4/checkpoints/adapters/v0001_820f3054` on the
-remote runtime.  The user-reported Google Drive MCP connection was not visible
-in this session's tool catalog or `~/.config/opencode/opencode.json`, and
-`/content/drive` was not mounted, so the weights have not been uploaded to
-Drive yet.  The repository contains reports, logs, metadata, configuration and
-the small archive only; do not treat the weights as durably backed up until
-they are downloaded/uploaded to persistent storage.
+`e50b9ecd9e38222da68b0859f22094ad22475708215254137d3c80ec19ff37dd`) and
+`adapter_config.json` are backed up as assets of the private GitHub release
+`selflearn-v3-20261218`:
+`https://github.com/Enigmaticzain/SZM_AI/releases/tag/selflearn-v3-20261218`.
+The release notes include the same SHA-256 and training provenance.  To use
+the backup, place `v3_adapter_model.safetensors` (renamed
+`adapter_model.safetensors`) and `adapter_config.json` in one directory; the
+tokenizer is supplied by the base model.
+
+The user-reported Google Drive MCP connection was still not visible in this
+session's tool catalog or `~/.config/opencode/opencode.json`, and
+`/content/drive` was not mounted, so a Drive copy was not made.  The
+ephemeral Colab copy remains at
+`/content/szm_ai_training_v4/checkpoints/adapters/v0001_820f3054`, but the
+GitHub release is the durable backup.
 
 ## Bundle and contents
 

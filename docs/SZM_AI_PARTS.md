@@ -222,10 +222,13 @@ Small non-weight artifacts are archived at
 `234cb2d4b8d7585b03be13a9d3552661b63b6b056a4fc6790eedf815881a7e8e` and all
 extracted files verify against `SHA256SUMS`.  Adapter weights
 (`adapter_model.safetensors`, 173,188,512 bytes, SHA-256
-`e50b9ecd9e38222da68b0859f22094ad22475708215254137d3c80ec19ff37dd`) remain
-only on the ephemeral remote runtime: no Google Drive MCP server was visible
-in this session and `/content/drive` was not mounted, despite the user
-reporting a direct Drive MCP connection.  Weights still need durable backup.
+`e50b9ecd9e38222da68b0859f22094ad22475708215254137d3c80ec19ff37dd`) and
+`adapter_config.json` are durably backed up as assets of the private GitHub
+release `selflearn-v3-20261218`
+(`https://github.com/Enigmaticzain/SZM_AI/releases/tag/selflearn-v3-20261218`).
+The user-reported Google Drive MCP connection was not visible in this session
+and `/content/drive` was not mounted, so a Drive copy still needs to be made
+when that integration is available.
 
 ## Next parts to add
 
