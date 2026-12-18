@@ -96,6 +96,22 @@ _UNIT_DEFS: dict[str, tuple[str, float]] = {
     # pressure (same dimension as stress, base Pa)
     "bar": ("stress", 1e5),
     "psi": ("stress", 6894.757293168),
+    # dynamic viscosity
+    "Pa.s": ("dynamic_viscosity", 1.0),
+    "Pa*s": ("dynamic_viscosity", 1.0),
+    # capacitance
+    "mF": ("capacitance", 1e-3),
+    "uF": ("capacitance", 1e-6),
+    "F": ("capacitance", 1.0),
+    # inductance
+    "mH": ("inductance", 1e-3),
+    "H": ("inductance", 1.0),
+    # moment of inertia (area)
+    "m^4": ("moment_of_inertia", 1.0),
+    "cm^4": ("moment_of_inertia", 1e-8),
+    "mm^4": ("moment_of_inertia", 1e-12),
+    # strain (dimensionless; % = 0.01)
+    "%": ("strain", 0.01),
     # torque / angular speed
     "N.m": ("torque", 1.0),
     "N.mm": ("torque", 1e-3),
@@ -194,6 +210,21 @@ _ALIASES: dict[str, str] = {
     "m3": "m^3",
     "bar": "bar",
     "psi": "psi",
+    "pa.s": "Pa.s",
+    "pa*s": "Pa.s",
+    "pas": "Pa.s",
+    "mf": "mF",
+    "uf": "uF",
+    "f": "F",
+    "mh": "mH",
+    "h": "H",
+    "m^4": "m^4",
+    "m4": "m^4",
+    "cm^4": "cm^4",
+    "cm4": "cm^4",
+    "mm^4": "mm^4",
+    "mm4": "mm^4",
+    "%": "%",
     "m^3/h": "m^3/h",
     "m3/h": "m^3/h",
     "n.m": "N.m",

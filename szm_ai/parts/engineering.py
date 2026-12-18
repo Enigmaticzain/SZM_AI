@@ -14,6 +14,7 @@ from typing import Callable, Optional
 from ..contracts import Calculation, EngineeringRequest, PartResult
 from ..units import (
     NUMBER_PATTERN,
+    Quantity,
     convert,
     find_all_quantities,
     find_quantity,
@@ -771,6 +772,9 @@ def _moment(text: str) -> Optional[PartResult]:
     low = text.lower()
     if "unknown" in low:
         return None
+    # "moment of inertia" is a different quantity (section property), not a torque moment.
+    if "moment of inertia" in low:
+        return None
     if "shaft power" in low or "angular speed" in low or "rad/s" in low or "rpm" in low:
         return None
     if not (
@@ -875,6 +879,232 @@ def _spring_energy(text: str) -> Optional[PartResult]:
     )
 
 
+def _youngs_modulus(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if not ("young" in low or "modulus" in low or "elastic modulus" in low):
+        return None
+    # Only fire when Young's modulus is the quantity being asked for, not when
+    # it is given as an input (e.g. "Young's modulus 200 GPa" in a deflection problem).
+    asked = _asked(text, ["young", "modulus", "elastic modulus"])
+    if asked is None:
+        return None
+    stress = find_quantity(text, ["Pa", "kPa", "MPa", "GPa", "N/mm^2"], canonical="Pa")
+    # Strain is dimensionless: accept a bare number (e.g. "0.00125") or a "%" value.
+    strain = find_quantity(text, ["%"], canonical=None)
+    if strain is None:
+        # Try a bare dimensionless number not attached to any unit.
+        numbers = re.findall(
+            rf"(?P<value>{NUMBER_PATTERN})\b(?!\s*(?:mm|cm|m|km|ms|s|min|h|mW|W|kW|MW|mWh|J|kJ|Wh|kWh|mN|N|kN|g|kg|Hz|kHz|MHz|kg/m\^3|g/cm\^3|m^3/s|L/s|L/min|g/s|kg/s|kg/h|K/W|K|W/m\.K|mV|V|kV|mA|A|kA|ohm|kohm|Mohm|mm/s|cm/s|m/s|mL|L|cm\^3|m^3|bar|psi|Pa\.s|Pa\*s|mF|uF|F|mH|H|m\^4|cm\^4|mm\^4|%))\b",
+            low,
+        )
+        if numbers:
+            strain = Quantity(float(numbers[0]), "")
+    if stress is None or strain is None or strain.value == 0:
+        return None
+    value = stress.value / strain.value
+    unit = _target_unit(text, ["Pa", "kPa", "MPa", "GPa"], "Pa")
+    result = convert(value, "Pa", unit)
+    calc = Calculation(
+        name="youngs_modulus",
+        formula="E = stress / strain",
+        result=result,
+        unit=unit,
+        inputs={"stress_Pa": stress.value, "strain": strain.value},
+        assumptions=("linear elastic region", "uniaxial stress"),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Young's modulus = stress / strain = {format_number(stress.value)} Pa / "
+            f"{format_number(strain.value)} = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _reynolds_number(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if "reynolds" not in low:
+        return None
+    density = find_quantity(text, ["kg/m^3", "g/cm^3"], canonical="kg/m^3")
+    velocity = find_quantity(text, ["mm/s", "cm/s", "m/s"], canonical="m/s")
+    diameter = find_quantity(text, ["mm", "cm", "m"], canonical="m")
+    viscosity = find_quantity(text, ["Pa.s", "Pa*s"], canonical="Pa.s")
+    if density is None or velocity is None or diameter is None or viscosity is None:
+        return None
+    if diameter.value == 0 or viscosity.value == 0:
+        return None
+    value = density.value * velocity.value * diameter.value / viscosity.value
+    calc = Calculation(
+        name="reynolds_number",
+        formula="Re = rho * v * D / mu",
+        result=value,
+        unit="",
+        inputs={
+            "density_kg_per_m3": density.value,
+            "velocity_m_per_s": velocity.value,
+            "diameter_m": diameter.value,
+            "viscosity_Pa_s": viscosity.value,
+        },
+        assumptions=("Newtonian fluid", "characteristic length = pipe diameter"),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(value)}",
+        explanation=(
+            f"Reynolds number = rho x v x D / mu = {format_number(density.value)} kg/m^3 x "
+            f"{format_number(velocity.value)} m/s x {format_number(diameter.value)} m / "
+            f"{format_number(viscosity.value)} Pa.s = {format_number(value)}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _rc_time_constant(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if not (
+        "time constant" in low or ("rc" in low and ("circuit" in low or "charg" in low or "discharg" in low))
+    ):
+        return None
+    resistance = find_quantity(text, ["ohm", "kohm", "Mohm"], canonical="ohm")
+    capacitance = find_quantity(text, ["F", "uF", "mF"], canonical="F")
+    if resistance is None or capacitance is None:
+        return None
+    value = resistance.value * capacitance.value
+    unit = _target_unit(text, ["s", "ms"], "s")
+    result = convert(value, "s", unit)
+    calc = Calculation(
+        name="rc_time_constant",
+        formula="tau = R * C",
+        result=result,
+        unit=unit,
+        inputs={"resistance_ohm": resistance.value, "capacitance_F": capacitance.value},
+        assumptions=("first-order RC circuit",),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"RC time constant = resistance x capacitance = {format_number(resistance.value)} ohm x "
+            f"{format_number(capacitance.value)} F = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _cantilever_deflection(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if "cantilever" not in low and "deflection" not in low:
+        return None
+    force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
+    length = find_quantity(text, ["mm", "cm", "m"], canonical="m")
+    youngs = find_quantity(text, ["Pa", "kPa", "MPa", "GPa", "N/mm^2"], canonical="Pa")
+    inertia = find_quantity(text, ["m^4", "cm^4", "mm^4"], canonical="m^4")
+    if force is None or length is None or youngs is None or inertia is None:
+        return None
+    if length.value == 0 or youngs.value == 0 or inertia.value == 0:
+        return None
+    value = force.value * length.value ** 3 / (3.0 * youngs.value * inertia.value)
+    unit = _target_unit(text, ["mm", "cm", "m"], "m")
+    result = convert(value, "m", unit)
+    calc = Calculation(
+        name="cantilever_deflection",
+        formula="delta = F * L^3 / (3 * E * I)",
+        result=result,
+        unit=unit,
+        inputs={
+            "force_N": force.value,
+            "length_m": length.value,
+            "youngs_modulus_Pa": youngs.value,
+            "moment_of_inertia_m4": inertia.value,
+        },
+        assumptions=(
+            "point load at free end",
+            "prismatic beam",
+            "linear elastic behaviour",
+            "small deflections",
+        ),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Cantilever deflection = F x L^3 / (3 x E x I) = {format_number(force.value)} N x "
+            f"({format_number(length.value)} m)^3 / (3 x {format_number(youngs.value)} Pa x "
+            f"{format_number(inertia.value)} m^4) = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _bernoulli_pressure(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if "bernoulli" not in low:
+        return None
+    pressure1 = find_quantity(text, ["Pa", "kPa", "MPa", "bar"], canonical="Pa")
+    density = find_quantity(text, ["kg/m^3", "g/cm^3"], canonical="kg/m^3")
+    # Use find_all_quantities so v1/v2 and h1/h2 are distinct values in order of appearance.
+    velocities = find_all_quantities(text, ["mm/s", "cm/s", "m/s"], canonical="m/s")
+    heights = find_all_quantities(text, ["mm", "cm", "m"], canonical="m")
+    asked = _asked(text, ["pressure2", "pressure", "p2"])
+    if asked is None:
+        return None
+    if pressure1 is None or density is None or len(velocities) < 2 or len(heights) < 2:
+        return None
+    v1 = velocities[0].value
+    v2 = velocities[1].value
+    h1 = heights[0].value
+    h2 = heights[1].value
+    g = 9.81
+    value = (
+        pressure1.value
+        + 0.5 * density.value * (v1 * v1 - v2 * v2)
+        + density.value * g * (h1 - h2)
+    )
+    unit = _target_unit(text, ["Pa", "kPa", "MPa", "bar"], "Pa")
+    result = convert(value, "Pa", unit)
+    calc = Calculation(
+        name="bernoulli_pressure",
+        formula="P2 = P1 + 0.5*rho*(v1^2 - v2^2) + rho*g*(h1 - h2)",
+        result=result,
+        unit=unit,
+        inputs={
+            "pressure1_Pa": pressure1.value,
+            "density_kg_per_m3": density.value,
+            "velocity1_m_per_s": v1,
+            "velocity2_m_per_s": v2,
+            "height1_m": h1,
+            "height2_m": h2,
+        },
+        assumptions=("steady incompressible flow", "inviscid", "along a streamline"),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Bernoulli pressure P2 = P1 + 0.5 x rho x (v1^2 - v2^2) + rho x g x (h1 - h2) "
+            f"= {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.90,
+    )
+
+
 CALCULATORS: tuple[Calculator, ...] = (
     _energy,
     _clearance,
@@ -895,6 +1125,11 @@ CALCULATORS: tuple[Calculator, ...] = (
     _moment,
     _density,
     _spring_energy,
+    _youngs_modulus,
+    _reynolds_number,
+    _rc_time_constant,
+    _cantilever_deflection,
+    _bernoulli_pressure,
 )
 
 

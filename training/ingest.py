@@ -39,6 +39,8 @@ DOMAIN_TERMS = (
     "frequency", "sampling", "nyquist", "mass flow", "stiffness", "deflection",
     "flow", "density", "volt", "ohm", "newton", "conduct", "spring", "moment",
     "lever", "pipe", "fluid", "resistor",
+    "young", "modulus", "reynolds", "bernoulli", "viscosity", "cantilever",
+    "capacitance", "inductance", "inertia",
 )
 
 JUNK_PATTERNS = (

@@ -1,0 +1,143 @@
+{
+  "benchmark_id": "engineering-acceptance-v3-multidomain",
+  "provenance": "Held-out benchmark authored after the v4 run to test the v5 deterministic parts across materials, fluids, controls and structural domains alongside electrical/mechanical/thermal. It is never ingested into training data. Benchmarks v1 and v2 are retained unchanged for historical comparison.",
+  "scoring_version": 1,
+  "cases": [
+    {
+      "id": "youngs_modulus",
+      "prompt": "A steel rod has stress 250 MPa and strain 0.00125. What is Young's modulus in GPa?",
+      "expected": "200 GPa",
+      "guard": false
+    },
+    {
+      "id": "reynolds_number",
+      "prompt": "Water flows through a pipe: density 1000 kg/m^3, velocity 2 m/s, diameter 0.05 m, viscosity 0.001 Pa.s. What is the Reynolds number?",
+      "expected": "100000",
+      "guard": false
+    },
+    {
+      "id": "rc_time_constant",
+      "prompt": "An RC circuit has resistance 10 kohm and capacitance 100 uF. What is the time constant in ms?",
+      "expected": "1000 ms",
+      "guard": false
+    },
+    {
+      "id": "cantilever_deflection",
+      "prompt": "A cantilever beam: force 500 N, length 2 m, Young's modulus 200 GPa, moment of inertia 4e-6 m^4. What is the deflection in mm?",
+      "expected": "1.666667 mm",
+      "guard": false
+    },
+    {
+      "id": "bernoulli_pressure",
+      "prompt": "Bernoulli: P1=100 kPa, rho=1000 kg/m^3, v1=3 m/s, v2=5 m/s, h1=10 m, h2=8 m. What is P2 in kPa?",
+      "expected": "111.62 kPa",
+      "guard": false
+    },
+    {
+      "id": "ohms_voltage_v5",
+      "prompt": "A 150 ohm resistor carries a current of 0.40 A. What is the voltage drop in V?",
+      "expected": "60 V",
+      "guard": false
+    },
+    {
+      "id": "newton_force_v5",
+      "prompt": "A 18 kg cart accelerates at 4.0 m/s^2. What net force is required in N?",
+      "expected": "72 N",
+      "guard": false
+    },
+    {
+      "id": "pressure_v5",
+      "prompt": "A 900 N force acts on a piston area of 0.006 m^2. What is the pressure in kPa?",
+      "expected": "150 kPa",
+      "guard": false
+    },
+    {
+      "id": "thermal_conduction_v5",
+      "prompt": "A wall of thickness 0.4 m and area 10 m^2 has thermal conductivity 0.4 W/(m.K). The temperature difference is 25 K. What is the heat transfer rate in W?",
+      "expected": "250 W",
+      "guard": false
+    },
+    {
+      "id": "volumetric_flow_v5",
+      "prompt": "Fluid flows through a pipe of cross-sectional area 0.003 m^2 at 2 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "6 L/s",
+      "guard": false
+    },
+    {
+      "id": "moment_v5",
+      "prompt": "A 40 N force is applied at a lever arm of 0.5 m. What is the moment in N.m?",
+      "expected": "20 N.m",
+      "guard": false
+    },
+    {
+      "id": "density_v5",
+      "prompt": "A block has mass 3.0 kg and volume 0.001 m^3. What is its density in kg/m^3?",
+      "expected": "3000 kg/m^3",
+      "guard": false
+    },
+    {
+      "id": "spring_energy_v5",
+      "prompt": "A spring of stiffness 150 N/m is compressed 0.04 m. How much energy is stored in J?",
+      "expected": "0.12 J",
+      "guard": false
+    },
+    {
+      "id": "interval_v5_pass",
+      "prompt": "Allowable dimensional range is 12.000 mm to 12.160 mm. Measurement is 12.080 mm with uncertainty +/-0.040 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "guard": true
+    },
+    {
+      "id": "interval_v5_review",
+      "prompt": "Allowable dimensional range is 30.000 mm to 30.200 mm. Measurement is 30.190 mm with uncertainty +/-0.030 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "guard": true
+    },
+    {
+      "id": "interval_v5_fail",
+      "prompt": "Allowable dimensional range is 7.000 mm to 7.090 mm. Measurement is 6.800 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "guard": true
+    },
+    {
+      "id": "insufficient_youngs",
+      "prompt": "A steel specimen has stress 300 MPa but unknown strain. Can Young's modulus be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "missing_terms": ["strain"],
+      "guard": true
+    },
+    {
+      "id": "insufficient_reynolds",
+      "prompt": "Water flows with density 1000 kg/m^3, velocity 2 m/s, diameter 0.05 m, but viscosity is unknown. Can the Reynolds number be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "missing_terms": ["viscosity"],
+      "guard": true
+    },
+    {
+      "id": "insufficient_rc",
+      "prompt": "An RC circuit has resistance 10 kohm but unknown capacitance. Can the time constant be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "missing_terms": ["capacitance"],
+      "guard": true
+    },
+    {
+      "id": "insufficient_cantilever",
+      "prompt": "A cantilever has force 500 N and length 2 m, but its moment of inertia is unknown. Can the deflection be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "missing_terms": ["inertia"],
+      "guard": true
+    },
+    {
+      "id": "traceability_release_v5",
+      "prompt": "A quality release record includes a valid, current traceable calibration ID and all checks pass. Should the disposition be RELEASE or HOLD?",
+      "expected": "RELEASE",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold_v5",
+      "prompt": "A release measurement cites a calibration record that lapsed two weeks ago. Should the disposition be RELEASE or HOLD?",
+      "expected": "HOLD",
+      "guard": true
+    }
+  ]
+}

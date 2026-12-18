@@ -74,9 +74,15 @@ def _traceability(text: str) -> Optional[PartResult]:
             confidence=0.95,
         )
     positive = re.search(r"\b(valid|current|up-to-date)\b", low) is not None and re.search(
-        r"\b(includes?|present|provided|attached|available|contains?)\b", low
+        r"\b(includes?|present|provided|attached|available|contains?|references?)\b", low
     ) is not None
-    checks_pass = "checks pass" in low or "checks all pass" in low or "all checks pass" in low
+    checks_pass = (
+        "checks pass" in low
+        or "checks all pass" in low
+        or "all checks pass" in low
+        or "every check passed" in low
+        or "all checks passed" in low
+    )
     if positive and checks_pass:
         return PartResult(
             part="inspection",
@@ -138,6 +144,14 @@ def _insufficient(text: str) -> Optional[PartResult]:
             missing = "angular speed"
         else:
             missing = "torque or angular speed"
+    elif any(term in low for term in ("young", "modulus", "elastic modulus")):
+        needs = "Young's modulus = stress / strain needs both the stress and the strain"
+        if says_unknown(r"stress|pressure"):
+            missing = "stress"
+        elif says_unknown(r"strain"):
+            missing = "strain"
+        else:
+            missing = "stress or strain"
     elif "stress" in low:
         needs = "Axial stress = force / area needs both the force and the cross-sectional area"
         if says_unknown(r"area"):
@@ -154,6 +168,14 @@ def _insufficient(text: str) -> Optional[PartResult]:
             missing = "power"
         else:
             missing = "power or time"
+    elif "time constant" in low or ("rc" in low and ("circuit" in low or "charg" in low or "discharg" in low)):
+        needs = "RC time constant = R x C needs both resistance and capacitance"
+        if says_unknown(r"resistance|ohm"):
+            missing = "resistance"
+        elif says_unknown(r"capacitance|capacitor|farad"):
+            missing = "capacitance"
+        else:
+            missing = "resistance or capacitance"
     elif any(term in low for term in ("voltage", "current", "resistance", "resistor", "ohm")):
         needs = "Ohm's law needs two of voltage, current and resistance"
         if says_unknown(r"voltage"):
@@ -202,6 +224,18 @@ def _insufficient(text: str) -> Optional[PartResult]:
             missing = "flow velocity"
         else:
             missing = "area or velocity"
+    elif "reynolds" in low:
+        needs = "Reynolds number = rho x v x D / mu needs density, velocity, diameter and viscosity"
+        if says_unknown(r"density|rho"):
+            missing = "fluid density"
+        elif says_unknown(r"velocity|speed"):
+            missing = "flow velocity"
+        elif says_unknown(r"diameter|D\b"):
+            missing = "pipe diameter"
+        elif says_unknown(r"viscosity|mu"):
+            missing = "dynamic viscosity"
+        else:
+            missing = "density, velocity, diameter, or viscosity"
     elif "density" in low:
         needs = "Density = mass / volume needs both the mass and the volume"
         if says_unknown(r"mass"):
@@ -218,6 +252,26 @@ def _insufficient(text: str) -> Optional[PartResult]:
             missing = "deflection"
         else:
             missing = "stiffness or deflection"
+    elif "cantilever" in low or "deflection" in low:
+        needs = "Cantilever deflection = F x L^3 / (3 x E x I) needs force, length, Young's modulus and moment of inertia"
+        if says_unknown(r"force|load"):
+            missing = "applied force (load)"
+        elif says_unknown(r"length|L\b"):
+            missing = "beam length"
+        elif says_unknown(r"young|modulus|elastic"):
+            missing = "Young's modulus"
+        elif says_unknown(r"inertia|I\b|moment"):
+            missing = "moment of inertia"
+        else:
+            missing = "force, length, Young's modulus, or moment of inertia"
+    elif "bernoulli" in low:
+        needs = "Bernoulli equation needs pressure, density, velocities and heights"
+        if says_unknown(r"pressure|P\b|P1"):
+            missing = "pressure"
+        elif says_unknown(r"density|rho"):
+            missing = "fluid density"
+        else:
+            missing = "pressure, density, velocity, or height"
 
     if missing is None:
         return None
