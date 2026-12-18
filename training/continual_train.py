@@ -151,8 +151,15 @@ def train(cfg: argparse.Namespace) -> dict:
     if not torch.cuda.is_available():
         raise SystemExit("ERROR: continual QLoRA training requires a CUDA GPU.")
 
-    version, adapter_dir = allocate_adapter_dir(ckpt_root, registry, corpus_sha)
-    print(f"Allocated adapter v{version:04d} -> {adapter_dir}")
+    if cfg.resume_adapter_dir:
+        adapter_dir = Path(cfg.resume_adapter_dir)
+        if not adapter_dir.exists():
+            raise SystemExit(f"Resume adapter directory not found: {adapter_dir}")
+        version = int(adapter_dir.name[1:].split("_", 1)[0])
+        print(f"Resuming adapter v{version:04d} -> {adapter_dir}")
+    else:
+        version, adapter_dir = allocate_adapter_dir(ckpt_root, registry, corpus_sha)
+        print(f"Allocated adapter v{version:04d} -> {adapter_dir}")
 
     fast_lm = None
     try:
@@ -186,12 +193,15 @@ def train(cfg: argparse.Namespace) -> dict:
 
     tokenizer = ensure_pad_token(unwrap_tokenizer(tokenizer))
 
+    init_source = cfg.init_adapter or (str(adapter_dir) if cfg.resume_adapter_dir else None)
+    print(f"Adapter init source: {init_source or '(fresh LoRA)'}")
+
     if fast_lm is not None:
-        if cfg.init_adapter:
+        if init_source:
             if PeftModel is None:
                 raise SystemExit("peft is required for --init-adapter")
-            print(f"Warm-starting from existing adapter: {cfg.init_adapter}")
-            model = PeftModel.from_pretrained(model, cfg.init_adapter, is_trainable=True)
+            print(f"Warm-starting from existing adapter: {init_source}")
+            model = PeftModel.from_pretrained(model, init_source, is_trainable=True)
         else:
             model = fast_lm.get_peft_model(
                 model,
@@ -209,11 +219,11 @@ def train(cfg: argparse.Namespace) -> dict:
         from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
-        if cfg.init_adapter:
+        if init_source:
             if PeftModel is None:
                 raise SystemExit("peft is required for --init-adapter")
-            print(f"Warm-starting from existing adapter: {cfg.init_adapter}")
-            model = PeftModel.from_pretrained(model, cfg.init_adapter, is_trainable=True)
+            print(f"Warm-starting from existing adapter: {init_source}")
+            model = PeftModel.from_pretrained(model, init_source, is_trainable=True)
         else:
             lora_config = LoraConfig(
                 r=cfg.lora_r,
@@ -277,7 +287,7 @@ def train(cfg: argparse.Namespace) -> dict:
         logging_steps=1,
         save_strategy=save_strategy,
         save_steps=cfg.save_steps if cfg.save_steps > 0 else 500,
-        save_total_limit=None,
+        save_total_limit=cfg.save_total_limit,
         report_to="none",
         fp16=True,
         seed=cfg.seed,
@@ -291,8 +301,116 @@ def train(cfg: argparse.Namespace) -> dict:
         train_dataset=TokenDataset(),
         data_collator=collate,
     )
+
+    if cfg.sync_dest:
+        import shutil
+        import subprocess
+        import threading
+
+        from transformers import TrainerCallback
+
+        sync_dest = cfg.sync_dest.rstrip("/")
+        log_path = work_dir / "train_progress.log"
+        rclone_bin = shutil.which("rclone")
+
+        class DriveSyncCallback(TrainerCallback):
+            """Mirror progress to Drive without interrupting training.
+
+            - on_log: append a progress line; upload the log file at most once
+              per ``sync_seconds``.
+            - on_save: upload the checkpoint directory to Drive so a Colab
+              runtime reset only loses work since the previous save.
+            Failures are logged, never raised: training must not die because a
+            sync failed.
+            """
+
+            def __init__(self) -> None:
+                self._last_log_sync = 0.0
+                self._log_lock = threading.Lock()
+
+            def _rclone(self, *args: str, timeout: int = 600) -> None:
+                if rclone_bin is None:
+                    return
+                try:
+                    subprocess.run(
+                        [rclone_bin, *args],
+                        capture_output=True,
+                        text=True,
+                        timeout=timeout,
+                    )
+                except Exception as exc:  # pragma: no cover - network dependent
+                    print(f"[sync] rclone failed: {type(exc).__name__}: {exc}", flush=True)
+
+            def on_log(self, args, state, control, logs=None, **kwargs):
+                if not state.is_world_process_zero:
+                    return
+                progress = {
+                    "global_step": state.global_step,
+                    "max_steps": state.max_steps,
+                    "epoch": round(float(state.epoch or 0.0), 3),
+                    "last_logs": {k: float(v) for k, v in (logs or {}).items() if isinstance(v, (int, float))},
+                }
+                with self._log_lock:
+                    with log_path.open("a", encoding="utf-8") as handle:
+                        handle.write(json.dumps(progress) + "\n")
+                    now = time.time()
+                    if now - self._last_log_sync >= float(cfg.sync_seconds or 60):
+                        self._last_log_sync = now
+                        self._rclone("copyto", str(log_path), f"{sync_dest}/train_progress.log", timeout=120)
+                        summary_path = work_dir / "run_status.json"
+                        try:
+                            summary_path.write_text(
+                                json.dumps(
+                                    {
+                                        "adapter_dir": str(adapter_dir),
+                                        "version": version,
+                                        "global_step": state.global_step,
+                                        "max_steps": state.max_steps,
+                                        "epoch": round(float(state.epoch or 0.0), 3),
+                                        "updated_unix": int(now),
+                                    },
+                                    indent=2,
+                                ),
+                                encoding="utf-8",
+                            )
+                            self._rclone("copyto", str(summary_path), f"{sync_dest}/run_status.json", timeout=120)
+                        except Exception:
+                            pass
+
+            def on_save(self, args, state, control, **kwargs):
+                if not state.is_world_process_zero:
+                    return
+                # Upload the whole adapter directory (adapter files + the new
+                # checkpoint-N with optimizer state).  rclone copy is additive:
+                # older Drive checkpoints stay available for resume/debugging.
+                self._rclone(
+                    "copy",
+                    str(adapter_dir),
+                    f"{sync_dest}/adapters/{adapter_dir.name}",
+                    timeout=900,
+                )
+                print(f"[sync] uploaded checkpoint at step {state.global_step}", flush=True)
+
+        trainer.add_callback(DriveSyncCallback())
+
+    resume_path = cfg.resume_from_checkpoint
+    if cfg.resume_adapter_dir and not resume_path:
+        checkpoints = []
+        for child in adapter_dir.glob("checkpoint-*"):
+            suffix = child.name.split("-")[-1]
+            if suffix.isdigit():
+                checkpoints.append((int(suffix), child))
+        if checkpoints:
+            checkpoints.sort()
+            resume_path = str(checkpoints[-1][1])
+            print(f"Resuming from checkpoint: {resume_path}")
+    if resume_path:
+        from pathlib import Path as _Path
+
+        if not _Path(resume_path).exists():
+            raise SystemExit(f"Resume checkpoint not found: {resume_path}")
     started = time.time()
-    train_result = trainer.train()
+    train_result = trainer.train(resume_from_checkpoint=resume_path)
     elapsed = time.time() - started
     metrics = {key: float(value) for key, value in train_result.metrics.items()}
 
@@ -304,7 +422,8 @@ def train(cfg: argparse.Namespace) -> dict:
         "created_at": utc_now(),
         "base_model": cfg.base_model,
         "adapter_dir": str(adapter_dir),
-        "init_adapter": cfg.init_adapter,
+        "init_adapter": init_source,
+        "resume_from_checkpoint": str(resume_path) if resume_path else None,
         "corpus_path": str(corpus_path),
         "corpus_sha256": corpus_sha,
         "replay_dir": str(replay_dir),
@@ -336,22 +455,35 @@ def train(cfg: argparse.Namespace) -> dict:
     registry = load_registry(reg_path)  # reload in case metadata changed concurrently
     from registry import register_adapter
 
-    register_adapter(
-        registry,
-        version=version,
-        adapter_dir=adapter_dir,
-        status="candidate",
-        metadata={
-            "base_model": cfg.base_model,
-            "corpus_sha256": corpus_sha,
-            "train_records": len(train_records),
-            "tokenized_examples": len(examples),
-            "init_adapter": cfg.init_adapter,
-            "training_seconds": elapsed,
-            "final_train_loss": metrics.get("train_loss"),
-            "training_summary": str(adapter_dir / "training_summary.json"),
-        },
+    metadata = {
+        "base_model": cfg.base_model,
+        "corpus_sha256": corpus_sha,
+        "train_records": len(train_records),
+        "tokenized_examples": len(examples),
+        "init_adapter": init_source,
+        "training_seconds": elapsed,
+        "final_train_loss": metrics.get("train_loss"),
+        "training_summary": str(adapter_dir / "training_summary.json"),
+    }
+    existing = next(
+        (e for e in registry.get("adapters", []) if int(e.get("version", 0)) == int(version)),
+        None,
     )
+    if existing is not None:
+        if Path(existing.get("adapter_dir", "")) != adapter_dir:
+            raise SystemExit(
+                f"Registry version {version} belongs to a different adapter dir; refusing to overwrite."
+            )
+        existing["status"] = "candidate"
+        existing.update(metadata)
+    else:
+        register_adapter(
+            registry,
+            version=version,
+            adapter_dir=adapter_dir,
+            status="candidate",
+            metadata=metadata,
+        )
     save_registry(reg_path, registry)
     print(f"Adapter v{version:04d} saved and registered as candidate: {adapter_dir}")
     return summary
@@ -372,6 +504,28 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--grad-accum", type=int, default=4)
     parser.add_argument("--save-steps", type=int, default=0)
+    parser.add_argument("--save-total-limit", type=int, default=None)
+    parser.add_argument(
+        "--resume-adapter-dir",
+        default=None,
+        help="Continue training inside an existing adapter directory (resume after runtime reset).",
+    )
+    parser.add_argument(
+        "--resume-from-checkpoint",
+        default=None,
+        help="Explicit Trainer checkpoint directory to resume from.",
+    )
+    parser.add_argument(
+        "--sync-dest",
+        default=None,
+        help="rclone destination (e.g. szm-drive:SZM/AI/Runs/v6) for checkpoint + progress sync.",
+    )
+    parser.add_argument(
+        "--sync-seconds",
+        type=int,
+        default=60,
+        help="Minimum seconds between progress-log uploads when --sync-dest is set.",
+    )
     parser.add_argument("--seed", type=int, default=3407)
     parser.add_argument("--dry-run", action="store_true")
     return parser
