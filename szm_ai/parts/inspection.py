@@ -154,6 +154,70 @@ def _insufficient(text: str) -> Optional[PartResult]:
             missing = "power"
         else:
             missing = "power or time"
+    elif any(term in low for term in ("voltage", "current", "resistance", "resistor", "ohm")):
+        needs = "Ohm's law needs two of voltage, current and resistance"
+        if says_unknown(r"voltage"):
+            missing = "voltage"
+        elif says_unknown(r"current"):
+            missing = "current"
+        elif says_unknown(r"resistance"):
+            missing = "resistance"
+        else:
+            missing = "voltage, current, or resistance"
+    elif "mass" in low and ("force" in low or "accelerat" in low):
+        needs = "Newton's second law needs two of mass, net force and acceleration"
+        if says_unknown(r"mass"):
+            missing = "mass"
+        elif says_unknown(r"force|load"):
+            missing = "applied force (load)"
+        elif says_unknown(r"acceleration"):
+            missing = "acceleration"
+        else:
+            missing = "mass, net force, or acceleration"
+    elif "pressure" in low:
+        needs = "Pressure = force / area needs both the force and the area"
+        if says_unknown(r"force|load"):
+            missing = "applied force (load)"
+        elif says_unknown(r"area"):
+            missing = "cross-sectional area"
+        else:
+            missing = "force or area"
+    elif any(term in low for term in ("thermal conductivity", "heat transfer", "conducts")):
+        needs = "Heat conduction = k x A x dT / L needs conductivity, area, temperature difference and thickness"
+        if says_unknown(r"thickness|length"):
+            missing = "wall thickness"
+        elif says_unknown(r"area"):
+            missing = "area"
+        elif says_unknown(r"conductivity"):
+            missing = "thermal conductivity"
+        elif says_unknown(r"temperature|delta"):
+            missing = "temperature difference"
+        else:
+            missing = "thickness, area, conductivity, or temperature difference"
+    elif ("volumetric flow" in low or "flow rate" in low) and "mass flow" not in low:
+        needs = "Volumetric flow = area x velocity needs both the area and the velocity"
+        if says_unknown(r"area"):
+            missing = "cross-sectional area"
+        elif says_unknown(r"velocity|speed"):
+            missing = "flow velocity"
+        else:
+            missing = "area or velocity"
+    elif "density" in low:
+        needs = "Density = mass / volume needs both the mass and the volume"
+        if says_unknown(r"mass"):
+            missing = "mass"
+        elif says_unknown(r"volume"):
+            missing = "volume"
+        else:
+            missing = "mass or volume"
+    elif "spring" in low and "energy" in low:
+        needs = "Spring energy = 0.5 x k x x^2 needs both the stiffness and the deflection"
+        if says_unknown(r"stiffness|spring constant"):
+            missing = "spring stiffness"
+        elif says_unknown(r"deflection|compression|extension"):
+            missing = "deflection"
+        else:
+            missing = "stiffness or deflection"
 
     if missing is None:
         return None

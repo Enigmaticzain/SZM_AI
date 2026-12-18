@@ -406,6 +406,475 @@ def _worst_case_stack(text: str) -> Optional[PartResult]:
     )
 
 
+def _asked(text: str, names: list[str]) -> Optional[str]:
+    """Return the quantity the question asks for, if it names one."""
+    low = text.lower()
+    for name in names:
+        if re.search(
+            rf"\b(?:what|which|find|calculate|compute|determine|solve\s+for)\b"
+            rf"[^?.!\n]{{0,100}}\b{name}\b",
+            low,
+        ):
+            return name
+    return None
+
+
+def _ohms_law(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if not any(term in low for term in ("voltage", "current", "resistance", "resistor", "ohm")):
+        return None
+    voltage = find_quantity(text, ["mV", "V", "kV"], canonical="V")
+    current = find_quantity(text, ["mA", "A", "kA"], canonical="A")
+    resistance = find_quantity(text, ["ohm", "kohm", "Mohm"], canonical="ohm")
+    asked = _asked(text, ["voltage", "current", "resistance"])
+    if asked is None:
+        return None
+    if asked == "voltage" and current is not None and resistance is not None:
+        value = current.value * resistance.value
+        unit = _target_unit(text, ["mV", "V", "kV"], "V")
+        result = convert(value, "V", unit)
+        calc = Calculation(
+            name="ohms_law_voltage",
+            formula="V = I * R",
+            result=result,
+            unit=unit,
+            inputs={"current_A": current.value, "resistance_ohm": resistance.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Voltage = current x resistance = {format_number(current.value)} A x "
+                f"{format_number(resistance.value)} ohm = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    if asked == "current" and voltage is not None and resistance is not None and resistance.value != 0:
+        value = voltage.value / resistance.value
+        unit = _target_unit(text, ["mA", "A", "kA"], "A")
+        result = convert(value, "A", unit)
+        calc = Calculation(
+            name="ohms_law_current",
+            formula="I = V / R",
+            result=result,
+            unit=unit,
+            inputs={"voltage_V": voltage.value, "resistance_ohm": resistance.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Current = voltage / resistance = {format_number(voltage.value)} V / "
+                f"{format_number(resistance.value)} ohm = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    if asked == "resistance" and voltage is not None and current is not None and current.value != 0:
+        value = voltage.value / current.value
+        unit = _target_unit(text, ["ohm", "kohm", "Mohm"], "ohm")
+        result = convert(value, "ohm", unit)
+        calc = Calculation(
+            name="ohms_law_resistance",
+            formula="R = V / I",
+            result=result,
+            unit=unit,
+            inputs={"voltage_V": voltage.value, "current_A": current.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Resistance = voltage / current = {format_number(voltage.value)} V / "
+                f"{format_number(current.value)} A = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    return None
+
+
+def _electrical_power(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    voltage = find_quantity(text, ["mV", "V", "kV"], canonical="V")
+    current = find_quantity(text, ["mA", "A", "kA"], canonical="A")
+    power = find_quantity(text, ["mW", "W", "kW", "MW"], canonical="W")
+    asked = _asked(text, ["power", "current", "voltage"])
+    if asked is None:
+        if ("electrical power" in low or "power" in low) and power is None and voltage is not None and current is not None:
+            asked = "power"
+        else:
+            return None
+    if asked == "power" and voltage is not None and current is not None:
+        value = voltage.value * current.value
+        unit = _target_unit(text, ["mW", "W", "kW", "MW"], "W")
+        result = convert(value, "W", unit)
+        calc = Calculation(
+            name="electrical_power",
+            formula="P = V * I",
+            result=result,
+            unit=unit,
+            inputs={"voltage_V": voltage.value, "current_A": current.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Electrical power = voltage x current = {format_number(voltage.value)} V x "
+                f"{format_number(current.value)} A = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    if asked == "current" and power is not None and voltage is not None and current is None and voltage.value != 0:
+        value = power.value / voltage.value
+        unit = _target_unit(text, ["mA", "A", "kA"], "A")
+        result = convert(value, "A", unit)
+        calc = Calculation(
+            name="electrical_current",
+            formula="I = P / V",
+            result=result,
+            unit=unit,
+            inputs={"power_W": power.value, "voltage_V": voltage.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Current = power / voltage = {format_number(power.value)} W / "
+                f"{format_number(voltage.value)} V = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    if asked == "voltage" and power is not None and current is not None and voltage is None and current.value != 0:
+        value = power.value / current.value
+        unit = _target_unit(text, ["mV", "V", "kV"], "V")
+        result = convert(value, "V", unit)
+        calc = Calculation(
+            name="electrical_voltage",
+            formula="V = P / I",
+            result=result,
+            unit=unit,
+            inputs={"power_W": power.value, "current_A": current.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Voltage = power / current = {format_number(power.value)} W / "
+                f"{format_number(current.value)} A = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    return None
+
+
+def _newton_second_law(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if "force" not in low and "accelerat" not in low:
+        return None
+    force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
+    mass = find_quantity(text, ["g", "kg"], canonical="kg")
+    acceleration = find_quantity(text, ["m/s^2"], canonical="m/s^2")
+    if mass is None and "mass" not in low:
+        return None
+    asked = _asked(text, ["force", "acceleration", "mass"])
+    if asked == "force" and mass is not None and acceleration is not None:
+        value = mass.value * acceleration.value
+        unit = _target_unit(text, ["N", "kN"], "N")
+        result = convert(value, "N", unit)
+        calc = Calculation(
+            name="newton_second_law_force",
+            formula="F = m * a",
+            result=result,
+            unit=unit,
+            inputs={"mass_kg": mass.value, "acceleration_m_per_s2": acceleration.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Net force = mass x acceleration = {format_number(mass.value)} kg x "
+                f"{format_number(acceleration.value)} m/s^2 = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    if asked == "acceleration" and force is not None and mass is not None and mass.value != 0:
+        value = force.value / mass.value
+        result = value
+        calc = Calculation(
+            name="newton_second_law_acceleration",
+            formula="a = F / m",
+            result=result,
+            unit="m/s^2",
+            inputs={"force_N": force.value, "mass_kg": mass.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} m/s^2",
+            explanation=(
+                f"Acceleration = net force / mass = {format_number(force.value)} N / "
+                f"{format_number(mass.value)} kg = {format_number(result)} m/s^2."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    if asked == "mass" and force is not None and acceleration is not None and acceleration.value != 0:
+        value = force.value / acceleration.value
+        unit = _target_unit(text, ["kg", "g"], "kg")
+        result = convert(value, "kg", unit)
+        calc = Calculation(
+            name="newton_second_law_mass",
+            formula="m = F / a",
+            result=result,
+            unit=unit,
+            inputs={"force_N": force.value, "acceleration_m_per_s2": acceleration.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Mass = net force / acceleration = {format_number(force.value)} N / "
+                f"{format_number(acceleration.value)} m/s^2 = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    return None
+
+
+def _pressure(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "pressure" not in low or "stress" in low or "unknown" in low:
+        return None
+    force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
+    area = find_quantity(text, ["mm^2", "cm^2", "m^2"], canonical="m^2")
+    if force is None or area is None or area.value == 0:
+        return None
+    value = force.value / area.value
+    unit = _target_unit(text, ["Pa", "kPa", "MPa", "bar", "psi"], "Pa")
+    result = convert(value, "Pa", unit)
+    calc = Calculation(
+        name="pressure",
+        formula="p = F / A",
+        result=result,
+        unit=unit,
+        inputs={"force_N": force.value, "area_m2": area.value},
+        assumptions=("uniform pressure over the area",),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Pressure = force / area = {format_number(force.value)} N / "
+            f"{format_number(area.value)} m^2 = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _thermal_conduction(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low or "temperature rise" in low or "thermal resistance" in low:
+        return None
+    if not (
+        "thermal conductivity" in low
+        or "heat transfer rate" in low
+        or re.search(r"\bconducts?\b", low) is not None
+    ):
+        return None
+    conductivity = find_quantity(text, ["W/(m.K)"], canonical="W/(m.K)")
+    area = find_quantity(text, ["mm^2", "cm^2", "m^2"], canonical="m^2")
+    delta_t = find_quantity(text, ["K", "°C"], canonical="K")
+    thickness = find_quantity(text, ["mm", "cm", "m"], canonical="m")
+    if (
+        conductivity is None
+        or area is None
+        or delta_t is None
+        or thickness is None
+        or thickness.value == 0
+    ):
+        return None
+    value = conductivity.value * area.value * delta_t.value / thickness.value
+    unit = _target_unit(text, ["W", "kW"], "W")
+    result = convert(value, "W", unit)
+    calc = Calculation(
+        name="thermal_conduction",
+        formula="Q = k * A * dT / L",
+        result=result,
+        unit=unit,
+        inputs={
+            "conductivity_W_per_mK": conductivity.value,
+            "area_m2": area.value,
+            "temperature_difference_K": delta_t.value,
+            "thickness_m": thickness.value,
+        },
+        assumptions=("steady one-dimensional conduction",),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Heat transfer rate = k x A x dT / L = {format_number(conductivity.value)} "
+            f"W/(m.K) x {format_number(area.value)} m^2 x {format_number(delta_t.value)} K / "
+            f"{format_number(thickness.value)} m = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _volumetric_flow(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "mass flow" in low or "unknown" in low:
+        return None
+    if "volumetric flow" not in low and "flow rate" not in low:
+        return None
+    area = find_quantity(text, ["mm^2", "cm^2", "m^2"], canonical="m^2")
+    velocity = find_quantity(text, ["mm/s", "cm/s", "m/s"], canonical="m/s")
+    if area is None or velocity is None:
+        return None
+    value = area.value * velocity.value
+    unit = _target_unit(text, ["m^3/s", "L/s", "L/min", "m^3/h"], "m^3/s")
+    result = convert(value, "m^3/s", unit)
+    calc = Calculation(
+        name="volumetric_flow",
+        formula="Q = A * v",
+        result=result,
+        unit=unit,
+        inputs={"area_m2": area.value, "velocity_m_per_s": velocity.value},
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Volumetric flow = area x velocity = {format_number(area.value)} m^2 x "
+            f"{format_number(velocity.value)} m/s = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _moment(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if "shaft power" in low or "angular speed" in low or "rad/s" in low or "rpm" in low:
+        return None
+    if not (
+        re.search(r"\bmoment\b", low) is not None
+        or "lever arm" in low
+        or "moment arm" in low
+    ):
+        return None
+    force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
+    distance = find_quantity(text, ["mm", "cm", "m"], canonical="m")
+    if force is None or distance is None:
+        return None
+    value = force.value * distance.value
+    unit = _target_unit(text, ["N.m", "N.mm"], "N.m")
+    result = convert(value, "N.m", unit)
+    calc = Calculation(
+        name="moment",
+        formula="M = F * d",
+        result=result,
+        unit=unit,
+        inputs={"force_N": force.value, "lever_arm_m": distance.value},
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Moment = force x lever arm = {format_number(force.value)} N x "
+            f"{format_number(distance.value)} m = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _density(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "density" not in low or "mass flow" in low or "unknown" in low:
+        return None
+    if re.search(r"what is the (?:mass|volume)\b", low) is not None:
+        return None
+    mass = find_quantity(text, ["g", "kg"], canonical="kg")
+    volume = find_quantity(text, ["mL", "L", "cm^3", "m^3"], canonical="m^3")
+    if mass is None or volume is None or volume.value == 0:
+        return None
+    value = mass.value / volume.value
+    unit = _target_unit(text, ["kg/m^3", "g/cm^3"], "kg/m^3")
+    result = convert(value, "kg/m^3", unit)
+    calc = Calculation(
+        name="density",
+        formula="rho = m / V",
+        result=result,
+        unit=unit,
+        inputs={"mass_kg": mass.value, "volume_m3": volume.value},
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Density = mass / volume = {format_number(mass.value)} kg / "
+            f"{format_number(volume.value)} m^3 = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _spring_energy(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "spring" not in low or "energy" not in low or "unknown" in low:
+        return None
+    stiffness = find_quantity(text, ["N/mm", "N/m"], canonical="N/m")
+    match = _DEFLECTION_RE.search(text)
+    if match is not None:
+        deflection_m = convert(float(match.group("value")), match.group("unit"), "m")
+    else:
+        lengths = find_all_quantities(text, ["mm", "cm", "m"], canonical="m")
+        if len(lengths) != 1:
+            return None
+        deflection_m = lengths[0].value
+    if stiffness is None or deflection_m == 0:
+        return None
+    value = 0.5 * stiffness.value * deflection_m * deflection_m
+    unit = _target_unit(text, ["J", "kJ", "mJ"], "J")
+    result = convert(value, "J", unit)
+    calc = Calculation(
+        name="spring_energy",
+        formula="E = 0.5 * k * x^2",
+        result=result,
+        unit=unit,
+        inputs={"stiffness_N_per_m": stiffness.value, "deflection_m": deflection_m},
+        assumptions=("linear elastic spring",),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Spring energy = 0.5 x k x x^2 = 0.5 x {format_number(stiffness.value)} N/m x "
+            f"({format_number(deflection_m)} m)^2 = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
 CALCULATORS: tuple[Calculator, ...] = (
     _energy,
     _clearance,
@@ -417,6 +886,15 @@ CALCULATORS: tuple[Calculator, ...] = (
     _shaft_power,
     _axial_stress,
     _worst_case_stack,
+    _ohms_law,
+    _electrical_power,
+    _newton_second_law,
+    _pressure,
+    _thermal_conduction,
+    _volumetric_flow,
+    _moment,
+    _density,
+    _spring_energy,
 )
 
 

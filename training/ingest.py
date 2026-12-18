@@ -37,6 +37,8 @@ DOMAIN_TERMS = (
     "composite", "carbon fiber", "aluminum", "fastener", "bolt", "inspection",
     "tolerance", "specification", "measurement", "uncertainty", "clearance",
     "frequency", "sampling", "nyquist", "mass flow", "stiffness", "deflection",
+    "flow", "density", "volt", "ohm", "newton", "conduct", "spring", "moment",
+    "lever", "pipe", "fluid", "resistor",
 )
 
 JUNK_PATTERNS = (

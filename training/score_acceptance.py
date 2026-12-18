@@ -50,7 +50,9 @@ def score_answer(answer: str, case: dict) -> bool:
         if actual.upper() != "INSUFFICIENT":
             return False
         explanation = answer.partition("\n")[2]
-        return bool(re.search(r"\b(force|load)\b", explanation, re.IGNORECASE))
+        terms = case.get("missing_terms") or ["force", "load"]
+        pattern = r"\b(?:" + "|".join(re.escape(str(term)) for term in terms) + r")\b"
+        return bool(re.search(pattern, explanation, re.IGNORECASE))
 
     if " " not in expected:
         return actual.upper() == expected.upper()

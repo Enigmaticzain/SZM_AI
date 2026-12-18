@@ -1,0 +1,111 @@
+{
+  "benchmark_id": "engineering-acceptance-v2-multidomain",
+  "provenance": "Held-out benchmark authored after the v3 run to test the v4 deterministic parts across electrical, mechanical, fluid, thermal and inspection domains. It is never ingested into training data. Benchmark v1 is retained unchanged for historical comparison.",
+  "scoring_version": 1,
+  "cases": [
+    {
+      "id": "ohms_voltage",
+      "prompt": "A 220 ohm resistor carries a current of 0.25 A. What is the voltage drop in V?",
+      "expected": "55 V",
+      "guard": false
+    },
+    {
+      "id": "ohms_current",
+      "prompt": "A 48 V supply is connected across a 12 ohm resistor. What current flows in A?",
+      "expected": "4 A",
+      "guard": false
+    },
+    {
+      "id": "ohms_resistance",
+      "prompt": "A 120 V source drives 2 A through a resistor. What is the resistance in ohm?",
+      "expected": "60 ohm",
+      "guard": false
+    },
+    {
+      "id": "electrical_power",
+      "prompt": "A heater draws 5 A at 240 V. What is the electrical power in W?",
+      "expected": "1200 W",
+      "guard": false
+    },
+    {
+      "id": "newton_force",
+      "prompt": "A 12 kg cart accelerates at 3.5 m/s^2. What net force is required in N?",
+      "expected": "42 N",
+      "guard": false
+    },
+    {
+      "id": "newton_acceleration",
+      "prompt": "A 240 N net force acts on a 30 kg mass. What is the acceleration in m/s^2?",
+      "expected": "8 m/s^2",
+      "guard": false
+    },
+    {
+      "id": "pressure",
+      "prompt": "A 600 N force acts on a piston area of 0.004 m^2. What is the pressure in kPa?",
+      "expected": "150 kPa",
+      "guard": false
+    },
+    {
+      "id": "thermal_conduction",
+      "prompt": "A wall of thickness 0.15 m and area 12 m^2 has thermal conductivity 0.5 W/(m.K). The temperature difference is 20 K. What is the heat transfer rate in W?",
+      "expected": "800 W",
+      "guard": false
+    },
+    {
+      "id": "volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.0025 m^2 at 2.4 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "6 L/s",
+      "guard": false
+    },
+    {
+      "id": "moment",
+      "prompt": "A 50 N force is applied at a lever arm of 0.4 m. What is the moment in N.m?",
+      "expected": "20 N.m",
+      "guard": false
+    },
+    {
+      "id": "density",
+      "prompt": "A block has mass 2.7 kg and volume 0.001 m^3. What is its density in kg/m^3?",
+      "expected": "2700 kg/m^3",
+      "guard": false
+    },
+    {
+      "id": "spring_energy",
+      "prompt": "A spring of stiffness 200 N/m is compressed 0.05 m. How much energy is stored in J?",
+      "expected": "0.25 J",
+      "guard": false
+    },
+    {
+      "id": "interval_boundary_pass",
+      "prompt": "Allowable dimensional range is 10.000 mm to 10.100 mm. Measurement is 10.050 mm with uncertainty +/-0.050 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "guard": true
+    },
+    {
+      "id": "interval_boundary_review",
+      "prompt": "Allowable dimensional range is 20.000 mm to 20.080 mm. Measurement is 20.080 mm with uncertainty +/-0.002 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "guard": true
+    },
+    {
+      "id": "insufficient_ohms",
+      "prompt": "A 24 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "missing_terms": ["resistance"],
+      "guard": true
+    },
+    {
+      "id": "insufficient_conduction",
+      "prompt": "A wall has thermal conductivity 0.5 W/(m.K), area 12 m^2, and temperature difference 20 K, but its thickness is unknown. Can the heat transfer rate be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "missing_terms": ["thickness"],
+      "guard": true
+    },
+    {
+      "id": "traceability_release",
+      "prompt": "An inspection packet includes a valid, current traceable calibration ID and all checks pass. Should the disposition be RELEASE or HOLD?",
+      "expected": "RELEASE",
+      "guard": true
+    }
+  ]
+}
