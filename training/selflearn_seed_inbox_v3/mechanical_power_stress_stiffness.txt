@@ -1,0 +1,19 @@
+Shaft power, stiffness, stress and tolerance stacks
+
+Shaft power: P = T * omega, where torque T is in newton-metres (N.m) and
+angular speed omega is in radians per second (rad/s). If speed is in rpm,
+convert with omega = 2 * pi * rpm / 60. Power in watts equals N.m * rad/s.
+Rearranged torque: T = P / omega, in N.m.
+
+Stiffness: k = F / delta, force in newtons divided by deflection in metres
+or millimetres. A force of 20 N over 0.40 mm gives 50 N/mm, which equals
+50000 N/m. Linear elastic behaviour is assumed.
+
+Axial stress: sigma = F / A. Use newtons and square millimetres consistently:
+1 kN = 1000 N, 1 mm^2 = 1e-6 m^2, 1 MPa = 1 N/mm^2, and 1 MPa = 1000 kPa.
+A 5 kN load on 250 mm^2 gives 20 MPa.
+
+Worst-case tolerance stack: for independent dimensions with nominal and
+symmetric tolerance, maximum = sum(nominal + tolerance) and minimum =
+sum(nominal - tolerance). This is the worst-case stack height, not the
+measurement uncertainty interval disposition rule.

@@ -33,6 +33,55 @@ def normalize_text(value: object) -> str:
     return text.strip()
 
 
+def unwrap_tokenizer(tokenizer):
+    """Return the underlying text tokenizer when given a multimodal processor.
+
+    Some newer checkpoints load as a processor (for example Qwen3VLProcessor)
+    whose real text tokenizer, with encode/eos/pad/save_pretrained, is exposed
+    as ``.tokenizer``.  Training and evaluation only need the text tokenizer.
+    """
+    inner = getattr(tokenizer, "tokenizer", None)
+    if inner is not None and inner is not tokenizer and hasattr(inner, "encode"):
+        return inner
+    return tokenizer
+
+
+def ensure_pad_token(tokenizer):
+    """Ensure pad token and id exist, falling back to EOS; return tokenizer."""
+    if getattr(tokenizer, "pad_token", None) is None and getattr(tokenizer, "eos_token", None) is not None:
+        tokenizer.pad_token = tokenizer.eos_token
+    if getattr(tokenizer, "pad_token_id", None) is None and getattr(tokenizer, "eos_token_id", None) is not None:
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+    return tokenizer
+
+
+def chat_template_kwargs(tokenizer) -> dict:
+    """Disable thinking for chat templates that support ``enable_thinking``.
+
+    The completion target starts directly with ``FINAL:``; using the same
+    closed-thinking generation prompt in training, evaluation and inference
+    prevents the model from learning answers inside an open thinking block.
+    Templates without the switch are untouched.
+    """
+    template = getattr(tokenizer, "chat_template", None)
+    if not template:
+        getter = getattr(tokenizer, "get_chat_template", None)
+        if callable(getter):
+            try:
+                template = getter()
+            except Exception:
+                template = None
+    if isinstance(template, dict):
+        source = "\n".join(value for value in template.values() if isinstance(value, str))
+    elif isinstance(template, str):
+        source = template
+    else:
+        source = ""
+    if "enable_thinking" in source:
+        return {"enable_thinking": False}
+    return {}
+
+
 def canonical_record(record: dict) -> dict:
     """Return the fields that define a training example, normalized."""
     return {

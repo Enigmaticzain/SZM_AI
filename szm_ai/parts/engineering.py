@@ -12,9 +12,27 @@ import re
 from typing import Callable, Optional
 
 from ..contracts import Calculation, EngineeringRequest, PartResult
-from ..units import convert, find_all_quantities, find_quantity, format_number
+from ..units import (
+    NUMBER_PATTERN,
+    convert,
+    find_all_quantities,
+    find_quantity,
+    format_number,
+)
 
 Calculator = Callable[[str], Optional[PartResult]]
+
+_DEFLECTION_RE = re.compile(
+    rf"(?:deflects?|extends?|stretches?|compresses?|shortens?)\s+(?:by\s+)?"
+    rf"(?P<value>{NUMBER_PATTERN})\s*(?P<unit>mm|cm|m)\b",
+    re.IGNORECASE,
+)
+
+_STACK_TOLERANCE_RE = re.compile(
+    rf"(?P<nominal>{NUMBER_PATTERN})\s*(?P<unit>mm|cm|m)\s*"
+    rf"(?:±|\+/-|\+-)\s*(?P<tol>{NUMBER_PATTERN})(?:\s*(?P<tol_unit>mm|cm|m))?",
+    re.IGNORECASE,
+)
 
 
 def _target_unit(text: str, candidates: list[str], default: str) -> str:
@@ -204,6 +222,190 @@ def _mass_flow(text: str) -> Optional[PartResult]:
     )
 
 
+def _stiffness(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "stiffness" not in low and "spring constant" not in low:
+        return None
+    if "unknown" in low:
+        return None
+    force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
+    match = _DEFLECTION_RE.search(text)
+    if match is not None:
+        deflection_mm = convert(float(match.group("value")), match.group("unit"), "mm")
+    else:
+        lengths = find_all_quantities(text, ["mm", "cm", "m"], canonical="mm")
+        if len(lengths) != 1:
+            return None
+        deflection_mm = lengths[0].value
+    if force is None or deflection_mm == 0:
+        return None
+    stiffness_n_per_mm = force.value / deflection_mm
+    unit = _target_unit(text, ["N/mm", "N/m"], "N/mm")
+    result = convert(stiffness_n_per_mm, "N/mm", unit)
+    calc = Calculation(
+        name="stiffness",
+        formula="k = F / delta",
+        result=result,
+        unit=unit,
+        inputs={"force_N": force.value, "deflection_mm": deflection_mm},
+        assumptions=("linear elastic behaviour",),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Stiffness = force / deflection = {format_number(force.value)} N / "
+            f"{format_number(deflection_mm)} mm = {format_number(stiffness_n_per_mm)} N/mm "
+            f"= {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _shaft_power(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "unknown" in low:
+        return None
+    if "shaft power" not in low and not (
+        "torque" in low and ("power" in low or "angular speed" in low or "rpm" in low or "rad/s" in low)
+    ):
+        return None
+    torque = find_quantity(text, ["N.m", "N.mm"], canonical="N.m")
+    speed = find_quantity(text, ["rad/s", "rpm"], canonical="rad/s")
+    if torque is not None and speed is not None:
+        power_w = torque.value * speed.value
+        unit = _target_unit(text, ["W", "kW", "MW"], "W")
+        result = convert(power_w, "W", unit)
+        calc = Calculation(
+            name="shaft_power",
+            formula="P = T * omega",
+            result=result,
+            unit=unit,
+            inputs={"torque_Nm": torque.value, "angular_speed_rad_per_s": speed.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Shaft power = torque x angular speed = {format_number(torque.value)} N.m x "
+                f"{format_number(speed.value)} rad/s = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    power = find_quantity(text, ["mW", "W", "kW", "MW"], canonical="W")
+    if torque is None and power is not None and speed is not None and speed.value != 0 and "torque" in low:
+        torque_nm = power.value / speed.value
+        unit = _target_unit(text, ["N.m", "N.mm"], "N.m")
+        result = convert(torque_nm, "N.m", unit)
+        calc = Calculation(
+            name="shaft_torque",
+            formula="T = P / omega",
+            result=result,
+            unit=unit,
+            inputs={"power_W": power.value, "angular_speed_rad_per_s": speed.value},
+        )
+        return PartResult(
+            part="engineering",
+            final=f"{format_number(result)} {unit}",
+            explanation=(
+                f"Shaft torque = power / angular speed = {format_number(power.value)} W / "
+                f"{format_number(speed.value)} rad/s = {format_number(result)} {unit}."
+            ),
+            calculations=(calc,),
+            confidence=0.95,
+        )
+    return None
+
+
+def _axial_stress(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "stress" not in low or "unknown" in low:
+        return None
+    force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
+    area = find_quantity(text, ["mm^2", "cm^2", "m^2"], canonical="m^2")
+    if force is None or area is None or area.value == 0:
+        return None
+    stress_pa = force.value / area.value
+    unit = _target_unit(text, ["Pa", "kPa", "MPa", "GPa", "N/mm^2"], "MPa")
+    result = convert(stress_pa, "Pa", unit)
+    calc = Calculation(
+        name="axial_stress",
+        formula="sigma = F / A",
+        result=result,
+        unit=unit,
+        inputs={"force_N": force.value, "area_m2": area.value},
+        assumptions=("uniform axial stress over the cross-section",),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Axial stress = force / area = {format_number(force.value)} N / "
+            f"{format_number(area.value)} m^2 = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
+def _worst_case_stack(text: str) -> Optional[PartResult]:
+    low = text.lower()
+    if "stack" not in low or "worst-case" not in low and "worst case" not in low:
+        return None
+    if "disposition" in low:
+        return None
+    wants_max = "maximum" in low or re.search(r"\bmax\b", low) is not None
+    wants_min = "minimum" in low or re.search(r"\bmin\b", low) is not None
+    if wants_max == wants_min:
+        return None
+    matches = list(_STACK_TOLERANCE_RE.finditer(text))
+    if len(matches) < 2:
+        return None
+    nominals: list[float] = []
+    tolerances: list[float] = []
+    for match in matches:
+        nominals.append(convert(float(match.group("nominal")), match.group("unit"), "mm"))
+        tol_unit = match.group("tol_unit") or match.group("unit")
+        tolerances.append(convert(float(match.group("tol")), tol_unit, "mm"))
+    if any(tol < 0 for tol in tolerances):
+        return None
+    worst_mm = (
+        sum(nominal + tol for nominal, tol in zip(nominals, tolerances))
+        if wants_max
+        else sum(nominal - tol for nominal, tol in zip(nominals, tolerances))
+    )
+    unit = _target_unit(text, ["mm", "cm", "m"], "mm")
+    result = convert(worst_mm, "mm", unit)
+    kind = "maximum" if wants_max else "minimum"
+    formula = (
+        "h_max = sum(nominal_i + tol_i)" if wants_max else "h_min = sum(nominal_i - tol_i)"
+    )
+    calc = Calculation(
+        name="worst_case_stack",
+        formula=formula,
+        result=result,
+        unit=unit,
+        inputs={
+            "nominals_mm": ",".join(format_number(n) for n in nominals),
+            "tolerances_mm": ",".join(format_number(t) for t in tolerances),
+        },
+        assumptions=("worst-case tolerance stack-up", "all dimensions vary independently within limits"),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Worst-case {kind} stack height = "
+            + (" + ".join(f"({format_number(n)} + {format_number(t)})" if wants_max else f"({format_number(n)} - {format_number(t)})" for n, t in zip(nominals, tolerances)))
+            + f" mm = {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
 CALCULATORS: tuple[Calculator, ...] = (
     _energy,
     _clearance,
@@ -211,6 +413,10 @@ CALCULATORS: tuple[Calculator, ...] = (
     _sampling,
     _force_balance,
     _mass_flow,
+    _stiffness,
+    _shaft_power,
+    _axial_stress,
+    _worst_case_stack,
 )
 
 

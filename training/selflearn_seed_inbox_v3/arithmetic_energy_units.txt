@@ -1,0 +1,13 @@
+Energy arithmetic and minute-to-hour conversion
+
+Electrical energy is E = P * t. When the answer is requested in watt-hours (Wh)
+and the duration is given in minutes, convert the duration to hours first:
+t_hours = minutes / 60. Then E_Wh = P_W * t_hours = P_W * (minutes / 60).
+
+Example: a 200 W heater for 18 min consumes 200 * (18 / 60) = 200 * 0.3 = 60 Wh
+of energy. A 30 W heater for 5 min consumes 30 * (5 / 60) = 2.5 Wh. A 750 W
+heater for 6 min consumes 750 * (6 / 60) = 75 Wh.
+
+Do not drop the division by 60 and do not shift the decimal point. Put the
+number and unit on the leading FINAL: line, then show the conversion in the
+brief calculation. Energy in joules uses seconds: E_J = P_W * (minutes * 60).

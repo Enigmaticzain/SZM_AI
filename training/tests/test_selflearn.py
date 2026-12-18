@@ -37,10 +37,13 @@ from score_acceptance import (  # noqa: E402
 from selflearn_common import (  # noqa: E402
     build_completion,
     build_user_content,
+    chat_template_kwargs,
+    ensure_pad_token,
     make_masked_labels,
     prepare_tokenized_ids,
     record_hash,
     sha256_file,
+    unwrap_tokenizer,
 )
 
 BENCHMARK_PATH = TRAINING_DIR / "acceptance_benchmark_v1.json"
@@ -479,6 +482,73 @@ class DryRunAndImportTests(unittest.TestCase):
         self.assertEqual(example["input_ids"], [10, 11, 12, 13, 20, 21, 2])
         self.assertEqual(example["labels"], [-100, -100, -100, -100, 20, 21, 2])
         self.assertEqual(example["source"], "x.txt")
+
+    def test_unwrap_tokenizer_and_chat_template_helpers(self):
+        class Inner:
+            chat_template = "{% if enable_thinking is defined and enable_thinking is false %}x{% endif %}"
+
+            def encode(self, text, add_special_tokens=False):
+                return [1]
+
+        class Processor:
+            def __init__(self):
+                self.tokenizer = Inner()
+
+        processor = Processor()
+        self.assertIs(unwrap_tokenizer(processor), processor.tokenizer)
+        inner = Inner()
+        self.assertIs(unwrap_tokenizer(inner), inner)
+        self.assertEqual(chat_template_kwargs(inner), {"enable_thinking": False})
+
+        plain = type("Plain", (), {"chat_template": "{% for m in messages %}{{ m.content }}{% endfor %}"})()
+        self.assertEqual(chat_template_kwargs(plain), {})
+        multi = type("Multi", (), {"chat_template": {"default": "no switch", "tool": "enable_thinking"}})()
+        self.assertEqual(chat_template_kwargs(multi), {"enable_thinking": False})
+        self.assertEqual(chat_template_kwargs(type("NoTemplate", (), {})()), {})
+
+    def test_ensure_pad_token_uses_eos_fallback(self):
+        class Tok:
+            eos_token = "<eos>"
+            eos_token_id = 2
+            pad_token = None
+            pad_token_id = None
+
+        tok = ensure_pad_token(Tok())
+        self.assertEqual(tok.pad_token, "<eos>")
+        self.assertEqual(tok.pad_token_id, 2)
+
+    def test_build_examples_disables_thinking_when_template_supports_it(self):
+        class FakeTokenizer:
+            eos_token_id = 2
+            chat_template = "{% if enable_thinking is defined %}...{% endif %}"
+
+            def __init__(self):
+                self.template_kwargs = None
+
+            def apply_chat_template(
+                self, messages, tokenize=True, add_generation_prompt=True, **kwargs
+            ):
+                self.template_kwargs = kwargs
+                return [10, 11]
+
+            def encode(self, text, add_special_tokens=False):
+                return [20]
+
+        tokenizer = FakeTokenizer()
+        rows = [{"instruction": "Q?", "input": "", "output": "42 N", "metadata": {"source": "x"}}]
+        examples, skipped = continual_train.build_tokenized_examples(rows, tokenizer, max_seq_len=64)
+        self.assertEqual(skipped, [])
+        self.assertEqual(tokenizer.template_kwargs, {"enable_thinking": False})
+        self.assertEqual(examples[0]["input_ids"], [10, 11, 20, 2])
+        self.assertEqual(examples[0]["labels"], [-100, -100, 20, 2])
+
+    def test_target_modules_cover_qwen35_hybrid_attention(self):
+        for module in (
+            "q_proj", "k_proj", "v_proj", "o_proj",
+            "gate_proj", "up_proj", "down_proj",
+            "in_proj_qkv", "in_proj_z", "in_proj_b", "in_proj_a", "out_proj",
+        ):
+            self.assertIn(module, continual_train.TARGET_MODULES)
 
     def test_continual_train_dry_run_on_cpu(self):
         with tempfile.TemporaryDirectory() as tmp:

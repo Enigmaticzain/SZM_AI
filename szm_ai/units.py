@@ -81,6 +81,16 @@ _UNIT_DEFS: dict[str, tuple[str, float]] = {
     # stiffness
     "N/m": ("stiffness", 1.0),
     "N/mm": ("stiffness", 1e3),
+    # area
+    "mm^2": ("area", 1e-6),
+    "cm^2": ("area", 1e-4),
+    "m^2": ("area", 1.0),
+    # stress / pressure (base unit Pa)
+    "Pa": ("stress", 1.0),
+    "kPa": ("stress", 1e3),
+    "MPa": ("stress", 1e6),
+    "GPa": ("stress", 1e9),
+    "N/mm^2": ("stress", 1e6),
 }
 
 _ALIASES: dict[str, str] = {
@@ -137,6 +147,18 @@ _ALIASES: dict[str, str] = {
     "m/s2": "m/s^2",
     "n/mm": "N/mm",
     "n/m": "N/m",
+    "mm^2": "mm^2",
+    "mm2": "mm^2",
+    "cm^2": "cm^2",
+    "cm2": "cm^2",
+    "m^2": "m^2",
+    "m2": "m^2",
+    "pa": "Pa",
+    "kpa": "kPa",
+    "mpa": "MPa",
+    "gpa": "GPa",
+    "n/mm^2": "N/mm^2",
+    "n/mm2": "N/mm^2",
 }
 
 
@@ -149,10 +171,12 @@ def normalize_unit(unit: str) -> str:
     """Return the canonical spelling of a supported unit."""
     cleaned = normalize_expression(unit).strip().replace(" ", "")
     key = cleaned.lower()
-    if key in _ALIASES:
-        return _ALIASES[key]
+    # Preserve exact case for units whose symbols differ only by case (mW/MW,
+    # kPa/MPa, etc.) before falling back to the case-insensitive alias table.
     if cleaned in _UNIT_DEFS:
         return cleaned
+    if key in _ALIASES:
+        return _ALIASES[key]
     raise ValueError(f"Unsupported unit: {unit!r}")
 
 
@@ -200,6 +224,7 @@ def find_all_quantities(
 ) -> list[Quantity]:
     """Find numbers immediately followed by one of the supplied units."""
     normalized = normalize_expression(text)
+    canonical_units = {normalize_unit(unit) for unit in units}
     aliases = _aliases_for(units)
     if not aliases:
         return []
@@ -210,9 +235,12 @@ def find_all_quantities(
     )
     results: list[Quantity] = []
     for match in regex.finditer(normalized):
-        raw_unit = match.group("unit").lower()
-        unit = aliases.get(raw_unit)
-        if unit is None:
+        raw_unit = match.group("unit")
+        try:
+            unit = normalize_unit(raw_unit)
+        except ValueError:
+            unit = aliases.get(raw_unit.lower())
+        if unit is None or unit not in canonical_units:
             continue
         value = float(match.group("value"))
         if canonical is not None:

@@ -15,7 +15,14 @@ import json
 from pathlib import Path
 
 from registry import latest_promoted, load_registry, registry_path
-from selflearn_common import DEFAULT_BASE_MODEL, DEFAULT_WORK_DIR, build_user_content
+from selflearn_common import (
+    DEFAULT_BASE_MODEL,
+    DEFAULT_WORK_DIR,
+    build_user_content,
+    chat_template_kwargs,
+    ensure_pad_token,
+    unwrap_tokenizer,
+)
 
 
 def resolve_adapter(work_dir: Path, explicit_adapter: str | None, no_adapter: bool) -> str | None:
@@ -67,8 +74,7 @@ def load_model(base_model: str, adapter: str | None, max_seq_len: int):
             torch_dtype=torch.float16,
             device_map={"": 0},
         )
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
+    tokenizer = ensure_pad_token(unwrap_tokenizer(tokenizer))
     if adapter:
         from peft import PeftModel
 
@@ -89,6 +95,7 @@ def ask(model, tokenizer, question: str, max_new_tokens: int = 128) -> str:
         tokenize=True,
         return_tensors="pt",
         return_dict=True,
+        **chat_template_kwargs(tokenizer),
     )
     input_ids = encoded["input_ids"].to(model.device)
     attention_mask = encoded["attention_mask"].to(model.device)

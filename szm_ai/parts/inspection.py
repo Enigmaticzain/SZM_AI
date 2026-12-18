@@ -52,33 +52,120 @@ def _traceability(text: str) -> Optional[PartResult]:
         return None
     if "release" not in low and "hold" not in low:
         return None
+    # Negative evidence always wins: missing, expired or invalid calibration
+    # evidence blocks release even if the rest of the record looks complete.
+    if re.search(
+        r"\b(missing|lacks?|lacking|absent|expired|invalid|stale|uncalibrated|"
+        r"without\s+(?:a\s+)?(?:required\s+)?(?:traceable\s+)?calibration)\b",
+        low,
+    ):
+        if "expired" in low or "stale" in low:
+            reason = "Expired or stale calibration is not valid traceable evidence for release."
+        elif "invalid" in low:
+            reason = "Invalid calibration evidence is not acceptable for release."
+        else:
+            reason = (
+                "The mandatory traceable calibration ID is missing, so release is blocked."
+            )
+        return PartResult(
+            part="inspection",
+            final="HOLD",
+            explanation=f"{reason} Disposition: HOLD until traceability is restored.",
+            confidence=0.95,
+        )
+    positive = re.search(r"\b(valid|current|up-to-date)\b", low) is not None and re.search(
+        r"\b(includes?|present|provided|attached|available|contains?)\b", low
+    ) is not None
+    checks_pass = "checks pass" in low or "checks all pass" in low or "all checks pass" in low
+    if positive and checks_pass:
+        return PartResult(
+            part="inspection",
+            final="RELEASE",
+            explanation=(
+                "A valid, current traceable calibration ID is present and all checks "
+                "pass. Disposition: RELEASE."
+            ),
+            confidence=0.90,
+        )
     return PartResult(
         part="inspection",
         final="HOLD",
         explanation=(
-            "The measurement lacks the required traceable calibration ID, so it "
-            "cannot be released. Disposition: HOLD until traceability is restored."
+            "Traceability is not demonstrated as valid and current in the record, "
+            "so release is blocked. Disposition: HOLD."
         ),
-        confidence=0.95,
+        confidence=0.85,
     )
 
 
 def _insufficient(text: str) -> Optional[PartResult]:
     low = text.lower()
-    if "unknown" not in low or "comput" not in low:
+    if "unknown" not in low:
         return None
-    if "stiffness" in low and ("deflect" in low or "deflection" in low):
-        return PartResult(
-            part="inspection",
-            final="INSUFFICIENT",
-            explanation=(
-                "The applied load (force) is unknown. Stiffness k = F / deflection "
-                "needs both the force and the deflection, so the calculation cannot "
-                "be completed with the given inputs."
-            ),
-            confidence=0.95,
+    if not any(cue in low for cue in ("comput", "calculat", "determin", "can the", "can ")):
+        return None
+
+    missing: Optional[str] = None
+    needs = ""
+
+    def says_unknown(subject: str) -> bool:
+        return (
+            re.search(
+                rf"(?:unknown|missing)\s+(?:[a-z0-9.\-]+\s+){{0,3}}(?:{subject})\b",
+                low,
+            )
+            is not None
+            or re.search(
+                rf"\b(?:{subject})\s+(?:is|are|remains?)\s+(?:unknown|missing)\b",
+                low,
+            )
+            is not None
         )
-    return None
+
+    if "stiffness" in low or "spring constant" in low:
+        needs = "Stiffness needs both the force and the deflection"
+        if says_unknown(r"deflect\w*|extension|compression"):
+            missing = "deflection"
+        else:
+            missing = "applied force (load)"
+    elif "shaft power" in low or (
+        "torque" in low and ("angular speed" in low or "speed" in low or "shaft power" in low)
+    ):
+        needs = "Shaft power = torque x angular speed needs both torque and angular speed"
+        if says_unknown(r"torque"):
+            missing = "torque"
+        elif says_unknown(r"angular\s+speed|speed|rpm|rad/s"):
+            missing = "angular speed"
+        else:
+            missing = "torque or angular speed"
+    elif "stress" in low:
+        needs = "Axial stress = force / area needs both the force and the cross-sectional area"
+        if says_unknown(r"area"):
+            missing = "cross-sectional area"
+        elif says_unknown(r"force|load"):
+            missing = "applied force (load)"
+        else:
+            missing = "cross-sectional area or applied force (load)"
+    elif "energy" in low and ("power" in low or "time" in low or "duration" in low or "watt" in low):
+        needs = "Energy = power x time needs both the power and the time"
+        if says_unknown(r"time|duration"):
+            missing = "time duration"
+        elif says_unknown(r"power"):
+            missing = "power"
+        else:
+            missing = "power or time"
+
+    if missing is None:
+        return None
+    return PartResult(
+        part="inspection",
+        final="INSUFFICIENT",
+        explanation=(
+            f"The {missing} is unknown. {needs}, so the calculation cannot be "
+            "completed with the given inputs."
+        ),
+        confidence=0.95,
+    )
 
 
 def _parse_interval_case(text: str) -> Optional[PartResult]:

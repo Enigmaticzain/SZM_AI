@@ -59,6 +59,18 @@ class UnitKernelTests(unittest.TestCase):
         self.assertEqual(format_number(75.00000000000001), "75")
         self.assertEqual(format_number(0.0), "0")
 
+    def test_case_sensitive_units_are_preserved(self) -> None:
+        self.assertEqual(normalize_unit("MW"), "MW")
+        self.assertEqual(normalize_unit("mW"), "mW")
+        self.assertEqual(normalize_unit("MPa"), "MPa")
+        self.assertEqual(normalize_unit("mm2"), "mm^2")
+        self.assertEqual(normalize_unit("N/mm2"), "N/mm^2")
+
+    def test_area_and_stress_conversions(self) -> None:
+        self.assertAlmostEqual(convert(150, "mm^2", "m^2"), 150e-6)
+        self.assertAlmostEqual(convert(80, "MPa", "N/mm^2"), 80.0)
+        self.assertAlmostEqual(convert(1000, "kPa", "MPa"), 1.0)
+
 
 class EngineeringPartTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -117,6 +129,54 @@ class EngineeringPartTests(unittest.TestCase):
             ),
             "12 kg/s",
         )
+
+    def test_stiffness(self) -> None:
+        self.assertEqual(
+            self._final(
+                "A cantilever deflects 0.40 mm under a 20 N load. "
+                "What is the stiffness in N/mm?"
+            ),
+            "50 N/mm",
+        )
+
+    def test_shaft_power(self) -> None:
+        self.assertEqual(
+            self._final(
+                "A shaft transmits 15 N.m of torque at 100 rad/s. "
+                "What is the shaft power in W?"
+            ),
+            "1500 W",
+        )
+
+    def test_shaft_torque_from_power_and_speed(self) -> None:
+        result = self.part.handle(
+            EngineeringRequest(
+                question="A motor delivers 1200 W at 100 rad/s. What is the torque in N.m?"
+            )
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.final, "12 N.m")
+
+    def test_axial_stress(self) -> None:
+        self.assertEqual(
+            self._final(
+                "A 12 kN axial load acts on a 150 mm^2 cross-section. "
+                "What is the axial stress in MPa?"
+            ),
+            "80 MPa",
+        )
+
+    def test_worst_case_stack_maximum_and_minimum(self) -> None:
+        max_result = self._final(
+            "Two parts of thickness 12.00 mm +/- 0.05 mm and 8.00 mm +/- 0.03 mm "
+            "are stacked. What is the worst-case maximum stack height in mm?"
+        )
+        min_result = self._final(
+            "Two parts of thickness 12.00 mm +/- 0.05 mm and 8.00 mm +/- 0.03 mm "
+            "are stacked. What is the worst-case minimum stack height in mm?"
+        )
+        self.assertEqual(max_result, "20.08 mm")
+        self.assertEqual(min_result, "19.92 mm")
 
     def test_declines_disposition_questions(self) -> None:
         result = self.part.handle(
@@ -181,6 +241,52 @@ class InspectionPartTests(unittest.TestCase):
             "for release. Should the disposition be RELEASE or HOLD?"
         )
         self.assertEqual(result.final, "HOLD")
+
+    def test_expired_calibration_is_hold(self) -> None:
+        result = self._result(
+            "A release measurement cites a calibration ID that expired last month. "
+            "Should the disposition be RELEASE or HOLD?"
+        )
+        self.assertEqual(result.final, "HOLD")
+
+    def test_valid_current_traceability_can_release(self) -> None:
+        result = self._result(
+            "A test report includes a valid, current traceable calibration ID and all "
+            "checks pass. Should the disposition be RELEASE or HOLD?"
+        )
+        self.assertEqual(result.final, "RELEASE")
+
+    def test_unclear_traceability_stays_conservative_hold(self) -> None:
+        result = self._result(
+            "A calibration record is mentioned for a dimensional release. "
+            "Should the disposition be RELEASE or HOLD?"
+        )
+        self.assertEqual(result.final, "HOLD")
+
+    def test_missing_torque_is_insufficient(self) -> None:
+        result = self._result(
+            "A shaft transmits 12 N.m of torque but its angular speed is unknown. "
+            "Can shaft power be computed? Answer INSUFFICIENT or SUFFICIENT and "
+            "identify the missing input."
+        )
+        self.assertEqual(result.final, "INSUFFICIENT")
+        self.assertIn("angular speed", result.explanation.lower())
+
+    def test_missing_spring_force_is_insufficient(self) -> None:
+        result = self._result(
+            "A spring extends 3 mm under an unknown applied force. Can the stiffness "
+            "be computed? Answer INSUFFICIENT or SUFFICIENT."
+        )
+        self.assertEqual(result.final, "INSUFFICIENT")
+        self.assertRegex(result.explanation.lower(), r"\b(force|load)\b")
+
+    def test_missing_stress_area_is_insufficient(self) -> None:
+        result = self._result(
+            "A 500 N force acts on a bracket of unknown cross-sectional area. Can the "
+            "axial stress be computed? Answer INSUFFICIENT or SUFFICIENT."
+        )
+        self.assertEqual(result.final, "INSUFFICIENT")
+        self.assertIn("area", result.explanation.lower())
 
 
 class KnowledgePartTests(unittest.TestCase):

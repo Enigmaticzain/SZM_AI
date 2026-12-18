@@ -26,14 +26,32 @@ from selflearn_common import (
     DEFAULT_WORK_DIR,
     build_completion,
     build_user_content,
+    chat_template_kwargs,
+    ensure_pad_token,
     normalize_text,
     prepare_tokenized_ids,
     read_jsonl,
     sha256_file,
+    unwrap_tokenizer,
     utc_now,
 )
 
-TARGET_MODULES = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+TARGET_MODULES = [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj",
+    # Qwen3.5 hybrid linear-attention projections; simply unmatched on
+    # pure full-attention bases such as Qwen3-4B.
+    "in_proj_qkv",
+    "in_proj_z",
+    "in_proj_b",
+    "in_proj_a",
+    "out_proj",
+]
 
 
 def _as_id_list(encoded) -> list[int]:
@@ -65,6 +83,7 @@ def build_tokenized_examples(records: list[dict], tokenizer, max_seq_len: int) -
                 [{"role": "user", "content": prompt}],
                 tokenize=True,
                 add_generation_prompt=True,
+                **chat_template_kwargs(tokenizer),
             )
         )
         # Build the target directly from the canonical completion text instead
@@ -165,10 +184,7 @@ def train(cfg: argparse.Namespace) -> dict:
             device_map={"": 0},
         )
 
-    if tokenizer.pad_token is None:
-        tokenizer.pad_token = tokenizer.eos_token
-    if tokenizer.pad_token_id is None:
-        tokenizer.pad_token_id = tokenizer.eos_token_id
+    tokenizer = ensure_pad_token(unwrap_tokenizer(tokenizer))
 
     if fast_lm is not None:
         if cfg.init_adapter:

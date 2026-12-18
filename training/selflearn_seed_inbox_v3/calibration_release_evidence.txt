@@ -1,0 +1,10 @@
+Calibration traceability release rule
+
+Release requires positive evidence: a valid, current traceable calibration ID
+that covers the measurement, with all checks passing. When that evidence is
+present, the disposition can be RELEASE.
+
+Any missing, expired, invalid or stale calibration evidence blocks release and
+forces HOLD. An incomplete record that does not demonstrate valid current
+traceability is also HOLD. Never answer RELEASE when traceability is absent,
+unclear or expired.
