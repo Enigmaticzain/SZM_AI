@@ -1,0 +1,14 @@
+Disposition semantics for dimensional inspection
+
+An allowable dimensional range is the closed interval [lower, upper] that a
+feature must satisfy. A measurement has an uncertainty interval: the measured
+value plus or minus its expanded uncertainty.
+
+Compare the full uncertainty interval, not the measured point:
+- PASS when the uncertainty interval is fully inside the allowable range.
+- FAIL when the uncertainty interval is completely disjoint from the allowable range.
+- REVIEW when the uncertainty interval overlaps the allowable range but is not
+  fully contained by it.
+
+Do not answer PASS just because the measured value lies inside the range. If the
+interval crosses a limit, the correct disposition is REVIEW.

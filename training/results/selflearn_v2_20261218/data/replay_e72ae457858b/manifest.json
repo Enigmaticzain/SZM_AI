@@ -1,0 +1,47 @@
+{
+  "created_at": "2026-12-18T00:56:57Z",
+  "corpus_path": "/content/szm_ai_training_v3/data/engineering_corpus.jsonl",
+  "corpus_sha256": "e72ae457858b46aa6438f504bfb60c68386fba73f9800a981b20407aed9ef91b",
+  "corpus_records_raw": 153,
+  "corpus_records_deduped": 153,
+  "duplicates_removed_in_view": 0,
+  "replay_dir": "/content/szm_ai_training_v3/data/replay_e72ae457858b",
+  "train_path": "/content/szm_ai_training_v3/data/replay_e72ae457858b/train.jsonl",
+  "eval_path": "/content/szm_ai_training_v3/data/replay_e72ae457858b/eval.jsonl",
+  "train_count": 151,
+  "eval_count": 2,
+  "train_sha256": "ece7c3a85d6b5e9b5619c0557ee5e4eb48bcc316de093c6f7fc48ae236ba679e",
+  "eval_sha256": "63c9b9d5e4ac9df954d9a689cd5621f34cca5e3e19175062ce3eabcb2f8dd7ab",
+  "split": {
+    "sources": [
+      "battery_specs.txt",
+      "calibration_traceability.txt",
+      "disposition_semantics.txt",
+      "drag_calc.txt",
+      "engineering_qa_seed.jsonl",
+      "engineering_qa_seed_v2.jsonl",
+      "inspection_specs.txt",
+      "lift_calc.txt",
+      "newton_laws.txt",
+      "pid_control.txt",
+      "unit_consistency.txt"
+    ],
+    "eval_sources": [
+      "drag_calc.txt",
+      "lift_calc.txt"
+    ],
+    "train_sources": [
+      "battery_specs.txt",
+      "calibration_traceability.txt",
+      "disposition_semantics.txt",
+      "engineering_qa_seed.jsonl",
+      "engineering_qa_seed_v2.jsonl",
+      "inspection_specs.txt",
+      "newton_laws.txt",
+      "pid_control.txt",
+      "unit_consistency.txt"
+    ],
+    "eval_fraction_requested": 0.1
+  },
+  "note": "Replay view is regenerated from the cumulative corpus; corpus records are never deleted."
+}

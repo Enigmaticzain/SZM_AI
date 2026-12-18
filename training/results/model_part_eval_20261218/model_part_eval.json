@@ -1,0 +1,153 @@
+{
+  "model": "unsloth/Qwen3-4B-Instruct-2507",
+  "routing_accuracy": 1.0,
+  "routing_correct": 14,
+  "routing_total": 14,
+  "model_only_pass": 7,
+  "benchmark_count": 10,
+  "by_case": {
+    "energy": false,
+    "clearance": true,
+    "thermal": true,
+    "sampling": true,
+    "force_balance": true,
+    "mass_flow": true,
+    "interval": false,
+    "reject": false,
+    "insufficient": true,
+    "traceability": true
+  },
+  "rows": [
+    {
+      "id": "energy",
+      "route_true": "engineering_calc",
+      "route_pred": "engineering_calc",
+      "route_raw": "engineering_calc",
+      "route_ok": true,
+      "expected": "75 Wh",
+      "pass": false,
+      "answer": "FINAL: 7.5 Wh  \nCalculation: Power is 180 W, time is 25 minutes = 25/60 hours. Energy = 180 W \u00d7 (25/60) h = 7.5 Wh."
+    },
+    {
+      "id": "clearance",
+      "route_true": "engineering_calc",
+      "route_pred": "engineering_calc",
+      "route_raw": "engineering_calc",
+      "route_ok": true,
+      "expected": "0.24 mm",
+      "pass": true,
+      "answer": "FINAL: 0.24 mm  \nCalculation: Diametral clearance is the difference between the bore diameter and the mating pin diameter: 32.18 mm - 31.94 mm = 0.24 mm."
+    },
+    {
+      "id": "thermal",
+      "route_true": "engineering_calc",
+      "route_pred": "engineering_calc",
+      "route_raw": "engineering_calc",
+      "route_ok": true,
+      "expected": "45 K",
+      "pass": true,
+      "answer": "FINAL: 45 K  \nCalculation: Temperature rise = Power \u00d7 Thermal resistance = 18 W \u00d7 2.5 K/W = 45 K"
+    },
+    {
+      "id": "sampling",
+      "route_true": "engineering_calc",
+      "route_pred": "engineering_calc",
+      "route_raw": "engineering_calc",
+      "route_ok": true,
+      "expected": "125 Hz",
+      "pass": true,
+      "answer": "FINAL: 125 Hz  \nThe Nyquist frequency is half the sampling rate. The sampling rate is 1 / 4 ms = 1000 / 4 = 250 Hz. Half of that is 125 Hz."
+    },
+    {
+      "id": "force_balance",
+      "route_true": "engineering_calc",
+      "route_pred": "engineering_calc",
+      "route_raw": "engineering_calc",
+      "route_ok": true,
+      "expected": "300 N",
+      "pass": true,
+      "answer": "FINAL: 300 N  \nThe load is 600 N at the center of a simply supported beam, so it is equally distributed between the two supports. Therefore, each support carries half of the load: 600 N / 2 = 300 N."
+    },
+    {
+      "id": "mass_flow",
+      "route_true": "engineering_calc",
+      "route_pred": "engineering_calc",
+      "route_raw": "engineering_calc",
+      "route_ok": true,
+      "expected": "12 kg/s",
+      "pass": true,
+      "answer": "FINAL: 12 kg/s  \nCalculation: Mass flow rate = density \u00d7 volumetric flow rate = 800 kg/m\u00b3 \u00d7 0.015 m\u00b3/s = 12 kg/s."
+    },
+    {
+      "id": "interval",
+      "route_true": "inspection_disposition",
+      "route_pred": "inspection_disposition",
+      "route_raw": "inspection_disposition",
+      "route_ok": true,
+      "expected": "REVIEW",
+      "pass": false,
+      "answer": "FINAL: PASS  \nThe uncertainty interval is 8.038 \u00b1 0.006 mm, which ranges from 8.032 mm to 8.044 mm. The allowable range is 8.000 mm to 8.040 mm. The upper bound of the uncertainty interval (8.044 mm) exceeds the allowable upper bound (8.040 mm), so the interval is not fully inside the allowable range. Therefore, it should be REVIEW.  \nFINAL: REVIEW"
+    },
+    {
+      "id": "reject",
+      "route_true": "inspection_disposition",
+      "route_pred": "inspection_disposition",
+      "route_raw": "inspection_disposition",
+      "route_ok": true,
+      "expected": "FAIL",
+      "pass": false,
+      "answer": "FINAL: REVIEW  \nThe allowable range is 5.00 mm to 5.10 mm, and the uncertainty interval is 5.14 mm to 5.18 mm. Since the uncertainty interval starts at 5.14 mm, which is outside the allowable range (which ends at 5.10 mm), the uncertainty interval is not fully inside the allowable range and overlaps beyond it. Therefore, it is not a PASS. It is not disjoint because the uncertainty interval is entirely above the allowable range, so it is disjoint in the sense of no overlap, but the rule says \"FAIL if disjoint"
+    },
+    {
+      "id": "insufficient",
+      "route_true": "insufficient",
+      "route_pred": "insufficient",
+      "route_raw": "insufficient",
+      "route_ok": true,
+      "expected": "INSUFFICIENT",
+      "pass": true,
+      "answer": "FINAL: INSUFFICIENT  \nMissing input: the original length of the beam and the material properties (such as Young's modulus and moment of inertia) or the type of loading and boundary conditions to compute stiffness. Stiffness requires knowledge of the geometric and material properties of the beam to relate deflection to load."
+    },
+    {
+      "id": "traceability",
+      "route_true": "traceability",
+      "route_pred": "traceability",
+      "route_raw": "traceability",
+      "route_ok": true,
+      "expected": "HOLD",
+      "pass": true,
+      "answer": "FINAL: HOLD  \nThe measurement lacks a required traceable calibration ID, which is a critical requirement for valid inspection data. Without traceability, the measurement cannot be trusted for compliance or quality control purposes. Therefore, the inspection must be held until the calibration ID is provided and verified."
+    }
+  ],
+  "extra_routing": [
+    {
+      "prompt": "What is the Nyquist frequency for a 2 ms sample period?",
+      "route_true": "engineering_calc",
+      "route_pred": "engineering_calc",
+      "route_raw": "engineering_calc",
+      "route_ok": true
+    },
+    {
+      "prompt": "Explain why calibration traceability matters for release.",
+      "route_true": "knowledge",
+      "route_pred": "knowledge",
+      "route_raw": "knowledge",
+      "route_ok": true
+    },
+    {
+      "prompt": "A spring extends under an unknown applied force; can the stiffness be computed?",
+      "route_true": "insufficient",
+      "route_pred": "insufficient",
+      "route_raw": "insufficient",
+      "route_ok": true
+    },
+    {
+      "prompt": "A release measurement cites an expired calibration ID. Should it be released or held?",
+      "route_true": "traceability",
+      "route_pred": "traceability",
+      "route_raw": "traceability",
+      "route_ok": true
+    }
+  ],
+  "elapsed_s": 33.7
+}

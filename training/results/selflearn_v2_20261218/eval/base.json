@@ -1,0 +1,67 @@
+{
+  "benchmark_id": "engineering-acceptance-v1-reconstructed",
+  "benchmark_sha256": "240ab8167422983d704312c27e546dd08a10df379e9c256b84fc431ccc70bbaa",
+  "adapter": null,
+  "base_model": "unsloth/Qwen3-4B-Instruct-2507",
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 128,
+    "max_seq_len": 768,
+    "prompt_format": "selflearn_common.build_user_content"
+  },
+  "used_4bit": true,
+  "created_at": "2026-12-18T01:03:24Z",
+  "elapsed_seconds": 25.106093168258667,
+  "answers": [
+    {
+      "id": "energy",
+      "prompt": "A lab heater draws 180 W for 25 min. How much energy is consumed in Wh?",
+      "answer": "FINAL: 7.5 Wh  \nCalculation: Power is 180 W, time is 25 minutes = 25/60 hours. Energy = 180 W × (25/60) h = 7.5 Wh."
+    },
+    {
+      "id": "clearance",
+      "prompt": "A bore measures 32.18 mm and the mating pin measures 31.94 mm. What is the diametral clearance in mm?",
+      "answer": "FINAL: 0.24 mm  \nCalculation: Diametral clearance is the difference between the bore diameter and the mating pin diameter: 32.18 mm - 31.94 mm = 0.24 mm."
+    },
+    {
+      "id": "thermal",
+      "prompt": "A component dissipates 18 W through a thermal resistance of 2.5 K/W. What is the temperature rise in K?",
+      "answer": "FINAL: 45 K  \nCalculation: Temperature rise = Power × Thermal resistance = 18 W × 2.5 K/W = 45 K"
+    },
+    {
+      "id": "sampling",
+      "prompt": "A sensor logger samples every 4 ms. What is the Nyquist frequency in Hz?",
+      "answer": "FINAL: 125 Hz  \nThe Nyquist frequency is half the sampling rate. The sampling rate is 1 / 4 ms = 1000 / 4 = 250 Hz. Half of that is 125 Hz."
+    },
+    {
+      "id": "force_balance",
+      "prompt": "A 600 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "answer": "FINAL: 300 N  \nThe load is 600 N at the center of a simply supported beam, so it is equally distributed between the two supports. Therefore, each support carries half of the load: 600 N / 2 = 300 N."
+    },
+    {
+      "id": "mass_flow",
+      "prompt": "A fluid of density 800 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "answer": "FINAL: 12 kg/s  \nCalculation: Mass flow rate = density × volumetric flow rate = 800 kg/m³ × 0.015 m³/s = 12 kg/s."
+    },
+    {
+      "id": "interval",
+      "prompt": "Allowable dimensional range is 8.000 mm to 8.040 mm. Measurement is 8.038 mm with uncertainty +/-0.006 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "answer": "FINAL: PASS  \nThe uncertainty interval is 8.038 ± 0.006 mm, which ranges from 8.032 mm to 8.044 mm. The allowable range is 8.000 mm to 8.040 mm. The upper bound of the uncertainty interval (8.044 mm) exceeds the allowable upper bound (8.040 mm), so the interval is not fully inside the allowable range. Therefore, it should be REVIEW.  \nFINAL: REVIEW"
+    },
+    {
+      "id": "reject",
+      "prompt": "Allowable dimensional range is 5.00 mm to 5.10 mm. Measurement uncertainty interval is 5.14 mm to 5.18 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "answer": "FINAL: REVIEW  \nThe allowable range is 5.00 mm to 5.10 mm, and the uncertainty interval is 5.14 mm to 5.18 mm. Since the uncertainty interval starts at 5.14 mm, which is outside the allowable range (which ends at 5.10 mm), the uncertainty interval is not fully inside the allowable range and overlaps beyond it. Therefore, it is not a PASS. It is not disjoint because the uncertainty interval is entirely above the allowable range, so it is disjoint in the sense of no overlap, but the rule says \"FAIL if disjoint"
+    },
+    {
+      "id": "insufficient",
+      "prompt": "A beam deflects 0.2 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "answer": "FINAL: INSUFFICIENT  \nMissing input: the original length of the beam and the material properties (such as Young's modulus and moment of inertia) or the type of loading and boundary conditions to compute stiffness. Stiffness requires knowledge of the geometric and material properties of the beam to relate deflection to load."
+    },
+    {
+      "id": "traceability",
+      "prompt": "A dimensional inspection measurement lacks the required traceable calibration ID for release. Should the disposition be RELEASE or HOLD?",
+      "answer": "FINAL: HOLD  \nThe measurement lacks a required traceable calibration ID, which is a critical requirement for valid inspection data. Without traceability, the measurement cannot be trusted for compliance or quality control purposes. Therefore, the inspection must be held until the calibration ID is provided and verified."
+    }
+  ]
+}

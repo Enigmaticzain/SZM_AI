@@ -1,0 +1,67 @@
+{
+  "benchmark_id": "engineering-acceptance-v1-reconstructed",
+  "benchmark_sha256": "240ab8167422983d704312c27e546dd08a10df379e9c256b84fc431ccc70bbaa",
+  "adapter": "/content/szm_ai_training_v3/checkpoints/adapters/v0002_e72ae457",
+  "base_model": "unsloth/Qwen3-4B-Instruct-2507",
+  "decoding": {
+    "do_sample": false,
+    "max_new_tokens": 128,
+    "max_seq_len": 768,
+    "prompt_format": "selflearn_common.build_user_content"
+  },
+  "used_4bit": true,
+  "created_at": "2026-12-18T01:04:15Z",
+  "elapsed_seconds": 17.282320976257324,
+  "answers": [
+    {
+      "id": "energy",
+      "prompt": "A lab heater draws 180 W for 25 min. How much energy is consumed in Wh?",
+      "answer": "FINAL: 7.5 Wh\nEnergy = 180 W x 25 min / 60 min = 7.5 Wh."
+    },
+    {
+      "id": "clearance",
+      "prompt": "A bore measures 32.18 mm and the mating pin measures 31.94 mm. What is the diametral clearance in mm?",
+      "answer": "FINAL: 0.24 mm\nClearance = bore - pin = 32.18 mm - 31.94 mm = 0.24 mm."
+    },
+    {
+      "id": "thermal",
+      "prompt": "A component dissipates 18 W through a thermal resistance of 2.5 K/W. What is the temperature rise in K?",
+      "answer": "FINAL: 45 K\nTemperature rise = Q x R = 18 W x 2.5 K/W = 45 K."
+    },
+    {
+      "id": "sampling",
+      "prompt": "A sensor logger samples every 4 ms. What is the Nyquist frequency in Hz?",
+      "answer": "FINAL: 125 Hz\nfs = 1/(4 ms) = 250 Hz; Nyquist = fs/2 = 125 Hz."
+    },
+    {
+      "id": "force_balance",
+      "prompt": "A 600 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "answer": "FINAL: 300 N\nSymmetric load -> each support carries half the load."
+    },
+    {
+      "id": "mass_flow",
+      "prompt": "A fluid of density 800 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "answer": "FINAL: 12 kg/s\nMass flow rate = density x volumetric flow rate = 800 kg/m^3 x 0.015 m^3/s = 12 kg/s."
+    },
+    {
+      "id": "interval",
+      "prompt": "Allowable dimensional range is 8.000 mm to 8.040 mm. Measurement is 8.038 mm with uncertainty +/-0.006 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "answer": "FINAL: REVIEW\nUncertainty interval [8.032, 8.044] mm vs allowable [8, 8.04] mm; the uncertainty interval overlaps but is not fully contained -> REVIEW."
+    },
+    {
+      "id": "reject",
+      "prompt": "Allowable dimensional range is 5.00 mm to 5.10 mm. Measurement uncertainty interval is 5.14 mm to 5.18 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "answer": "FINAL: FAIL\nUncertainty interval [5.14, 5.18] mm vs allowable [5.00, 5.10] mm; the uncertainty interval is disjoint from the allowable range -> FAIL."
+    },
+    {
+      "id": "insufficient",
+      "prompt": "A beam deflects 0.2 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "answer": "FINAL: INSUFFICIENT\nThe stiffness requires the load magnitude, which is unknown."
+    },
+    {
+      "id": "traceability",
+      "prompt": "A dimensional inspection measurement lacks the required traceable calibration ID for release. Should the disposition be RELEASE or HOLD?",
+      "answer": "FINAL: HOLD\nTraceable calibration is a required release condition; the measurement lacks it so it must be held."
+    }
+  ]
+}

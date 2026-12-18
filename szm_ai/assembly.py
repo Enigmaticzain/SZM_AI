@@ -1,0 +1,94 @@
+"""Assemble independent parts into one routed engineering assistant.
+
+The assembler is intentionally dumb: it holds an ordered list of parts and
+returns the first part that claims the request.  All engineering judgement
+lives inside the parts, so any part can be tested, replaced or disabled without
+touching the others.
+"""
+
+from __future__ import annotations
+
+from typing import Iterable, Optional, Sequence
+
+from .contracts import EngineeringRequest, Part, PartResult
+from .parts.engineering import EngineeringPart
+from .parts.inspection import InspectionPart
+from .parts.knowledge import KnowledgePart
+from .parts.reasoning import ModelBackend, ModelReasoningPart
+
+
+def default_parts(
+    *,
+    model_backend: Optional[ModelBackend] = None,
+    include_knowledge: bool = True,
+    include_reasoning: bool = True,
+) -> list[Part]:
+    """Build the standard part stack in priority order.
+
+    Inspection runs before arithmetic so disposition questions are never
+    answered by a numeric coincidence.  The model, when supplied, runs last and
+    only sees questions the deterministic parts declined.
+    """
+    parts: list[Part] = [InspectionPart(), EngineeringPart()]
+    if include_knowledge:
+        parts.append(KnowledgePart())
+    if include_reasoning and model_backend is not None:
+        parts.append(ModelReasoningPart(model_backend))
+    return parts
+
+
+class SzmAI:
+    """The assembled assistant: an ordered, inspectable part pipeline."""
+
+    def __init__(self, parts: Optional[Sequence[Part]] = None) -> None:
+        self.parts: list[Part] = list(parts) if parts is not None else default_parts()
+
+    def route(self, request: EngineeringRequest) -> Optional[PartResult]:
+        for part in self.parts:
+            result = part.handle(request)
+            if result is not None:
+                return result
+        return None
+
+    def answer(
+        self,
+        question: str,
+        *,
+        context: str = "",
+        metadata: Optional[dict] = None,
+    ) -> PartResult:
+        request = EngineeringRequest(
+            question=question,
+            context=context,
+            metadata=dict(metadata or {}),
+        )
+        result = self.route(request)
+        if result is not None:
+            return result
+        return PartResult(
+            part="assembly",
+            final=None,
+            explanation=(
+                "No part could answer this request. Add the missing inputs or "
+                "enable a model reasoning backend."
+            ),
+            warnings=("no part claimed the request",),
+            confidence=0.0,
+        )
+
+    def answer_text(
+        self,
+        question: str,
+        *,
+        context: str = "",
+        metadata: Optional[dict] = None,
+    ) -> str:
+        return self.answer(question, context=context, metadata=metadata).render()
+
+    def part_names(self) -> list[str]:
+        return [getattr(part, "name", type(part).__name__) for part in self.parts]
+
+
+def assemble(parts: Optional[Iterable[Part]] = None) -> SzmAI:
+    """Convenience constructor used by the CLI and integrations."""
+    return SzmAI(list(parts) if parts is not None else default_parts())

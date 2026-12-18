@@ -1,0 +1,148 @@
+Python 3.13.18
+/usr/local/lib/python3.13/dist-packages/huggingface_hub/constants.py:302: FutureWarning: The `HF_HUB_ENABLE_HF_TRANSFER` environment variable is deprecated as 'hf_transfer' is not used anymore. Please use `HF_XET_HIGH_PERFORMANCE` instead to enable high performance transfer with Xet. Visit https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables#hfxethighperformance for more details.
+  warnings.warn(
+W1218 00:57:05.628000 6321 torch/utils/_pytree.py:630] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1218 00:57:05.693000 6321 torch/utils/_pytree.py:630] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Allocated adapter v0002 -> /content/szm_ai_training_v3/checkpoints/adapters/v0002_e72ae457
+/usr/local/lib/python3.13/dist-packages/unsloth/__init__.py:2393: UserWarning: WARNING: Unsloth should be imported before [transformers, peft] to ensure all optimizations are applied. Your code may run slower or encounter memory issues without these optimizations.
+
+Please restructure your imports with 'import unsloth' at the top of your file.
+  from ._gpu_init import *
+🦥 Unsloth: Will patch your computer to enable 2x faster free finetuning.
+Unsloth: xformers does not load with torch 2.14.1+cu130, using PyTorch attention (UNSLOTH_ENABLE_LOGGING=1 for the fix).
+🦥 Unsloth Zoo will now patch everything to make training faster!
+==((====))==  Unsloth 2026.12.10: Fast Qwen3 patching. Transformers: 5.18.0.
+   \\   /|    Tesla T4. Num GPUs = 1. Max memory: 14.563 GB. Platform: Linux.
+O^O/ \_/ \    Torch: 2.14.1+cu130. CUDA: 7.5. CUDA Toolkit: 13.0. Triton: 3.8.0
+\        /    Bfloat16 = FALSE. FA [Xformers = None. FA2 = False]
+ "-____-"     Free license: http://github.com/unslothai/unsloth
+Unsloth: Fast downloading is enabled - ignore downloading bars which are red colored!
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:01<08:08,  1.23s/it]Loading weights:  11%|█         | 44/398 [00:01<00:07, 45.33it/s]Loading weights:  17%|█▋        | 69/398 [00:01<00:06, 47.36it/s]Loading weights:  21%|██▏       | 85/398 [00:02<00:06, 51.79it/s]Loading weights:  33%|███▎      | 132/398 [00:02<00:02, 99.79it/s]Loading weights:  44%|████▍     | 176/398 [00:02<00:01, 146.96it/s]Loading weights:  57%|█████▋    | 225/398 [00:02<00:00, 202.96it/s]Loading weights:  67%|██████▋   | 268/398 [00:02<00:00, 244.80it/s]Loading weights:  78%|███████▊  | 311/398 [00:02<00:00, 284.31it/s]Loading weights:  88%|████████▊ | 352/398 [00:02<00:00, 312.86it/s]Loading weights:  98%|█████████▊| 392/398 [00:03<00:00, 95.21it/s] Loading weights: 100%|██████████| 398/398 [00:03<00:00, 104.22it/s]
+Unsloth: use_gradient_checkpointing = True turns off smart offloading for every model in this process, including ones loaded with "unsloth" earlier.
+Unsloth 2026.12.10 patched 36 layers with 36 QKV layers, 36 O layers and 36 MLP layers.
+Unsloth: compiling each transformer block as one region (Qwen3DecoderLayer).
+Tokenized examples: 151 | skipped: 0 | max_seq_len=768 | init_adapter=None
+Trainable params: 33030144 / 2539650560 (1.301%)
+==((====))==  Unsloth - 2x faster free finetuning | Num GPUs used = 1
+   \\   /|    Num examples = 151 | Num Epochs = 2 | Total steps = 76
+O^O/ \_/ \    Batch size per device = 1 | Gradient accumulation steps = 4
+\        /    Data Parallel GPUs = 1 | Total batch size (1 x 4 x 1) = 4
+ "-____-"     Trainable parameters = 33,030,144 of 4,055,498,240 (0.81% trained)
+  0%|          | 0/76 [00:00<?, ?it/s]Unsloth: gradient checkpointing keeps 36 of 36 decoder layers' activations instead of recomputing them, using 2.33 GB of a 6.31 GB budget taken from free VRAM; shorter batches keep more. Cap it with UNSLOTH_GC_KEEP_MAX_GB = N (GB, or N% of the card), or recompute every layer with UNSLOTH_GC_KEEP_LAYERS = 0.
+Unsloth: block CUDA graphs on (one batch shape, block launch 9.68 ms vs GPU 1.83 ms). UNSLOTH_BLOCK_CUDAGRAPHS=0 keeps them off.
+  1%|▏         | 1/76 [01:52<2:20:55, 112.74s/it]                                                 {'loss': '3.69', 'grad_norm': '7.348', 'learning_rate': '0', 'epoch': '0.02649'}
+  1%|▏         | 1/76 [01:53<2:20:55, 112.74s/it]  3%|▎         | 2/76 [02:04<1:05:45, 53.31s/it]                                                 {'loss': '3.312', 'grad_norm': '6.954', 'learning_rate': '2.5e-05', 'epoch': '0.05298'}
+  3%|▎         | 2/76 [02:04<1:05:45, 53.31s/it]  4%|▍         | 3/76 [02:16<41:41, 34.27s/it]                                                {'loss': '1.761', 'grad_norm': '7.927', 'learning_rate': '5e-05', 'epoch': '0.07947'}
+  4%|▍         | 3/76 [02:16<41:41, 34.27s/it]  5%|▌         | 4/76 [02:27<30:18, 25.26s/it]                                              {'loss': '3.229', 'grad_norm': '7.623', 'learning_rate': '4.998e-05', 'epoch': '0.106'}
+  5%|▌         | 4/76 [02:27<30:18, 25.26s/it]  7%|▋         | 5/76 [02:28<19:35, 16.56s/it]                                              {'loss': '1.558', 'grad_norm': '6.776', 'learning_rate': '4.991e-05', 'epoch': '0.1325'}
+  7%|▋         | 5/76 [02:28<19:35, 16.56s/it]  8%|▊         | 6/76 [02:40<17:15, 14.79s/it]                                              {'loss': '2.924', 'grad_norm': '5.856', 'learning_rate': '4.98e-05', 'epoch': '0.1589'}
+  8%|▊         | 6/76 [02:40<17:15, 14.79s/it]  9%|▉         | 7/76 [02:41<11:51, 10.31s/it]                                              {'loss': '2.475', 'grad_norm': '5.901', 'learning_rate': '4.964e-05', 'epoch': '0.1854'}
+  9%|▉         | 7/76 [02:41<11:51, 10.31s/it] 11%|█         | 8/76 [02:52<11:54, 10.51s/it]                                              {'loss': '1.786', 'grad_norm': '3.241', 'learning_rate': '4.944e-05', 'epoch': '0.2119'}
+ 11%|█         | 8/76 [02:52<11:54, 10.51s/it] 12%|█▏        | 9/76 [02:53<08:27,  7.58s/it]                                              {'loss': '0.8004', 'grad_norm': '2.192', 'learning_rate': '4.919e-05', 'epoch': '0.2384'}
+ 12%|█▏        | 9/76 [02:53<08:27,  7.58s/it] 13%|█▎        | 10/76 [02:54<06:09,  5.59s/it]                                               {'loss': '1.099', 'grad_norm': '1.725', 'learning_rate': '4.89e-05', 'epoch': '0.2649'}
+ 13%|█▎        | 10/76 [02:54<06:09,  5.59s/it] 14%|█▍        | 11/76 [02:55<04:32,  4.19s/it]                                               {'loss': '1.265', 'grad_norm': '2.533', 'learning_rate': '4.857e-05', 'epoch': '0.2914'}
+ 14%|█▍        | 11/76 [02:55<04:32,  4.19s/it] 16%|█▌        | 12/76 [02:56<03:27,  3.25s/it]                                               {'loss': '0.485', 'grad_norm': '3.444', 'learning_rate': '4.82e-05', 'epoch': '0.3179'}
+ 16%|█▌        | 12/76 [02:56<03:27,  3.25s/it] 17%|█▋        | 13/76 [02:57<02:48,  2.68s/it]                                               {'loss': '1.231', 'grad_norm': '1.553', 'learning_rate': '4.778e-05', 'epoch': '0.3444'}
+ 17%|█▋        | 13/76 [02:57<02:48,  2.68s/it] 18%|█▊        | 14/76 [02:59<02:19,  2.25s/it]                                               {'loss': '2.015', 'grad_norm': '1.364', 'learning_rate': '4.732e-05', 'epoch': '0.3709'}
+ 18%|█▊        | 14/76 [02:59<02:19,  2.25s/it] 20%|█▉        | 15/76 [03:00<01:57,  1.93s/it]                                               {'loss': '1.307', 'grad_norm': '1.452', 'learning_rate': '4.683e-05', 'epoch': '0.3974'}
+ 20%|█▉        | 15/76 [03:00<01:57,  1.93s/it] 21%|██        | 16/76 [03:01<01:49,  1.83s/it]                                               {'loss': '1.232', 'grad_norm': '1.482', 'learning_rate': '4.629e-05', 'epoch': '0.4238'}
+ 21%|██        | 16/76 [03:01<01:49,  1.83s/it] 22%|██▏       | 17/76 [03:03<01:52,  1.90s/it]                                               {'loss': '0.5802', 'grad_norm': '1.704', 'learning_rate': '4.571e-05', 'epoch': '0.4503'}
+ 22%|██▏       | 17/76 [03:03<01:52,  1.90s/it] 24%|██▎       | 18/76 [03:05<01:39,  1.71s/it]                                               {'loss': '0.6427', 'grad_norm': '1.243', 'learning_rate': '4.51e-05', 'epoch': '0.4768'}
+ 24%|██▎       | 18/76 [03:05<01:39,  1.71s/it] 25%|██▌       | 19/76 [03:06<01:26,  1.52s/it]                                               {'loss': '1.099', 'grad_norm': '1.615', 'learning_rate': '4.445e-05', 'epoch': '0.5033'}
+ 25%|██▌       | 19/76 [03:06<01:26,  1.52s/it] 26%|██▋       | 20/76 [03:07<01:19,  1.42s/it]                                               {'loss': '0.5299', 'grad_norm': '1.239', 'learning_rate': '4.377e-05', 'epoch': '0.5298'}
+ 26%|██▋       | 20/76 [03:07<01:19,  1.42s/it] 28%|██▊       | 21/76 [03:08<01:13,  1.33s/it]                                               {'loss': '1.45', 'grad_norm': '2.474', 'learning_rate': '4.305e-05', 'epoch': '0.5563'}
+ 28%|██▊       | 21/76 [03:08<01:13,  1.33s/it] 29%|██▉       | 22/76 [03:09<01:09,  1.29s/it]                                               {'loss': '1.184', 'grad_norm': '1.349', 'learning_rate': '4.23e-05', 'epoch': '0.5828'}
+ 29%|██▉       | 22/76 [03:09<01:09,  1.29s/it] 30%|███       | 23/76 [03:11<01:14,  1.40s/it]                                               {'loss': '1.073', 'grad_norm': '1.329', 'learning_rate': '4.152e-05', 'epoch': '0.6093'}
+ 30%|███       | 23/76 [03:11<01:14,  1.40s/it] 32%|███▏      | 24/76 [03:12<01:11,  1.37s/it]                                               {'loss': '1.28', 'grad_norm': '1.535', 'learning_rate': '4.071e-05', 'epoch': '0.6358'}
+ 32%|███▏      | 24/76 [03:12<01:11,  1.37s/it] 33%|███▎      | 25/76 [03:13<01:07,  1.33s/it]                                               {'loss': '1.603', 'grad_norm': '1.505', 'learning_rate': '3.987e-05', 'epoch': '0.6623'}
+ 33%|███▎      | 25/76 [03:13<01:07,  1.33s/it] 34%|███▍      | 26/76 [03:15<01:10,  1.42s/it]                                               {'loss': '0.7331', 'grad_norm': '1.097', 'learning_rate': '3.9e-05', 'epoch': '0.6887'}
+ 34%|███▍      | 26/76 [03:15<01:10,  1.42s/it] 36%|███▌      | 27/76 [03:16<01:05,  1.34s/it]                                               {'loss': '1.428', 'grad_norm': '2.662', 'learning_rate': '3.811e-05', 'epoch': '0.7152'}
+ 36%|███▌      | 27/76 [03:16<01:05,  1.34s/it] 37%|███▋      | 28/76 [03:18<01:04,  1.34s/it]                                               {'loss': '0.8822', 'grad_norm': '1.594', 'learning_rate': '3.719e-05', 'epoch': '0.7417'}
+ 37%|███▋      | 28/76 [03:18<01:04,  1.34s/it] 38%|███▊      | 29/76 [03:19<01:00,  1.29s/it]                                               {'loss': '0.7433', 'grad_norm': '2.344', 'learning_rate': '3.626e-05', 'epoch': '0.7682'}
+ 38%|███▊      | 29/76 [03:19<01:00,  1.29s/it] 39%|███▉      | 30/76 [03:20<00:57,  1.26s/it]                                               {'loss': '1.19', 'grad_norm': '1.81', 'learning_rate': '3.53e-05', 'epoch': '0.7947'}
+ 39%|███▉      | 30/76 [03:20<00:57,  1.26s/it] 41%|████      | 31/76 [03:32<03:18,  4.40s/it]                                               {'loss': '1.509', 'grad_norm': '1.505', 'learning_rate': '3.432e-05', 'epoch': '0.8212'}
+ 41%|████      | 31/76 [03:32<03:18,  4.40s/it] 42%|████▏     | 32/76 [03:33<02:29,  3.40s/it]                                               {'loss': '0.6137', 'grad_norm': '1.925', 'learning_rate': '3.333e-05', 'epoch': '0.8477'}
+ 42%|████▏     | 32/76 [03:33<02:29,  3.40s/it] 43%|████▎     | 33/76 [03:34<01:56,  2.71s/it]                                               {'loss': '0.7263', 'grad_norm': '1.966', 'learning_rate': '3.232e-05', 'epoch': '0.8742'}
+ 43%|████▎     | 33/76 [03:34<01:56,  2.71s/it] 45%|████▍     | 34/76 [03:35<01:35,  2.28s/it]                                               {'loss': '1.319', 'grad_norm': '1.308', 'learning_rate': '3.13e-05', 'epoch': '0.9007'}
+ 45%|████▍     | 34/76 [03:35<01:35,  2.28s/it] 46%|████▌     | 35/76 [03:36<01:19,  1.93s/it]                                               {'loss': '0.672', 'grad_norm': '1.888', 'learning_rate': '3.027e-05', 'epoch': '0.9272'}
+ 46%|████▌     | 35/76 [03:36<01:19,  1.93s/it] 47%|████▋     | 36/76 [03:37<01:06,  1.66s/it]                                               {'loss': '1.277', 'grad_norm': '1.925', 'learning_rate': '2.923e-05', 'epoch': '0.9536'}
+ 47%|████▋     | 36/76 [03:37<01:06,  1.66s/it] 49%|████▊     | 37/76 [03:38<00:59,  1.52s/it]                                               {'loss': '1.725', 'grad_norm': '1.598', 'learning_rate': '2.818e-05', 'epoch': '0.9801'}
+ 49%|████▊     | 37/76 [03:38<00:59,  1.52s/it] 50%|█████     | 38/76 [03:39<00:50,  1.32s/it]                                               {'loss': '1.26', 'grad_norm': '1.636', 'learning_rate': '2.712e-05', 'epoch': '1'}
+ 50%|█████     | 38/76 [03:39<00:50,  1.32s/it] 51%|█████▏    | 39/76 [03:41<00:48,  1.30s/it]                                               {'loss': '1.535', 'grad_norm': '1.613', 'learning_rate': '2.606e-05', 'epoch': '1.026'}
+ 51%|█████▏    | 39/76 [03:41<00:48,  1.30s/it] 53%|█████▎    | 40/76 [03:42<00:46,  1.28s/it]                                               {'loss': '0.7349', 'grad_norm': '1.23', 'learning_rate': '2.5e-05', 'epoch': '1.053'}
+ 53%|█████▎    | 40/76 [03:42<00:46,  1.28s/it] 54%|█████▍    | 41/76 [03:43<00:43,  1.25s/it]                                               {'loss': '0.1049', 'grad_norm': '1.162', 'learning_rate': '2.394e-05', 'epoch': '1.079'}
+ 54%|█████▍    | 41/76 [03:43<00:43,  1.25s/it] 55%|█████▌    | 42/76 [03:44<00:41,  1.22s/it]                                               {'loss': '0.5166', 'grad_norm': '2.146', 'learning_rate': '2.288e-05', 'epoch': '1.106'}
+ 55%|█████▌    | 42/76 [03:44<00:41,  1.22s/it] 57%|█████▋    | 43/76 [03:45<00:40,  1.24s/it]                                               {'loss': '0.6393', 'grad_norm': '1.081', 'learning_rate': '2.182e-05', 'epoch': '1.132'}
+ 57%|█████▋    | 43/76 [03:45<00:40,  1.24s/it] 58%|█████▊    | 44/76 [03:47<00:38,  1.21s/it]                                               {'loss': '0.8264', 'grad_norm': '1.915', 'learning_rate': '2.077e-05', 'epoch': '1.159'}
+ 58%|█████▊    | 44/76 [03:47<00:38,  1.21s/it] 59%|█████▉    | 45/76 [03:48<00:35,  1.16s/it]                                               {'loss': '0.7004', 'grad_norm': '2.586', 'learning_rate': '1.973e-05', 'epoch': '1.185'}
+ 59%|█████▉    | 45/76 [03:48<00:35,  1.16s/it] 61%|██████    | 46/76 [03:49<00:35,  1.17s/it]                                               {'loss': '0.09219', 'grad_norm': '1.091', 'learning_rate': '1.87e-05', 'epoch': '1.212'}
+ 61%|██████    | 46/76 [03:49<00:35,  1.17s/it] 62%|██████▏   | 47/76 [03:50<00:35,  1.22s/it]                                               {'loss': '0.9405', 'grad_norm': '1.593', 'learning_rate': '1.768e-05', 'epoch': '1.238'}
+ 62%|██████▏   | 47/76 [03:50<00:35,  1.22s/it] 63%|██████▎   | 48/76 [03:51<00:33,  1.21s/it]                                               {'loss': '0.054', 'grad_norm': '0.8878', 'learning_rate': '1.667e-05', 'epoch': '1.265'}
+ 63%|██████▎   | 48/76 [03:51<00:33,  1.21s/it] 64%|██████▍   | 49/76 [03:53<00:33,  1.23s/it]                                               {'loss': '1.174', 'grad_norm': '1.497', 'learning_rate': '1.568e-05', 'epoch': '1.291'}
+ 64%|██████▍   | 49/76 [03:53<00:33,  1.23s/it] 66%|██████▌   | 50/76 [03:54<00:31,  1.20s/it]                                               {'loss': '0.1796', 'grad_norm': '1.338', 'learning_rate': '1.47e-05', 'epoch': '1.318'}
+ 66%|██████▌   | 50/76 [03:54<00:31,  1.20s/it] 67%|██████▋   | 51/76 [03:55<00:29,  1.18s/it]                                               {'loss': '0.747', 'grad_norm': '2.26', 'learning_rate': '1.374e-05', 'epoch': '1.344'}
+ 67%|██████▋   | 51/76 [03:55<00:29,  1.18s/it] 68%|██████▊   | 52/76 [03:56<00:29,  1.21s/it]                                               {'loss': '0.8377', 'grad_norm': '1.338', 'learning_rate': '1.281e-05', 'epoch': '1.371'}
+ 68%|██████▊   | 52/76 [03:56<00:29,  1.21s/it] 70%|██████▉   | 53/76 [03:57<00:27,  1.22s/it]                                               {'loss': '0.941', 'grad_norm': '1.696', 'learning_rate': '1.189e-05', 'epoch': '1.397'}
+ 70%|██████▉   | 53/76 [03:57<00:27,  1.22s/it] 71%|███████   | 54/76 [03:58<00:25,  1.17s/it]                                               {'loss': '0.8036', 'grad_norm': '2.162', 'learning_rate': '1.1e-05', 'epoch': '1.424'}
+ 71%|███████   | 54/76 [03:58<00:25,  1.17s/it] 72%|███████▏  | 55/76 [04:00<00:24,  1.17s/it]                                               {'loss': '1.753', 'grad_norm': '2.295', 'learning_rate': '1.013e-05', 'epoch': '1.45'}
+ 72%|███████▏  | 55/76 [04:00<00:24,  1.17s/it] 74%|███████▎  | 56/76 [04:01<00:22,  1.14s/it]                                               {'loss': '0.3338', 'grad_norm': '2.933', 'learning_rate': '9.295e-06', 'epoch': '1.477'}
+ 74%|███████▎  | 56/76 [04:01<00:22,  1.14s/it] 75%|███████▌  | 57/76 [04:02<00:21,  1.15s/it]                                               {'loss': '1.051', 'grad_norm': '1.527', 'learning_rate': '8.483e-06', 'epoch': '1.503'}
+ 75%|███████▌  | 57/76 [04:02<00:21,  1.15s/it] 76%|███████▋  | 58/76 [04:03<00:20,  1.16s/it]                                               {'loss': '1.173', 'grad_norm': '2.275', 'learning_rate': '7.702e-06', 'epoch': '1.53'}
+ 76%|███████▋  | 58/76 [04:03<00:20,  1.16s/it] 78%|███████▊  | 59/76 [04:04<00:19,  1.16s/it]                                               {'loss': '0.6313', 'grad_norm': '1.481', 'learning_rate': '6.951e-06', 'epoch': '1.556'}
+ 78%|███████▊  | 59/76 [04:04<00:19,  1.16s/it] 79%|███████▉  | 60/76 [04:05<00:18,  1.16s/it]                                               {'loss': '0.7073', 'grad_norm': '1.25', 'learning_rate': '6.233e-06', 'epoch': '1.583'}
+ 79%|███████▉  | 60/76 [04:05<00:18,  1.16s/it] 80%|████████  | 61/76 [04:06<00:17,  1.16s/it]                                               {'loss': '0.7771', 'grad_norm': '1.594', 'learning_rate': '5.549e-06', 'epoch': '1.609'}
+ 80%|████████  | 61/76 [04:06<00:17,  1.16s/it] 82%|████████▏ | 62/76 [04:08<00:16,  1.15s/it]                                               {'loss': '0.6089', 'grad_norm': '1.677', 'learning_rate': '4.9e-06', 'epoch': '1.636'}
+ 82%|████████▏ | 62/76 [04:08<00:16,  1.15s/it] 83%|████████▎ | 63/76 [04:09<00:14,  1.14s/it]                                               {'loss': '0.1926', 'grad_norm': '1.674', 'learning_rate': '4.287e-06', 'epoch': '1.662'}
+ 83%|████████▎ | 63/76 [04:09<00:14,  1.14s/it] 84%|████████▍ | 64/76 [04:10<00:13,  1.16s/it]                                               {'loss': '1.393', 'grad_norm': '1.681', 'learning_rate': '3.712e-06', 'epoch': '1.689'}
+ 84%|████████▍ | 64/76 [04:10<00:13,  1.16s/it] 86%|████████▌ | 65/76 [04:11<00:13,  1.20s/it]                                               {'loss': '0.2296', 'grad_norm': '1.786', 'learning_rate': '3.175e-06', 'epoch': '1.715'}
+ 86%|████████▌ | 65/76 [04:11<00:13,  1.20s/it] 87%|████████▋ | 66/76 [04:13<00:13,  1.33s/it]                                               {'loss': '0.9282', 'grad_norm': '1.983', 'learning_rate': '2.677e-06', 'epoch': '1.742'}
+ 87%|████████▋ | 66/76 [04:13<00:13,  1.33s/it] 88%|████████▊ | 67/76 [04:14<00:12,  1.39s/it]                                               {'loss': '0.8348', 'grad_norm': '1.436', 'learning_rate': '2.219e-06', 'epoch': '1.768'}
+ 88%|████████▊ | 67/76 [04:14<00:12,  1.39s/it] 89%|████████▉ | 68/76 [04:16<00:10,  1.34s/it]                                               {'loss': '0.2677', 'grad_norm': '1.152', 'learning_rate': '1.803e-06', 'epoch': '1.795'}
+ 89%|████████▉ | 68/76 [04:16<00:10,  1.34s/it] 91%|█████████ | 69/76 [04:17<00:08,  1.27s/it]                                               {'loss': '1.302', 'grad_norm': '2.368', 'learning_rate': '1.428e-06', 'epoch': '1.821'}
+ 91%|█████████ | 69/76 [04:17<00:08,  1.27s/it] 92%|█████████▏| 70/76 [04:18<00:07,  1.25s/it]                                               {'loss': '0.1961', 'grad_norm': '1.342', 'learning_rate': '1.096e-06', 'epoch': '1.848'}
+ 92%|█████████▏| 70/76 [04:18<00:07,  1.25s/it] 93%|█████████▎| 71/76 [04:19<00:06,  1.22s/it]                                               {'loss': '0.1797', 'grad_norm': '1.416', 'learning_rate': '8.067e-07', 'epoch': '1.874'}
+ 93%|█████████▎| 71/76 [04:19<00:06,  1.22s/it] 95%|█████████▍| 72/76 [04:20<00:05,  1.27s/it]                                               {'loss': '0.5319', 'grad_norm': '2.302', 'learning_rate': '5.611e-07', 'epoch': '1.901'}
+ 95%|█████████▍| 72/76 [04:20<00:05,  1.27s/it] 96%|█████████▌| 73/76 [04:22<00:03,  1.27s/it]                                               {'loss': '0.9839', 'grad_norm': '1.33', 'learning_rate': '3.596e-07', 'epoch': '1.927'}
+ 96%|█████████▌| 73/76 [04:22<00:03,  1.27s/it] 97%|█████████▋| 74/76 [04:23<00:02,  1.23s/it]                                               {'loss': '1.268', 'grad_norm': '2.375', 'learning_rate': '2.025e-07', 'epoch': '1.954'}
+ 97%|█████████▋| 74/76 [04:23<00:02,  1.23s/it] 99%|█████████▊| 75/76 [04:24<00:01,  1.22s/it]                                               {'loss': '0.7126', 'grad_norm': '1.65', 'learning_rate': '9.006e-08', 'epoch': '1.98'}
+ 99%|█████████▊| 75/76 [04:24<00:01,  1.22s/it]100%|██████████| 76/76 [04:25<00:00,  1.13s/it]                                               {'loss': '1.08', 'grad_norm': '1.553', 'learning_rate': '2.253e-08', 'epoch': '2'}
+100%|██████████| 76/76 [04:25<00:00,  1.13s/it]                                               {'train_runtime': '265.5', 'train_samples_per_second': '1.138', 'train_steps_per_second': '0.286', 'train_loss': '1.074', 'epoch': '2'}
+100%|██████████| 76/76 [04:25<00:00,  1.13s/it]100%|██████████| 76/76 [04:25<00:00,  3.49s/it]
+Unsloth: Restored added_tokens_decoder metadata in /content/szm_ai_training_v3/checkpoints/adapters/v0002_e72ae457/tokenizer_config.json.
+Adapter v0002 saved and registered as candidate: /content/szm_ai_training_v3/checkpoints/adapters/v0002_e72ae457
+{
+  "version": 2,
+  "status": "candidate",
+  "created_at": "2026-12-18T01:02:02Z",
+  "base_model": "unsloth/Qwen3-4B-Instruct-2507",
+  "adapter_dir": "/content/szm_ai_training_v3/checkpoints/adapters/v0002_e72ae457",
+  "init_adapter": null,
+  "corpus_path": "/content/szm_ai_training_v3/data/engineering_corpus.jsonl",
+  "corpus_sha256": "e72ae457858b46aa6438f504bfb60c68386fba73f9800a981b20407aed9ef91b",
+  "replay_dir": "/content/szm_ai_training_v3/data/replay_e72ae457858b",
+  "train_records": 151,
+  "eval_records_in_replay": 2,
+  "tokenized_examples": 151,
+  "skipped_examples": [],
+  "trainable_params": 33030144,
+  "total_params": 2539650560,
+  "lora_r": 16,
+  "lr": 5e-05,
+  "epochs": 2.0,
+  "max_steps": -1,
+  "batch_size": 1,
+  "grad_accum": 4,
+  "max_seq_len": 768,
+  "seed": 3407,
+  "training_seconds": 266.17464208602905,
+  "metrics": {
+    "train_runtime": 265.4608,
+    "train_samples_per_second": 1.138,
+    "train_steps_per_second": 0.286,
+    "total_flos": 1141849200721920.0,
+    "train_loss": 1.0743875924105708,
+    "epoch": 2.0
+  },
+  "note": "Training loss is not an acceptance metric. This adapter is a candidate only; run evaluate_adapter.py and promote_adapter.py against the held-out benchmark."
+}
+TRAIN_RC=0

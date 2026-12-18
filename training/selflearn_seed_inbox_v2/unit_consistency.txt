@@ -1,0 +1,12 @@
+Unit consistency notes
+
+Keep quantities in consistent SI units before multiplying.
+
+- Energy: E = P * t. Report watt-hours by converting time to hours, or joules
+  by keeping time in seconds. 1 Wh = 3600 J.
+- Temperature rise: dT = P * R_th, with P in watts and R_th in kelvin per watt.
+- Nyquist frequency: f_N = 1 / (2 * dt), with dt in seconds.
+- Mass flow: m_dot = rho * Q, with density in kg/m^3 and volumetric flow in m^3/s.
+- Diametral clearance: c = |bore - pin|, both lengths in the same unit.
+
+A unit mismatch is an input error, not a reason to guess a different formula.

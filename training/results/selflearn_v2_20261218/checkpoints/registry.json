@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "adapters": [
+    {
+      "version": 2,
+      "status": "promoted",
+      "adapter_dir": "/content/szm_ai_training_v3/checkpoints/adapters/v0002_e72ae457",
+      "created_at": "2026-12-18T01:02:02Z",
+      "base_model": "unsloth/Qwen3-4B-Instruct-2507",
+      "corpus_sha256": "e72ae457858b46aa6438f504bfb60c68386fba73f9800a981b20407aed9ef91b",
+      "train_records": 151,
+      "tokenized_examples": 151,
+      "init_adapter": null,
+      "training_seconds": 266.17464208602905,
+      "final_train_loss": 1.0743875924105708,
+      "training_summary": "/content/szm_ai_training_v3/checkpoints/adapters/v0002_e72ae457/training_summary.json",
+      "status_updated_at": "2026-12-18T01:04:18Z",
+      "gate": {
+        "promoted": true,
+        "reasons": [],
+        "min_gain": 1,
+        "baseline": {
+          "count": 10,
+          "pass": 7,
+          "by_case": {
+            "energy": false,
+            "clearance": true,
+            "thermal": true,
+            "sampling": true,
+            "force_balance": true,
+            "mass_flow": true,
+            "interval": false,
+            "reject": false,
+            "insufficient": true,
+            "traceability": true
+          },
+          "passed_guards": [
+            "insufficient",
+            "traceability"
+          ],
+          "failed_guards": [
+            "interval",
+            "reject"
+          ]
+        },
+        "candidate": {
+          "count": 10,
+          "pass": 9,
+          "by_case": {
+            "energy": false,
+            "clearance": true,
+            "thermal": true,
+            "sampling": true,
+            "force_balance": true,
+            "mass_flow": true,
+            "interval": true,
+            "reject": true,
+            "insufficient": true,
+            "traceability": true
+          },
+          "passed_guards": [
+            "interval",
+            "reject",
+            "insufficient",
+            "traceability"
+          ],
+          "failed_guards": []
+        },
+        "gain": 2,
+        "guard_regressions": [],
+        "benchmark_id": "engineering-acceptance-v1-reconstructed",
+        "adapter_version": 2,
+        "decided_at": "2026-12-18T01:04:18Z"
+      }
+    }
+  ]
+}

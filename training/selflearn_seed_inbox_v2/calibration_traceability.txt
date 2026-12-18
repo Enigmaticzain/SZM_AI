@@ -1,0 +1,9 @@
+Calibration traceability and release
+
+A measurement may be released only when it is traceable: an unbroken, documented
+chain of calibrations to a recognised reference, identified by a current
+calibration ID.
+
+If the required traceable calibration ID is missing, expired, or cannot be
+linked to the measurement, release is blocked. The disposition is HOLD. Do not
+answer RELEASE when traceability evidence is absent or out of date.
