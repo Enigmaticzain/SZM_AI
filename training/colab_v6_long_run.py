@@ -171,24 +171,47 @@ def main() -> None:
                     timeout=180,
                 )
                 env = dict(os.environ, HF_HUB_ENABLE_HF_TRANSFER="1")
-                dl = subprocess.run(
-                    [
-                        sys.executable,
-                        "-c",
-                        (
-                            "from huggingface_hub import snapshot_download; "
-                            f"snapshot_download(repo_id={MODEL_REPO!r}, "
-                            f"local_dir={str(MODEL_DIR)!r}, local_dir_use_symlinks=False)"
-                        ),
-                    ],
-                    capture_output=True,
-                    text=True,
-                    timeout=1500,
-                    env=env,
-                )
-                if dl.returncode != 0:
-                    log(f"hf download failed rc={dl.returncode}: {dl.stderr[-500:]}")
-                    raise SystemExit("MODEL_DOWNLOAD_FAILED")
+                # Per-file download (not snapshot_download): logs progress after
+                # every file, reuses small files already restored from Drive,
+                # and isolates a stalled transfer to a single shard.
+                for fname, size in MODEL_FILES:
+                    target = MODEL_DIR / fname
+                    if target.exists() and target.stat().st_size == size:
+                        log(f"hf skip {fname} (already present)")
+                        continue
+                    log(f"hf download {fname} ({size} bytes) ...")
+                    if target.exists():
+                        target.unlink()
+                    t0 = time.time()
+                    dl = subprocess.run(
+                        [
+                            sys.executable,
+                            "-c",
+                            (
+                                "from huggingface_hub import hf_hub_download; "
+                                f"hf_hub_download(repo_id={MODEL_REPO!r}, "
+                                f"filename={fname!r}, local_dir={str(MODEL_DIR)!r})"
+                            ),
+                        ],
+                        capture_output=True,
+                        text=True,
+                        timeout=900,
+                        env=env,
+                    )
+                    if (
+                        dl.returncode != 0
+                        or not target.exists()
+                        or target.stat().st_size != size
+                    ):
+                        log(
+                            f"hf download failed for {fname} rc={dl.returncode} "
+                            f"seconds={round(time.time() - t0, 1)}: {dl.stderr[-500:]}"
+                        )
+                        raise SystemExit("MODEL_DOWNLOAD_FAILED")
+                    log(
+                        f"hf downloaded {fname} ok ({size} bytes, "
+                        f"{round(time.time() - t0, 1)}s)"
+                    )
                 if not model_ready():
                     missing = [
                         name for name, size in MODEL_FILES
