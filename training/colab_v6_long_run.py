@@ -34,15 +34,46 @@ WORK_DIR = pathlib.Path("/content/szm_ai_training_v6")
 CODE_TARBALL = "szm-drive:SZM/AI/Checkpoints/szm_ai_v6_code.tar.gz"
 MODEL_DIR = pathlib.Path("/content/model_dl/kimi_distilled_9b")
 MODEL_REPO = "khazarai/Qwen3.5-9B-Kimi-k3-Distilled"
+MODEL_CACHE = "szm-drive:SZM/AI/Models/qwen3.5-9b-kimi-distilled"
+# Exact manifest (name, bytes) of the base model.  A model directory is only
+# usable when every shard and the tokenizer are present with exact sizes: a
+# partial Drive cache with just config.json must never count as "ready".
+MODEL_FILES = (
+    ("model.safetensors.index.json", 79657),
+    ("tokenizer_config.json", 15428),
+    ("chat_template.jinja", 7992),
+    ("README.md", 4137),
+    ("config.json", 3289),
+    (".gitattributes", 1570),
+    ("processor_config.json", 1296),
+    ("generation_config.json", 163),
+    ("model.safetensors-00001-of-00004.safetensors", 5276436216),
+    ("model.safetensors-00002-of-00004.safetensors", 5335161512),
+    ("model.safetensors-00003-of-00004.safetensors", 5368717440),
+    ("model.safetensors-00004-of-00004.safetensors", 3325995712),
+    ("tokenizer.json", 19989343),
+)
 V5_ADAPTER = "szm-drive:SZM/AI/Adapters/selflearn-v5_20261218"
 V6_ADAPTER = "szm-drive:SZM/AI/Adapters/selflearn-v6_20261218"
 RUN_DEST = "szm-drive:SZM/AI/Runs/v6_20261218"
 LOG_PATH = pathlib.Path("/content/v6_run.log")
 
-SAVE_STEPS = 200
+SAVE_STEPS = 100
 SAVE_TOTAL_LIMIT = 2
 MAX_STEPS = 2700
 SYNC_SECONDS = 30
+
+
+def model_ready(model_dir: pathlib.Path = MODEL_DIR) -> bool:
+    """True only when every manifest file exists with its exact byte size."""
+    for name, size in MODEL_FILES:
+        path = model_dir / name
+        try:
+            if path.stat().st_size != size:
+                return False
+        except OSError:
+            return False
+    return True
 
 
 def log(message: str) -> None:
@@ -115,22 +146,58 @@ def main() -> None:
                 sys.path.insert(0, str(entry))
         log(f"code ready: {sorted(p.name for p in WORK_DIR.iterdir())[:12]}")
 
-        # 3. Base model (needs re-download after every runtime reset).
-        if not (MODEL_DIR / "config.json").exists():
-            log("downloading base model ...")
-            run(
-                [
-                    sys.executable,
-                    "-c",
-                    (
-                        "from huggingface_hub import snapshot_download; "
-                        f"snapshot_download(repo_id={MODEL_REPO!r}, "
-                        f"local_dir={str(MODEL_DIR)!r}, local_dir_use_symlinks=False)"
-                    ),
-                ],
-                timeout=1200,
-                check=True,
-            )
+        # 3. Base model: prefer the Drive cache (fast + repeatable across
+        # Colab runtime resets), fall back to a Hugging Face download and
+        # populate the cache afterwards.
+        if not model_ready():
+            MODEL_DIR.mkdir(parents=True, exist_ok=True)
+            log("trying model cache on Drive ...")
+            cache_ls = rclone("lsf", MODEL_CACHE, check=False)
+            if cache_ls.returncode == 0 and cache_ls.stdout.strip():
+                log("copying cached model from Drive ...")
+                rclone(
+                    "copy",
+                    MODEL_CACHE,
+                    str(MODEL_DIR),
+                    "--transfers", "8",
+                    "--checkers", "8",
+                    timeout=1200,
+                    check=False,
+                )
+            if not model_ready():
+                log("model cache missing/incomplete - downloading from Hugging Face ...")
+                run(
+                    [sys.executable, "-m", "pip", "install", "-q", "hf_transfer"],
+                    timeout=180,
+                )
+                env = dict(os.environ, HF_HUB_ENABLE_HF_TRANSFER="1")
+                dl = subprocess.run(
+                    [
+                        sys.executable,
+                        "-c",
+                        (
+                            "from huggingface_hub import snapshot_download; "
+                            f"snapshot_download(repo_id={MODEL_REPO!r}, "
+                            f"local_dir={str(MODEL_DIR)!r}, local_dir_use_symlinks=False)"
+                        ),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=1500,
+                    env=env,
+                )
+                if dl.returncode != 0:
+                    log(f"hf download failed rc={dl.returncode}: {dl.stderr[-500:]}")
+                    raise SystemExit("MODEL_DOWNLOAD_FAILED")
+                if not model_ready():
+                    missing = [
+                        name for name, size in MODEL_FILES
+                        if not (MODEL_DIR / name).exists()
+                        or (MODEL_DIR / name).stat().st_size != size
+                    ]
+                    log(f"model still incomplete after download: {missing}")
+                    raise SystemExit("MODEL_INCOMPLETE")
+                log("model downloaded and verified")
         log(f"model ready: {MODEL_DIR}")
 
         # 4. Unsloth (fast path; falls back to plain transformers if absent).
@@ -157,33 +224,60 @@ def main() -> None:
             if not (start_dir / fname).exists():
                 rclone("copyto", f"{V5_ADAPTER}/{fname}", str(start_dir / fname))
 
-        # 6. Resume detection from Drive.
+        # 6. Resume detection from Drive.  Only the newest checkpoint of the
+        # newest adapter is copied locally: Drive accumulates checkpoints
+        # across resets, and re-downloading all of them would waste minutes.
         resume_adapter_dir: str | None = None
         resume_checkpoint: str | None = None
         ckpt_root = WORK_DIR / "checkpoints"
         ls = rclone("lsf", f"{RUN_DEST}/adapters", check=False)
         if ls.returncode == 0 and ls.stdout.strip():
-            log(f"resume candidates on Drive: {ls.stdout.split()}")
-            (ckpt_root / "adapters").mkdir(parents=True, exist_ok=True)
-            rclone("copy", f"{RUN_DEST}/adapters", str(ckpt_root / "adapters"), timeout=1200)
-            get_reg = rclone("copyto", f"{RUN_DEST}/registry.json", str(ckpt_root / "registry.json"), check=False)
-            log(f"registry restored rc={get_reg.returncode}")
-            candidates = []
-            for child in (ckpt_root / "adapters").glob("v*"):
-                steps = []
-                for ckpt in child.glob("checkpoint-*"):
-                    suffix = ckpt.name.split("-")[-1]
-                    if suffix.isdigit():
-                        steps.append((int(suffix), ckpt))
-                if steps:
-                    steps.sort()
-                    candidates.append((steps[-1][0], child, steps[-1][1]))
-            if candidates:
-                candidates.sort()
-                _, best_dir, best_ckpt = candidates[-1]
-                resume_adapter_dir = str(best_dir)
-                resume_checkpoint = str(best_ckpt)
-                log(f"RESUMING adapter={best_dir.name} checkpoint={best_ckpt.name}")
+            names = sorted(n.strip("/") for n in ls.stdout.split() if n.strip("/").startswith("v"))
+            log(f"resume candidates on Drive: {names}")
+            best: tuple[int, str, str] | None = None
+            for name in names:
+                listing = rclone("lsf", f"{RUN_DEST}/adapters/{name}", check=False)
+                if listing.returncode != 0:
+                    continue
+                for entry in listing.stdout.split():
+                    entry = entry.strip("/")
+                    if entry.startswith("checkpoint-") and entry.split("-")[-1].isdigit():
+                        step = int(entry.split("-")[-1])
+                        if best is None or step > best[0]:
+                            best = (step, name, entry)
+            if best is not None:
+                _, name, latest_ckpt = best
+                local_adapter = ckpt_root / "adapters" / name
+                local_adapter.mkdir(parents=True, exist_ok=True)
+                rclone(
+                    "copy",
+                    f"{RUN_DEST}/adapters/{name}/{latest_ckpt}",
+                    str(local_adapter / latest_ckpt),
+                    timeout=1200,
+                    check=False,
+                )
+                # Adapter-level files at the checkpoint root, if already saved.
+                for fname in ("adapter_config.json", "adapter_model.safetensors"):
+                    rclone(
+                        "copyto",
+                        f"{RUN_DEST}/adapters/{name}/{fname}",
+                        str(local_adapter / fname),
+                        timeout=300,
+                        check=False,
+                    )
+                rclone(
+                    "copyto",
+                    f"{RUN_DEST}/registry.json",
+                    str(ckpt_root / "registry.json"),
+                    timeout=120,
+                    check=False,
+                )
+                if (local_adapter / latest_ckpt / "adapter_config.json").exists():
+                    resume_adapter_dir = str(local_adapter)
+                    resume_checkpoint = str(local_adapter / latest_ckpt)
+                    log(f"RESUMING adapter={name} checkpoint={latest_ckpt}")
+                else:
+                    log(f"checkpoint {name}/{latest_ckpt} incomplete on Drive; starting fresh")
 
         # 7. Corpus: ingest v1-v6, build replay split.
         from ingest import ingest_inbox
