@@ -257,7 +257,7 @@ def main() -> None:
                     check=False,
                 )
                 # Adapter-level files at the checkpoint root, if already saved.
-                for fname in ("adapter_config.json", "adapter_model.safetensors"):
+                for fname in ("adapter_config.json", "adapter_model.safetensors", "training_summary.json"):
                     rclone(
                         "copyto",
                         f"{RUN_DEST}/adapters/{name}/{fname}",
@@ -279,76 +279,122 @@ def main() -> None:
                 else:
                     log(f"checkpoint {name}/{latest_ckpt} incomplete on Drive; starting fresh")
 
-        # 7. Corpus: ingest v1-v6, build replay split.
-        from ingest import ingest_inbox
-        from prepare_replay import prepare_replay
-
-        inboxes = [
-            "training/selflearn_seed_inbox",
-            "training/selflearn_seed_inbox_v2",
-            "training/selflearn_seed_inbox_v3",
-            "training/selflearn_seed_inbox_v4",
-            "training/selflearn_seed_inbox_v5",
-            "training/selflearn_seed_inbox_v6",
-        ]
-        for inbox in inboxes:
-            report = ingest_inbox(str(WORK_DIR), inbox)
-            log(f"ingest {inbox.split('/')[-1]} appended={report['records_appended']}")
-        manifest = prepare_replay(str(WORK_DIR), eval_fraction=0.1)
-        log(
-            f"replay train={manifest['train_count']} eval={manifest['eval_count']} "
-            f"sha={manifest.get('corpus_sha256', '')[:16]}"
-        )
-
-        # 8. Train (resumable + checkpoint-synced to Drive).
-        from continual_train import build_parser, train
-
-        train_args = [
-            "--work-dir", str(WORK_DIR),
-            "--base-model", str(MODEL_DIR),
-            "--max-seq-len", "384",
-            "--lora-r", "16",
-            "--lr", "5e-5",
-            "--epochs", "2",
-            "--max-steps", str(MAX_STEPS),
-            "--batch-size", "1",
-            "--grad-accum", "4",
-            "--save-steps", str(SAVE_STEPS),
-            "--save-total-limit", str(SAVE_TOTAL_LIMIT),
-            "--sync-dest", RUN_DEST,
-            "--sync-seconds", str(SYNC_SECONDS),
-            "--seed", "3407",
-        ]
+        # 6b. If training already completed in an earlier runtime (adapter root
+        # has the final adapter files), skip straight to eval/gate/backup.
+        completed_adapter_dir: pathlib.Path | None = None
         if resume_adapter_dir:
-            train_args += ["--resume-adapter-dir", resume_adapter_dir]
-            if resume_checkpoint:
-                train_args += ["--resume-from-checkpoint", resume_checkpoint]
-                # If the run stopped before the final save, the adapter root has
-                # no adapter files yet; the latest checkpoint does.  Warm-start
-                # the LoRA structure from there and let Trainer restore state.
-                if not (pathlib.Path(resume_adapter_dir) / "adapter_config.json").exists():
-                    train_args += ["--init-adapter", resume_checkpoint]
+            la = pathlib.Path(resume_adapter_dir)
+            if all(
+                (la / f).exists()
+                for f in ("adapter_model.safetensors", "adapter_config.json", "training_summary.json")
+            ):
+                completed_adapter_dir = la
+
+        if completed_adapter_dir is not None:
+            adapter_dir = completed_adapter_dir
+            ckpt_root.mkdir(parents=True, exist_ok=True)
+            summary = json.loads((adapter_dir / "training_summary.json").read_text(encoding="utf-8"))
+            summary["adapter_dir"] = str(adapter_dir)
+            from registry import load_registry, register_adapter, save_registry
+
+            registry_file = ckpt_root / "registry.json"
+            registry = load_registry(registry_file)
+            if not any(int(e.get("version", 0)) == int(summary["version"]) for e in registry.get("adapters", [])):
+                register_adapter(
+                    registry,
+                    version=int(summary["version"]),
+                    adapter_dir=str(adapter_dir),
+                    status="candidate",
+                    metadata={
+                        "base_model": summary.get("base_model"),
+                        "corpus_sha256": summary.get("corpus_sha256"),
+                        "train_records": summary.get("train_records"),
+                        "tokenized_examples": summary.get("tokenized_examples"),
+                        "init_adapter": summary.get("init_adapter"),
+                        "training_seconds": summary.get("training_seconds"),
+                        "final_train_loss": summary.get("metrics", {}).get("train_loss"),
+                        "training_summary": str(adapter_dir / "training_summary.json"),
+                    },
+                )
+                save_registry(registry_file, registry)
+            log(f"TRAIN_ALREADY_COMPLETE adapter={adapter_dir.name} - skipping training")
         else:
-            train_args += ["--init-adapter", str(start_dir)]
+            # 7. Corpus: ingest v1-v6, build replay split.
+            from ingest import ingest_inbox
+            from prepare_replay import prepare_replay
 
-        cfg = build_parser().parse_args(train_args)
-        log("TRAIN_START")
-        summary = train(cfg)
-        adapter_dir = pathlib.Path(summary["adapter_dir"])
-        log(
-            f"TRAIN_DONE version={summary['version']} adapter={adapter_dir.name} "
-            f"loss={summary['metrics'].get('train_loss')} seconds={summary['training_seconds']}"
-        )
-        # Best-effort sync of final adapter state immediately after training.
-        rclone("copy", str(adapter_dir), f"{RUN_DEST}/adapters/{adapter_dir.name}", timeout=900, check=False)
+            inboxes = [
+                "training/selflearn_seed_inbox",
+                "training/selflearn_seed_inbox_v2",
+                "training/selflearn_seed_inbox_v3",
+                "training/selflearn_seed_inbox_v4",
+                "training/selflearn_seed_inbox_v5",
+                "training/selflearn_seed_inbox_v6",
+            ]
+            for inbox in inboxes:
+                report = ingest_inbox(str(WORK_DIR), inbox)
+                log(f"ingest {inbox.split('/')[-1]} appended={report['records_appended']}")
+            manifest = prepare_replay(str(WORK_DIR), eval_fraction=0.1)
+            log(
+                f"replay train={manifest['train_count']} eval={manifest['eval_count']} "
+                f"sha={manifest.get('corpus_sha256', '')[:16]}"
+            )
 
-        # 9. Evaluate on v1 + v2 + v3 (base and candidate).
+            # 8. Train (resumable + checkpoint-synced to Drive).
+            from continual_train import build_parser, train
+
+            train_args = [
+                "--work-dir", str(WORK_DIR),
+                "--base-model", str(MODEL_DIR),
+                "--max-seq-len", "384",
+                "--lora-r", "16",
+                "--lr", "5e-5",
+                "--epochs", "2",
+                "--max-steps", str(MAX_STEPS),
+                "--batch-size", "1",
+                "--grad-accum", "4",
+                "--save-steps", str(SAVE_STEPS),
+                "--save-total-limit", str(SAVE_TOTAL_LIMIT),
+                "--sync-dest", RUN_DEST,
+                "--sync-seconds", str(SYNC_SECONDS),
+                "--seed", "3407",
+            ]
+            if resume_adapter_dir:
+                train_args += ["--resume-adapter-dir", resume_adapter_dir]
+                if resume_checkpoint:
+                    train_args += ["--resume-from-checkpoint", resume_checkpoint]
+                    # If the run stopped before the final save, the adapter root has
+                    # no adapter files yet; the latest checkpoint does.  Warm-start
+                    # the LoRA structure from there and let Trainer restore state.
+                    if not (pathlib.Path(resume_adapter_dir) / "adapter_config.json").exists():
+                        train_args += ["--init-adapter", resume_checkpoint]
+            else:
+                train_args += ["--init-adapter", str(start_dir)]
+
+            cfg = build_parser().parse_args(train_args)
+            log("TRAIN_START")
+            summary = train(cfg)
+            adapter_dir = pathlib.Path(summary["adapter_dir"])
+            log(
+                f"TRAIN_DONE version={summary['version']} adapter={adapter_dir.name} "
+                f"loss={summary['metrics'].get('train_loss')} seconds={summary['training_seconds']}"
+            )
+            # Best-effort sync of final adapter state + registry immediately
+            # after training so eval/gate can resume in a later runtime.
+            rclone("copy", str(adapter_dir), f"{RUN_DEST}/adapters/{adapter_dir.name}", timeout=900, check=False)
+            rclone("copyto", str(ckpt_root / "registry.json"), f"{RUN_DEST}/registry.json", timeout=120, check=False)
+
+        # 9. Evaluate on v1 + v2 + v3 (base and candidate).  Reports are
+        # uploaded one by one, and restored from Drive on relaunch, so a reset
+        # mid-eval only loses the evaluation that was in flight.
         from evaluate_adapter import build_parser as eval_parser
         from evaluate_adapter import evaluate
         from score_acceptance import evaluate_gate, load_benchmark, load_report, summarize_report
 
         eval_dir = WORK_DIR / "eval"
         eval_dir.mkdir(parents=True, exist_ok=True)
+        rclone("copy", f"{RUN_DEST}/eval", str(eval_dir), timeout=300, check=False)
+        rclone("copy", f"{V6_ADAPTER}/eval", str(eval_dir), timeout=300, check=False)
         benchmarks = [
             ("v1", "training/acceptance_benchmark_v1.json"),
             ("v2", "training/acceptance_benchmark_v2.json"),
@@ -362,21 +408,31 @@ def main() -> None:
                 continue
             base_out = eval_dir / f"base_v6_{label}.json"
             cand_out = eval_dir / f"cand_v6_{label}.json"
-            log(f"EVAL base {label}")
-            evaluate(eval_parser().parse_args([
-                "--work-dir", str(WORK_DIR),
-                "--base-model", str(MODEL_DIR),
-                "--benchmark", str(bench_path),
-                "--out", str(base_out),
-            ]))
-            log(f"EVAL candidate {label}")
-            evaluate(eval_parser().parse_args([
-                "--work-dir", str(WORK_DIR),
-                "--base-model", str(MODEL_DIR),
-                "--adapter", str(adapter_dir),
-                "--benchmark", str(bench_path),
-                "--out", str(cand_out),
-            ]))
+            if not base_out.exists():
+                log(f"EVAL base {label}")
+                evaluate(eval_parser().parse_args([
+                    "--work-dir", str(WORK_DIR),
+                    "--base-model", str(MODEL_DIR),
+                    "--benchmark", str(bench_path),
+                    "--out", str(base_out),
+                ]))
+                rclone("copyto", str(base_out), f"{RUN_DEST}/eval/{base_out.name}", timeout=300, check=False)
+                rclone("copyto", str(base_out), f"{V6_ADAPTER}/eval/{base_out.name}", timeout=300, check=False)
+            else:
+                log(f"EVAL base {label} restored")
+            if not cand_out.exists():
+                log(f"EVAL candidate {label}")
+                evaluate(eval_parser().parse_args([
+                    "--work-dir", str(WORK_DIR),
+                    "--base-model", str(MODEL_DIR),
+                    "--adapter", str(adapter_dir),
+                    "--benchmark", str(bench_path),
+                    "--out", str(cand_out),
+                ]))
+                rclone("copyto", str(cand_out), f"{RUN_DEST}/eval/{cand_out.name}", timeout=300, check=False)
+                rclone("copyto", str(cand_out), f"{V6_ADAPTER}/eval/{cand_out.name}", timeout=300, check=False)
+            else:
+                log(f"EVAL candidate {label} restored")
             bm = load_benchmark(bench_path)
             base_report = load_report(base_out)
             cand_report = load_report(cand_out)
@@ -397,17 +453,32 @@ def main() -> None:
         # Upload eval reports early so results survive any later reset.
         rclone("copy", str(eval_dir), f"{RUN_DEST}/eval", timeout=600, check=False)
 
-        # 10. Strict promotion gate on benchmark v1.
+        # 10. Strict promotion gate on benchmark v1.  Idempotent across runtime
+        # resets: if the decision is already recorded, reuse it.
         from promote_adapter import promote_or_reject
+        from registry import get_adapter, load_registry as load_registry_state
 
-        result = promote_or_reject(
-            WORK_DIR,
-            summary["version"],
-            eval_dir / "base_v6_v1.json",
-            eval_dir / "cand_v6_v1.json",
-            benchmark_path=WORK_DIR / "training/acceptance_benchmark_v1.json",
-            min_gain=1,
-        )
+        registry_file = WORK_DIR / "checkpoints" / "registry.json"
+        reg_state = load_registry_state(registry_file)
+        reg_entry = get_adapter(reg_state, int(summary["version"]))
+        if reg_entry is not None and reg_entry.get("status") != "candidate":
+            log(f"PROMOTE already decided status={reg_entry.get('status')}; skipping")
+            result = {
+                "adapter_version": int(summary["version"]),
+                "status": reg_entry.get("status"),
+                "promoted": reg_entry.get("status") == "promoted",
+                "gate": reg_entry.get("gate"),
+            }
+        else:
+            result = promote_or_reject(
+                WORK_DIR,
+                summary["version"],
+                eval_dir / "base_v6_v1.json",
+                eval_dir / "cand_v6_v1.json",
+                benchmark_path=WORK_DIR / "training/acceptance_benchmark_v1.json",
+                min_gain=1,
+            )
+            rclone("copyto", str(registry_file), f"{RUN_DEST}/registry.json", timeout=120, check=False)
         log(f"PROMOTE {json.dumps({k: str(v) for k, v in result.items()})}")
 
         # 11. Backup everything to the v6 adapter folder on Drive.
