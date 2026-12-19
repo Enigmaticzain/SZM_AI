@@ -99,22 +99,21 @@ def _downloaded_bytes(model_dir: pathlib.Path, fname: str) -> int:
     return best
 
 
-# Cap download rate: fast (100-175 MB/s) sessions were reset within ~2-3
-# minutes after downloading ~7-10 GB, while slow sessions survived 18-24 min.
-# 35 MB/s finishes 19.3 GB in ~9 min, leaving time for setup in a session.
-MAX_DL_MBPS = 35.0
+# 0 = unlimited.  Throttling at 35 MB/s did not prevent resets (sessions were
+# reset after ~70 s regardless), so maximize throughput and parallelize shards.
+MAX_DL_MBPS = float(os.environ.get("SZM_DL_MBPS", "0") or 0)
 
 
 def _part_path(fname: str) -> pathlib.Path:
     return MODEL_DIR / (fname + ".szmpart")
 
 
-def hf_download_file(fname: str, size: int, max_attempts: int = 3) -> bool:
-    """Throttled, resumable streaming download of one repo file.
+def hf_download_file(fname: str, size: int, max_attempts: int = 4) -> bool:
+    """Resumable streaming download of one repo file.
 
-    Replaces hf_transfer/hf_hub_download: caps bandwidth to MAX_DL_MBPS, logs
-    progress every 15 s, fsyncs periodically to bound dirty page cache, and
-    resumes with an HTTP Range request if the connection drops.
+    Logs progress every 10 s, fsyncs periodically to bound dirty page cache,
+    and resumes with an HTTP Range request if the connection drops.  Optional
+    rate cap via SZM_DL_MBPS (default unlimited).
     """
     import urllib.parse
     import urllib.request
@@ -124,7 +123,7 @@ def hf_download_file(fname: str, size: int, max_attempts: int = 3) -> bool:
     if target.exists() and target.stat().st_size == size:
         return True
     url = f"https://huggingface.co/{MODEL_REPO}/resolve/main/{urllib.parse.quote(fname)}"
-    limit = max(1.0, MAX_DL_MBPS) * 1e6
+    limit = MAX_DL_MBPS * 1e6 if MAX_DL_MBPS > 0 else 0.0
     for attempt in range(1, max_attempts + 1):
         have = part.stat().st_size if part.exists() else 0
         if have > size:
@@ -163,7 +162,7 @@ def hf_download_file(fname: str, size: int, max_attempts: int = 3) -> bool:
                         f.write(chunk)
                         got += len(chunk)
                         since_fsync += len(chunk)
-                        if since_fsync >= 64 * 1024 * 1024:
+                        if since_fsync >= 128 * 1024 * 1024:
                             f.flush()
                             os.fsync(f.fileno())
                             try:
@@ -173,12 +172,13 @@ def hf_download_file(fname: str, size: int, max_attempts: int = 3) -> bool:
                             except (AttributeError, OSError):
                                 pass
                             since_fsync = 0
-                        expected = (got - base) / limit
-                        elapsed = time.time() - start
-                        if expected > elapsed:
-                            time.sleep(min(expected - elapsed, 5.0))
+                        if limit:
+                            expected = (got - base) / limit
+                            elapsed = time.time() - start
+                            if expected > elapsed:
+                                time.sleep(min(expected - elapsed, 5.0))
                         now = time.time()
-                        if now - last_log >= 15:
+                        if now - last_log >= 10:
                             last_log = now
                             rate = (got - base) / max(now - start, 0.001) / 1e6
                             log(
@@ -191,12 +191,44 @@ def hf_download_file(fname: str, size: int, max_attempts: int = 3) -> bool:
             part.replace(target)
             log(
                 f"hf downloaded {fname} ok ({size} bytes, "
-                f"{round(time.time() - t0, 1)}s, rate<={MAX_DL_MBPS:.0f} MB/s)"
+                f"{round(time.time() - t0, 1)}s)"
             )
             return True
         have = part.stat().st_size if part.exists() else 0
         log(f"hf attempt {attempt} incomplete for {fname} at {have}/{size} bytes")
     return False
+
+
+def hf_download_missing(max_workers: int = 4) -> bool:
+    """Download all missing manifest files concurrently (thread-per-shard)."""
+    from concurrent.futures import ThreadPoolExecutor
+    import urllib.parse  # noqa: F401  (ensure import available in workers)
+
+    missing = []
+    for fname, size in MODEL_FILES:
+        target = MODEL_DIR / fname
+        if target.exists() and target.stat().st_size == size:
+            continue
+        missing.append((fname, size))
+        log(f"hf queue {fname} ({size} bytes)")
+    if not missing:
+        return True
+    ok = True
+    with ThreadPoolExecutor(max_workers=min(max_workers, len(missing))) as pool:
+        futures = {
+            pool.submit(hf_download_file, fname, size): fname
+            for fname, size in missing
+        }
+        for fut in futures:
+            fname = futures[fut]
+            try:
+                result = fut.result()
+            except Exception as exc:
+                log(f"hf thread error for {fname}: {type(exc).__name__}: {exc}")
+                result = False
+            if not result:
+                ok = False
+    return ok
 
 
 def log(message: str) -> None:
@@ -269,6 +301,27 @@ def main() -> None:
                 sys.path.insert(0, str(entry))
         log(f"code ready: {sorted(p.name for p in WORK_DIR.iterdir())[:12]}")
 
+        # Start unsloth install in the background so it overlaps the model
+        # download (pip is network/CPU heavy, download is network/disk).
+        pip_proc: subprocess.Popen | None = None
+        pip_log_path = pathlib.Path("/content/pip_unsloth.log")
+        chk = subprocess.run(
+            [sys.executable, "-c", "import unsloth"],
+            capture_output=True, text=True, timeout=60,
+        )
+        if chk.returncode != 0:
+            log("starting background unsloth install ...")
+            pip_log_fh = open(pip_log_path, "w")
+            pip_proc = subprocess.Popen(
+                [
+                    sys.executable, "-m", "pip", "install", "-q",
+                    "unsloth[colab]@git+https://github.com/unslothai/unsloth.git",
+                ],
+                stdout=pip_log_fh, stderr=subprocess.STDOUT,
+            )
+        else:
+            log("unsloth already installed")
+
         # 3. Base model: prefer the Drive cache (fast + repeatable across
         # Colab runtime resets), fall back to a Hugging Face download and
         # populate the cache afterwards.
@@ -289,21 +342,10 @@ def main() -> None:
                 )
             if not model_ready():
                 log("model cache missing/incomplete - downloading from Hugging Face ...")
-                run(
-                    [sys.executable, "-m", "pip", "install", "-q", "hf_transfer"],
-                    timeout=180,
-                )
-                # Per-file download (not snapshot_download): logs progress after
-                # every file, reuses small files already restored from Drive,
-                # and isolates a stalled transfer to a single shard.
-                for fname, size in MODEL_FILES:
-                    target = MODEL_DIR / fname
-                    if target.exists() and target.stat().st_size == size:
-                        log(f"hf skip {fname} (already present)")
-                        continue
-                    log(f"hf download {fname} ({size} bytes) ...")
-                    if not hf_download_file(fname, size):
-                        raise SystemExit("MODEL_DOWNLOAD_FAILED")
+                # Parallel unthrottled per-file download with progress logs and
+                # HTTP Range resume (small files already restored from Drive).
+                if not hf_download_missing(max_workers=4):
+                    raise SystemExit("MODEL_DOWNLOAD_FAILED")
                 if not model_ready():
                     missing = [
                         name for name, size in MODEL_FILES
@@ -314,23 +356,6 @@ def main() -> None:
                     raise SystemExit("MODEL_INCOMPLETE")
                 log("model downloaded and verified")
         log(f"model ready: {MODEL_DIR}")
-
-        # 4. Unsloth (fast path; falls back to plain transformers if absent).
-        check_unsloth = run([sys.executable, "-c", "import unsloth"], timeout=60)
-        if check_unsloth.returncode != 0:
-            log("installing unsloth ...")
-            run(
-                [
-                    sys.executable,
-                    "-m",
-                    "pip",
-                    "install",
-                    "-q",
-                    "unsloth[colab]@git+https://github.com/unslothai/unsloth.git",
-                ],
-                timeout=900,
-            )
-        log("unsloth step done")
 
         # 5. Warm-start adapter v5 (only if not resuming this round).
         start_dir = pathlib.Path("/content/start_adapter_v5")
@@ -454,6 +479,39 @@ def main() -> None:
                 f"replay train={manifest['train_count']} eval={manifest['eval_count']} "
                 f"sha={manifest.get('corpus_sha256', '')[:16]}"
             )
+
+            # Wait for the background unsloth install (started before the model
+            # download) before importing the training stack.
+            if pip_proc is not None:
+                log("waiting for background unsloth install ...")
+                pip_t0 = time.time()
+                pip_last_log = 0.0
+                while pip_proc.poll() is None and time.time() - pip_t0 < 600:
+                    if time.time() - pip_last_log >= 15:
+                        pip_last_log = time.time()
+                        log(f"unsloth install still running ({round(time.time() - pip_t0, 1)}s)")
+                    time.sleep(2)
+                pip_rc = pip_proc.poll()
+                if pip_rc is None:
+                    pip_proc.kill()
+                    pip_rc = -9
+                log(f"unsloth install finished rc={pip_rc} seconds={round(time.time() - pip_t0, 1)}")
+                if pip_rc != 0:
+                    pip_tail = (
+                        pip_log_path.read_text(errors="ignore")[-500:]
+                        if pip_log_path.exists() else ""
+                    )
+                    log(f"unsloth install failed; fallback will be used: {pip_tail}")
+                    chk_bnb = subprocess.run(
+                        [sys.executable, "-c", "import bitsandbytes"],
+                        capture_output=True, text=True, timeout=60,
+                    )
+                    if chk_bnb.returncode != 0:
+                        log("installing bitsandbytes for fallback ...")
+                        run(
+                            [sys.executable, "-m", "pip", "install", "-q", "bitsandbytes"],
+                            timeout=300,
+                        )
 
             # 8. Train (resumable + checkpoint-synced to Drive).
             from continual_train import build_parser, train
