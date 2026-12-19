@@ -85,12 +85,15 @@ def _downloaded_bytes(model_dir: pathlib.Path, fname: str) -> int:
             best = max(best, target.stat().st_size)
     except OSError:
         pass
+    # huggingface_hub >= 2 stores local_dir partial downloads as
+    # .cache/huggingface/download/.../<hash>.<etag>.incomplete (the original
+    # filename is not in the partial file's name), so sum every incomplete part.
     cache = model_dir / ".cache" / "huggingface" / "download"
     try:
         if cache.exists():
-            for part in cache.rglob("*"):
-                if part.is_file() and fname in part.name and part.name.endswith(".incomplete"):
-                    best = max(best, part.stat().st_size)
+            for part in cache.rglob("*.incomplete"):
+                if part.is_file():
+                    best += part.stat().st_size
     except OSError:
         pass
     return best
