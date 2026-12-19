@@ -76,6 +76,79 @@ def model_ready(model_dir: pathlib.Path = MODEL_DIR) -> bool:
     return True
 
 
+def _downloaded_bytes(model_dir: pathlib.Path, fname: str) -> int:
+    """Bytes on disk for a file, including huggingface_hub .incomplete parts."""
+    best = 0
+    target = model_dir / fname
+    try:
+        if target.exists():
+            best = max(best, target.stat().st_size)
+    except OSError:
+        pass
+    cache = model_dir / ".cache" / "huggingface" / "download"
+    try:
+        if cache.exists():
+            for part in cache.rglob("*"):
+                if part.is_file() and fname in part.name and part.name.endswith(".incomplete"):
+                    best = max(best, part.stat().st_size)
+    except OSError:
+        pass
+    return best
+
+
+def hf_download_file(fname: str, size: int, timeout_total: int = 900, stall_after: int = 120) -> bool:
+    """Download one file with progress logging and stall recovery.
+
+    hf_hub_download gives no output when captured, so without this a stalled
+    or slow transfer is indistinguishable from a hang until the runtime reset.
+    """
+    target = MODEL_DIR / fname
+    if target.exists() and target.stat().st_size == size:
+        return True
+    env = dict(os.environ, HF_HUB_ENABLE_HF_TRANSFER="1")
+    cmd = [
+        sys.executable,
+        "-c",
+        (
+            "from huggingface_hub import hf_hub_download; "
+            f"hf_hub_download(repo_id={MODEL_REPO!r}, filename={fname!r}, "
+            f"local_dir={str(MODEL_DIR)!r})"
+        ),
+    ]
+    for attempt in (1, 2):
+        if target.exists():
+            target.unlink()
+        t0 = time.time()
+        proc = subprocess.Popen(
+            cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env
+        )
+        last_bytes = _downloaded_bytes(MODEL_DIR, fname)
+        last_change = time.time()
+        last_log = 0.0
+        while proc.poll() is None:
+            now = time.time()
+            got = _downloaded_bytes(MODEL_DIR, fname)
+            if got != last_bytes:
+                last_bytes = got
+                last_change = now
+            if now - last_log >= 15:
+                last_log = now
+                rate = got / max(now - t0, 0.001) / 1e6
+                log(f"hf progress {fname}: {got}/{size} bytes ({100.0 * got / size:.1f}%) {rate:.1f} MB/s")
+            if now - last_change > stall_after or now - t0 > timeout_total:
+                log(f"hf download stalled {fname} attempt={attempt} at {last_bytes}/{size} bytes")
+                proc.kill()
+                break
+            time.sleep(2)
+        out = proc.stdout.read() if proc.stdout else ""
+        rc = proc.wait()
+        if target.exists() and target.stat().st_size == size:
+            log(f"hf downloaded {fname} ok ({size} bytes, {round(time.time() - t0, 1)}s)")
+            return True
+        log(f"hf attempt {attempt} failed rc={rc} for {fname}: {(out or '')[-300:]}")
+    return False
+
+
 def log(message: str) -> None:
     print(f"[{datetime.now().strftime('%H:%M:%S')}] {message}", flush=True)
 
@@ -170,7 +243,6 @@ def main() -> None:
                     [sys.executable, "-m", "pip", "install", "-q", "hf_transfer"],
                     timeout=180,
                 )
-                env = dict(os.environ, HF_HUB_ENABLE_HF_TRANSFER="1")
                 # Per-file download (not snapshot_download): logs progress after
                 # every file, reuses small files already restored from Drive,
                 # and isolates a stalled transfer to a single shard.
@@ -180,38 +252,8 @@ def main() -> None:
                         log(f"hf skip {fname} (already present)")
                         continue
                     log(f"hf download {fname} ({size} bytes) ...")
-                    if target.exists():
-                        target.unlink()
-                    t0 = time.time()
-                    dl = subprocess.run(
-                        [
-                            sys.executable,
-                            "-c",
-                            (
-                                "from huggingface_hub import hf_hub_download; "
-                                f"hf_hub_download(repo_id={MODEL_REPO!r}, "
-                                f"filename={fname!r}, local_dir={str(MODEL_DIR)!r})"
-                            ),
-                        ],
-                        capture_output=True,
-                        text=True,
-                        timeout=900,
-                        env=env,
-                    )
-                    if (
-                        dl.returncode != 0
-                        or not target.exists()
-                        or target.stat().st_size != size
-                    ):
-                        log(
-                            f"hf download failed for {fname} rc={dl.returncode} "
-                            f"seconds={round(time.time() - t0, 1)}: {dl.stderr[-500:]}"
-                        )
+                    if not hf_download_file(fname, size):
                         raise SystemExit("MODEL_DOWNLOAD_FAILED")
-                    log(
-                        f"hf downloaded {fname} ok ({size} bytes, "
-                        f"{round(time.time() - t0, 1)}s)"
-                    )
                 if not model_ready():
                     missing = [
                         name for name, size in MODEL_FILES
