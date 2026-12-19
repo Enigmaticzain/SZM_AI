@@ -99,56 +99,103 @@ def _downloaded_bytes(model_dir: pathlib.Path, fname: str) -> int:
     return best
 
 
-def hf_download_file(fname: str, size: int, timeout_total: int = 900, stall_after: int = 120) -> bool:
-    """Download one file with progress logging and stall recovery.
+# Cap download rate: fast (100-175 MB/s) sessions were reset within ~2-3
+# minutes after downloading ~7-10 GB, while slow sessions survived 18-24 min.
+# 35 MB/s finishes 19.3 GB in ~9 min, leaving time for setup in a session.
+MAX_DL_MBPS = 35.0
 
-    hf_hub_download gives no output when captured, so without this a stalled
-    or slow transfer is indistinguishable from a hang until the runtime reset.
+
+def _part_path(fname: str) -> pathlib.Path:
+    return MODEL_DIR / (fname + ".szmpart")
+
+
+def hf_download_file(fname: str, size: int, max_attempts: int = 3) -> bool:
+    """Throttled, resumable streaming download of one repo file.
+
+    Replaces hf_transfer/hf_hub_download: caps bandwidth to MAX_DL_MBPS, logs
+    progress every 15 s, fsyncs periodically to bound dirty page cache, and
+    resumes with an HTTP Range request if the connection drops.
     """
+    import urllib.parse
+    import urllib.request
+
     target = MODEL_DIR / fname
+    part = _part_path(fname)
     if target.exists() and target.stat().st_size == size:
         return True
-    env = dict(os.environ, HF_HUB_ENABLE_HF_TRANSFER="1")
-    cmd = [
-        sys.executable,
-        "-c",
-        (
-            "from huggingface_hub import hf_hub_download; "
-            f"hf_hub_download(repo_id={MODEL_REPO!r}, filename={fname!r}, "
-            f"local_dir={str(MODEL_DIR)!r})"
-        ),
-    ]
-    for attempt in (1, 2):
-        if target.exists():
-            target.unlink()
-        t0 = time.time()
-        proc = subprocess.Popen(
-            cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env
-        )
-        last_bytes = _downloaded_bytes(MODEL_DIR, fname)
-        last_change = time.time()
-        last_log = 0.0
-        while proc.poll() is None:
-            now = time.time()
-            got = _downloaded_bytes(MODEL_DIR, fname)
-            if got != last_bytes:
-                last_bytes = got
-                last_change = now
-            if now - last_log >= 15:
-                last_log = now
-                rate = got / max(now - t0, 0.001) / 1e6
-                log(f"hf progress {fname}: {got}/{size} bytes ({100.0 * got / size:.1f}%) {rate:.1f} MB/s")
-            if now - last_change > stall_after or now - t0 > timeout_total:
-                log(f"hf download stalled {fname} attempt={attempt} at {last_bytes}/{size} bytes")
-                proc.kill()
-                break
-            time.sleep(2)
-        out = proc.stdout.read() if proc.stdout else ""
-        rc = proc.wait()
-        if target.exists() and target.stat().st_size == size:
-            log(f"hf downloaded {fname} ok ({size} bytes, {round(time.time() - t0, 1)}s)")
+    url = f"https://huggingface.co/{MODEL_REPO}/resolve/main/{urllib.parse.quote(fname)}"
+    limit = max(1.0, MAX_DL_MBPS) * 1e6
+    for attempt in range(1, max_attempts + 1):
+        have = part.stat().st_size if part.exists() else 0
+        if have > size:
+            part.unlink()
+            have = 0
+        if have == size:
+            part.replace(target)
             return True
-        log(f"hf attempt {attempt} failed rc={rc} for {fname}: {(out or '')[-300:]}")
+        req = urllib.request.Request(url, headers={"User-Agent": "szm-v6-downloader/1.0"})
+        if have:
+            req.add_header("Range", f"bytes={have}-")
+        t0 = time.time()
+        base = have
+        last_log = 0.0
+        since_fsync = 0
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                status = getattr(resp, "status", 200)
+                if status == 200 and have:
+                    log(f"hf server ignored Range for {fname}; restarting from 0")
+                    have = 0
+                    base = 0
+                    mode = "wb"
+                elif status == 206 or (status == 200 and have == 0):
+                    mode = "ab" if have else "wb"
+                else:
+                    log(f"hf unexpected HTTP {status} for {fname}")
+                    return False
+                got = have
+                start = time.time()
+                with open(part, mode) as f:
+                    while True:
+                        chunk = resp.read(2 * 1024 * 1024)
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                        got += len(chunk)
+                        since_fsync += len(chunk)
+                        if since_fsync >= 64 * 1024 * 1024:
+                            f.flush()
+                            os.fsync(f.fileno())
+                            try:
+                                os.posix_fadvise(
+                                    f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED
+                                )
+                            except (AttributeError, OSError):
+                                pass
+                            since_fsync = 0
+                        expected = (got - base) / limit
+                        elapsed = time.time() - start
+                        if expected > elapsed:
+                            time.sleep(min(expected - elapsed, 5.0))
+                        now = time.time()
+                        if now - last_log >= 15:
+                            last_log = now
+                            rate = (got - base) / max(now - start, 0.001) / 1e6
+                            log(
+                                f"hf progress {fname}: {got}/{size} bytes "
+                                f"({100.0 * got / size:.1f}%) {rate:.1f} MB/s"
+                            )
+        except Exception as exc:  # network error / timeout
+            log(f"hf attempt {attempt} error for {fname}: {type(exc).__name__}: {exc}")
+        if part.exists() and part.stat().st_size == size:
+            part.replace(target)
+            log(
+                f"hf downloaded {fname} ok ({size} bytes, "
+                f"{round(time.time() - t0, 1)}s, rate<={MAX_DL_MBPS:.0f} MB/s)"
+            )
+            return True
+        have = part.stat().st_size if part.exists() else 0
+        log(f"hf attempt {attempt} incomplete for {fname} at {have}/{size} bytes")
     return False
 
 
