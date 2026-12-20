@@ -1,0 +1,82 @@
+# tools/ — Colab MCP bridge and v6 launch helpers
+
+These exist because opencode's built-in `colab-local` MCP entry failed to
+connect in some sessions (the remote `colab` MCP always needs OAuth).
+`mcp_bridge.py` spawns `colab-mcp` itself over stdio and exposes a unix
+socket; `colab_exec.py` wraps the notebook tools.
+
+No secrets are stored here. `v6_launch.py` reads
+`~/.config/rclone/rclone.conf` at runtime and embeds it (base64) only in the
+one-off bootstrap cell sent to the Colab VM.
+
+## Recovery after a host reboot (Chrome must be running)
+
+1. Start the bridge with a BROWSER wrapper that opens the Colab proxy URL in
+   the MUSTUFA profile (Chrome `Profile 3`):
+
+   ```sh
+   cat > /tmp/opencode/open_colab_profile3.sh <<'EOF'
+   #!/bin/sh
+   nohup google-chrome --profile-directory="Profile 3" "$1" >/tmp/opencode/chrome_open.log 2>&1 &
+   EOF
+   chmod +x /tmp/opencode/open_colab_profile3.sh
+   cd /home/szm7226/SZM_AI_repo_audit
+   setsid nohup python3 tools/mcp_bridge.py serve \
+     --socket /tmp/opencode/mcp.sock --log /tmp/opencode/mcp_bridge.log \
+     --env BROWSER=/tmp/opencode/open_colab_profile3.sh \
+     -- uvx git+https://github.com/googlecolab/colab-mcp -l /tmp/opencode/colablogs \
+     > /tmp/opencode/bridge_daemon.log 2>&1 &
+   ```
+
+   (Use `Profile 3` = mustufamerchant@gmail.com or `Profile 1` =
+   merchantmohammadzain@gmail.com. Colab account may change; Drive stays
+   on rclone with the local config.)
+
+2. Open the proxy tab and wait for it to connect:
+
+   ```sh
+   python3 tools/mcp_bridge.py call \
+     '{"method":"tools/call","name":"open_colab_browser_connection","arguments":{},"timeout":130}'
+   python3 tools/mcp_bridge.py call '{"method":"tools/list","timeout":30}'
+   ```
+
+   The tool returns `true` only if the page held the WS. If it returns
+   `false`, check the page: the runtime must be fully connected
+   ("Connected to ... (GPU)"); if the tab is a background tab, focus the
+   Chrome window and press Reload, then re-run `open_colab_browser_connection`.
+
+3. Confirm the GPU:
+
+   ```sh
+   python3 tools/colab_exec.py exec 'import os,subprocess; print(os.environ.get("COLAB_GPU"), subprocess.run(["bash","-lc","nvidia-smi --query-gpu=name,memory.total --format=csv,noheader"],capture_output=True,text=True).stdout)'
+   ```
+
+   If it prints a CPU runtime, switch the runtime type through the Colab UI
+   (AT-SPI): open the "Change runtime type" dialog, select the T4 GPU radio
+   (`Atspi.Action.do_action(radio, 0)`), press `Save`, then confirm `OK` on
+   "Disconnect and delete runtime". Probe again; expect host change + T4.
+
+4. Launch v6 (idempotent; resumes from Drive checkpoints if any):
+
+   ```sh
+   python3 tools/v6_launch.py
+   ```
+
+## Monitoring
+
+```sh
+python3 tools/v6_monitor.py
+```
+
+The launcher streams its log to `szm-drive:SZM/AI/Runs/v6_20261218/v6_run.log`
+and writes `train_progress.log` + `run_status.json` there, so monitoring works
+even if the local MCP bridge is down.
+
+## Notebook facts
+
+- Colab MCP socket stays open only while the runtime is fully connected; a
+  scratchpad that is still "Connecting" drops the socket.
+- The v6 launcher syncs a checkpoint + progress to Drive every 30 s / 100 steps
+  and resumes from the newest Drive checkpoint on relaunch.
+- The code tarball on Drive must match MD5
+  `1c375ea3b573ca5152a1fa1ac749a875` (built from `szm_ai/ training/ tests/`).
