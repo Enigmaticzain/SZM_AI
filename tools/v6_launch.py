@@ -22,7 +22,8 @@ import os
 import pathlib
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+TOOLS_DIR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(TOOLS_DIR))
 from colab_exec import call, unwrap  # noqa: E402
 
 TARBALL = "szm-drive:SZM/AI/Checkpoints/szm_ai_v6_code.tar.gz"
@@ -69,6 +70,13 @@ if __LAUNCH__:
         start_new_session=True, cwd='/content',
     )
     print('LAUNCH_PID', p.pid, 'setup_seconds', round(time.time()-t0,1))
+    diag_path = pathlib.Path('/content/colab_diag.py')
+    diag_path.write_text(__DIAG__)
+    subprocess.Popen(
+        [sys.executable, str(diag_path)],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        start_new_session=True, cwd='/content',
+    )
     time.sleep(8)
     print('launcher_alive', p.poll() is None)
     print((pathlib.Path(log_path).read_text(errors='ignore')[-1200:]))
@@ -83,10 +91,12 @@ def main() -> int:
     args = ap.parse_args()
 
     b64 = base64.b64encode(RCLONE_CONF.read_bytes()).decode()
+    diag_src = (TOOLS_DIR / "colab_diag.py").read_text(encoding="utf-8")
     code = (BOOT_TEMPLATE.replace("__B64__", b64)
                         .replace("__TARBALL__", TARBALL)
                         .replace("__MD5__", EXPECTED_MD5)
-                        .replace("__LAUNCH__", "False" if args.no_launch else "True"))
+                        .replace("__LAUNCH__", "False" if args.no_launch else "True")
+                        .replace("__DIAG__", repr(diag_src)))
     added = unwrap(call("add_code_cell", {"cellIndex": 0, "language": "python",
                                           "code": code}, 120))
     cid = added.get("newCellId") or added.get("cellId")
