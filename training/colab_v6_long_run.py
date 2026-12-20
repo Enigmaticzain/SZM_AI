@@ -58,8 +58,8 @@ V6_ADAPTER = "szm-drive:SZM/AI/Adapters/selflearn-v6_20261218"
 RUN_DEST = "szm-drive:SZM/AI/Runs/v6_20261218"
 LOG_PATH = pathlib.Path("/content/v6_run.log")
 
-SAVE_STEPS = 25
-SAVE_TOTAL_LIMIT = 2
+SAVE_STEPS = 10
+SAVE_TOTAL_LIMIT = 4
 MAX_STEPS = 2700
 SYNC_SECONDS = 20
 
