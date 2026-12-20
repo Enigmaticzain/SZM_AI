@@ -318,28 +318,113 @@ def train(cfg: argparse.Namespace) -> dict:
 
             - on_log: append a progress line; upload the log file at most once
               per ``sync_seconds``.
-            - on_save: upload the checkpoint directory to Drive so a Colab
-              runtime reset only loses work since the previous save.
+            - on_save: queue the new checkpoint directory for a background
+              uploader thread, so Trainer never blocks on rclone (a slow or
+              dead network cannot stall training, and a runtime reset loses at
+              most the steps since the previous checkpoint).
             Failures are logged, never raised: training must not die because a
             sync failed.
             """
 
+            UPLOAD_POLL_SECONDS = 15
+            CHECKPOINT_REQUIRED = (
+                "adapter_config.json",
+                "adapter_model.safetensors",
+                "trainer_state.json",
+                "optimizer.pt",
+            )
+
             def __init__(self) -> None:
                 self._last_log_sync = 0.0
                 self._log_lock = threading.Lock()
+                self._upload_event = threading.Event()
+                self._uploaded: set[str] = set()
+                self._failed_reported: set[str] = set()
+                # Checkpoints already present at startup were restored from
+                # Drive by the launcher; no need to upload them again.
+                self._baseline = {
+                    child.name
+                    for child in adapter_dir.glob("checkpoint-*")
+                    if child.is_dir()
+                }
+                threading.Thread(
+                    target=self._upload_loop,
+                    name="drive-checkpoint-uploader",
+                    daemon=True,
+                ).start()
 
-            def _rclone(self, *args: str, timeout: int = 600) -> None:
+            def _rclone(self, *args: str, timeout: int = 600) -> bool:
                 if rclone_bin is None:
-                    return
+                    return False
                 try:
-                    subprocess.run(
+                    proc = subprocess.run(
                         [rclone_bin, *args],
                         capture_output=True,
                         text=True,
                         timeout=timeout,
                     )
+                    if proc.returncode != 0:
+                        tail = (proc.stderr or proc.stdout or "").strip()[-300:]
+                        print(
+                            f"[sync] rclone rc={proc.returncode}: {tail}",
+                            flush=True,
+                        )
+                        return False
+                    return True
                 except Exception as exc:  # pragma: no cover - network dependent
                     print(f"[sync] rclone failed: {type(exc).__name__}: {exc}", flush=True)
+                    return False
+
+            def _pending_checkpoints(self) -> list[Path]:
+                pending = []
+                for child in adapter_dir.glob("checkpoint-*"):
+                    if child.name in self._uploaded or child.name in self._baseline:
+                        continue
+                    if not child.is_dir():
+                        continue
+                    pending.append(child)
+
+                def step_of(p: Path) -> int:
+                    suffix = p.name.split("-")[-1]
+                    return int(suffix) if suffix.isdigit() else 0
+
+                pending.sort(key=step_of)
+                return pending
+
+            def _upload_loop(self) -> None:
+                while True:
+                    self._upload_event.wait(self.UPLOAD_POLL_SECONDS)
+                    self._upload_event.clear()
+                    for ckpt in self._pending_checkpoints():
+                        try:
+                            complete = all(
+                                (ckpt / fname).stat().st_size > 0
+                                for fname in self.CHECKPOINT_REQUIRED
+                            )
+                        except OSError:
+                            complete = False
+                        if not complete:
+                            continue
+                        started = time.time()
+                        ok = self._rclone(
+                            "copy",
+                            str(ckpt),
+                            f"{sync_dest}/adapters/{adapter_dir.name}/{ckpt.name}",
+                            timeout=900,
+                        )
+                        if ok:
+                            self._uploaded.add(ckpt.name)
+                            self._failed_reported.discard(ckpt.name)
+                            print(
+                                f"[sync] uploaded {ckpt.name} in {time.time() - started:.1f}s",
+                                flush=True,
+                            )
+                        elif ckpt.name not in self._failed_reported:
+                            self._failed_reported.add(ckpt.name)
+                            print(
+                                f"[sync] upload failed for {ckpt.name}; will retry",
+                                flush=True,
+                            )
 
             def on_log(self, args, state, control, logs=None, **kwargs):
                 if not state.is_world_process_zero:
@@ -380,16 +465,11 @@ def train(cfg: argparse.Namespace) -> dict:
             def on_save(self, args, state, control, **kwargs):
                 if not state.is_world_process_zero:
                     return
-                # Upload the whole adapter directory (adapter files + the new
-                # checkpoint-N with optimizer state).  rclone copy is additive:
-                # older Drive checkpoints stay available for resume/debugging.
-                self._rclone(
-                    "copy",
-                    str(adapter_dir),
-                    f"{sync_dest}/adapters/{adapter_dir.name}",
-                    timeout=900,
-                )
-                print(f"[sync] uploaded checkpoint at step {state.global_step}", flush=True)
+                # Queue the new checkpoint for the background uploader.
+                # rclone copy is additive: older Drive checkpoints stay
+                # available for resume/debugging.
+                self._upload_event.set()
+                print(f"[sync] checkpoint {state.global_step} queued for upload", flush=True)
 
         trainer.add_callback(DriveSyncCallback())
 

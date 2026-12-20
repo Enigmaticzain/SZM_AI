@@ -58,10 +58,30 @@ V6_ADAPTER = "szm-drive:SZM/AI/Adapters/selflearn-v6_20261218"
 RUN_DEST = "szm-drive:SZM/AI/Runs/v6_20261218"
 LOG_PATH = pathlib.Path("/content/v6_run.log")
 
-SAVE_STEPS = 100
+SAVE_STEPS = 25
 SAVE_TOTAL_LIMIT = 2
 MAX_STEPS = 2700
-SYNC_SECONDS = 30
+SYNC_SECONDS = 20
+
+# Files a checkpoint directory must contain (non-empty) before resume trusts
+# it.  Uploads happen asynchronously now, so a partial checkpoint can exist on
+# Drive if the runtime is reclaimed mid-upload.
+RESUME_REQUIRED = (
+    "adapter_config.json",
+    "adapter_model.safetensors",
+    "trainer_state.json",
+    "optimizer.pt",
+)
+
+
+def checkpoint_complete(ckpt_dir: pathlib.Path) -> bool:
+    for name in RESUME_REQUIRED:
+        try:
+            if (ckpt_dir / name).stat().st_size <= 0:
+                return False
+        except OSError:
+            return False
+    return True
 
 
 def model_ready(model_dir: pathlib.Path = MODEL_DIR) -> bool:
@@ -374,7 +394,7 @@ def main() -> None:
         if ls.returncode == 0 and ls.stdout.strip():
             names = sorted(n.strip("/") for n in ls.stdout.split() if n.strip("/").startswith("v"))
             log(f"resume candidates on Drive: {names}")
-            best: tuple[int, str, str] | None = None
+            candidates: list[tuple[int, str, str]] = []
             for name in names:
                 listing = rclone("lsf", f"{RUN_DEST}/adapters/{name}", check=False)
                 if listing.returncode != 0:
@@ -382,17 +402,17 @@ def main() -> None:
                 for entry in listing.stdout.split():
                     entry = entry.strip("/")
                     if entry.startswith("checkpoint-") and entry.split("-")[-1].isdigit():
-                        step = int(entry.split("-")[-1])
-                        if best is None or step > best[0]:
-                            best = (step, name, entry)
-            if best is not None:
-                _, name, latest_ckpt = best
+                        candidates.append((int(entry.split("-")[-1]), name, entry))
+            for _step, name, latest_ckpt in sorted(candidates, reverse=True):
                 local_adapter = ckpt_root / "adapters" / name
+                local_ckpt = local_adapter / latest_ckpt
+                if local_ckpt.exists():
+                    shutil.rmtree(local_ckpt)
                 local_adapter.mkdir(parents=True, exist_ok=True)
                 rclone(
                     "copy",
                     f"{RUN_DEST}/adapters/{name}/{latest_ckpt}",
-                    str(local_adapter / latest_ckpt),
+                    str(local_ckpt),
                     timeout=1200,
                     check=False,
                 )
@@ -412,12 +432,12 @@ def main() -> None:
                     timeout=120,
                     check=False,
                 )
-                if (local_adapter / latest_ckpt / "adapter_config.json").exists():
+                if checkpoint_complete(local_ckpt):
                     resume_adapter_dir = str(local_adapter)
-                    resume_checkpoint = str(local_adapter / latest_ckpt)
+                    resume_checkpoint = str(local_ckpt)
                     log(f"RESUMING adapter={name} checkpoint={latest_ckpt}")
-                else:
-                    log(f"checkpoint {name}/{latest_ckpt} incomplete on Drive; starting fresh")
+                    break
+                log(f"checkpoint {name}/{latest_ckpt} incomplete on Drive; trying older")
 
         # 6b. If training already completed in an earlier runtime (adapter root
         # has the final adapter files), skip straight to eval/gate/backup.

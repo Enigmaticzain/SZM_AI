@@ -79,4 +79,4 @@ even if the local MCP bridge is down.
 - The v6 launcher syncs a checkpoint + progress to Drive every 30 s / 100 steps
   and resumes from the newest Drive checkpoint on relaunch.
 - The code tarball on Drive must match MD5
-  `1c375ea3b573ca5152a1fa1ac749a875` (built from `szm_ai/ training/ tests/`).
+  `3ca93e6cd81830cc042cb34067076a8b` (built from `szm_ai/ training/ tests/`).

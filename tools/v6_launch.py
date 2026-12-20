@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colab_exec import call, unwrap  # noqa: E402
 
 TARBALL = "szm-drive:SZM/AI/Checkpoints/szm_ai_v6_code.tar.gz"
-EXPECTED_MD5 = "1c375ea3b573ca5152a1fa1ac749a875"
+EXPECTED_MD5 = "3ca93e6cd81830cc042cb34067076a8b"
 RCLONE_CONF = pathlib.Path.home() / ".config/rclone/rclone.conf"
 
 BOOT_TEMPLATE = r'''
