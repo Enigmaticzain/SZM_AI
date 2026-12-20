@@ -68,6 +68,25 @@ one-off bootstrap cell sent to the Colab VM.
 python3 tools/v6_monitor.py
 ```
 
+## Watchdog (auto-relaunch after runtime resets)
+
+Colab has replaced the T4 VM mid-run several times (new host, `/content`
+wiped). The watchdog polls the Drive state files; when they go stale it
+probes the VM via the bridge and, if the GPU is up but the launcher process
+is gone, re-runs `tools/v6_launch.py` (which resumes from the newest complete
+checkpoint). It exits once `v6_final_status.json` is on Drive.
+
+```sh
+setsid nohup python3 -u tools/v6_watchdog.py \
+  >/tmp/opencode/v6_watchdog.log 2>&1 &
+tail -f /tmp/opencode/v6_watchdog.log
+```
+
+If the watchdog logs `NEEDS_T4_SWITCH`, the runtime came back as CPU: switch
+it to T4 via the Colab UI (step 3 above) and the watchdog will relaunch on
+its next stale check. The watchdog dies with the host, so after a host reboot
+start the bridge and watchdog again.
+
 The launcher streams its log to `szm-drive:SZM/AI/Runs/v6_20261218/v6_run.log`
 and writes `train_progress.log` + `run_status.json` there, so monitoring works
 even if the local MCP bridge is down.
