@@ -31,7 +31,7 @@ import time
 from datetime import datetime
 
 WORK_DIR = pathlib.Path("/content/szm_ai_training_v6")
-CODE_TARBALL = "szm-drive:SZM/AI/Checkpoints/szm_ai_v6_code.tar.gz"
+CODE_TARBALL = "szm-drive:SZM/AI/Checkpoints/szm_ai_v6_code_r2.tar.gz"
 MODEL_DIR = pathlib.Path("/content/model_dl/kimi_distilled_9b")
 MODEL_REPO = "khazarai/Qwen3.5-9B-Kimi-k3-Distilled"
 MODEL_CACHE = "szm-drive:SZM/AI/Models/qwen3.5-9b-kimi-distilled"
@@ -58,8 +58,8 @@ V6_ADAPTER = "szm-drive:SZM/AI/Adapters/selflearn-v6_20261218"
 RUN_DEST = "szm-drive:SZM/AI/Runs/v6_20261218"
 LOG_PATH = pathlib.Path("/content/v6_run.log")
 
-SAVE_STEPS = 10
-SAVE_TOTAL_LIMIT = 4
+SAVE_STEPS = 5
+SAVE_TOTAL_LIMIT = 8
 MAX_STEPS = 2700
 SYNC_SECONDS = 20
 
@@ -213,6 +213,14 @@ def hf_download_file(fname: str, size: int, max_attempts: int = 4) -> bool:
                 f"hf downloaded {fname} ok ({size} bytes, "
                 f"{round(time.time() - t0, 1)}s)"
             )
+            # Mirror the file to the Drive model cache in the background so
+            # later runtimes skip the HF download once the cache is complete.
+            threading.Thread(
+                target=cache_upload_file,
+                args=(fname, size),
+                name=f"cache-upload-{fname}",
+                daemon=True,
+            ).start()
             return True
         have = part.stat().st_size if part.exists() else 0
         log(f"hf attempt {attempt} incomplete for {fname} at {have}/{size} bytes")
@@ -249,6 +257,66 @@ def hf_download_missing(max_workers: int = 4) -> bool:
             if not result:
                 ok = False
     return ok
+
+
+_CACHE_UPLOAD_LOCK = threading.Lock()
+_CACHE_UPLOADS: set[str] = set()
+
+
+def cache_upload_file(fname: str, size: int | None = None) -> None:
+    """Best-effort background mirror of one model file to the Drive cache.
+
+    ``--size-only`` makes this skip files already present on Drive with the
+    right size, so repeated VM lifetimes accumulate the cache shard by shard.
+    Never raises: cache population must not interfere with training.
+    """
+    with _CACHE_UPLOAD_LOCK:
+        if fname in _CACHE_UPLOADS:
+            return
+        _CACHE_UPLOADS.add(fname)
+    src = MODEL_DIR / fname
+    rclone_bin = shutil.which("rclone") or "rclone"
+    started = time.time()
+    ok = False
+    try:
+        proc = subprocess.run(
+            [
+                rclone_bin, "copyto", str(src), f"{MODEL_CACHE}/{fname}",
+                "--size-only", "--drive-chunk-size", "128M", "--retries", "1",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=1800,
+        )
+        ok = proc.returncode == 0
+        if ok:
+            log(f"cache upload ok {fname} ({round(time.time() - started, 1)}s)")
+        else:
+            tail = ((proc.stderr or proc.stdout or "").strip())[-300:]
+            log(f"cache upload failed {fname} rc={proc.returncode}: {tail}")
+    except Exception as exc:  # network/disk error -> retry on a later runtime
+        log(f"cache upload error {fname}: {type(exc).__name__}: {exc}")
+    finally:
+        if not ok:
+            with _CACHE_UPLOAD_LOCK:
+                _CACHE_UPLOADS.discard(fname)
+
+
+def start_cache_uploads() -> None:
+    """Upload every verified model file to Drive concurrently (background)."""
+    for fname, size in MODEL_FILES:
+        path = MODEL_DIR / fname
+        try:
+            if path.stat().st_size != size:
+                continue
+        except OSError:
+            continue
+        threading.Thread(
+            target=cache_upload_file,
+            args=(fname, size),
+            name=f"cache-upload-{fname}",
+            daemon=True,
+        ).start()
 
 
 def log(message: str) -> None:
@@ -342,6 +410,138 @@ def main() -> None:
         else:
             log("unsloth already installed")
 
+        # 2b. Colab free-tier runtimes often live only ~2-4 minutes, so overlap
+        # everything that does not need the base model (Drive prefetch of the
+        # warm-start adapter + resume checkpoint, corpus ingest/replay) with the
+        # model download/load instead of doing it sequentially afterwards.
+        prefetch_result: dict[str, str | None] = {
+            "resume_adapter_dir": None,
+            "resume_checkpoint": None,
+        }
+        prefetch_error: list[BaseException] = []
+        corpus_error: list[BaseException] = []
+
+        def _prefetch_drive() -> None:
+            try:
+                start_dir = pathlib.Path("/content/start_adapter_v5")
+                start_dir.mkdir(parents=True, exist_ok=True)
+                for fname in ("adapter_model.safetensors", "adapter_config.json"):
+                    if not (start_dir / fname).exists():
+                        rclone(
+                            "copyto", f"{V5_ADAPTER}/{fname}",
+                            str(start_dir / fname), timeout=300, check=False,
+                        )
+                ckpt_root = WORK_DIR / "checkpoints"
+                ckpt_root.mkdir(parents=True, exist_ok=True)
+                ls_run = rclone("lsf", RUN_DEST, check=False)
+                run_entries = (
+                    set((ls_run.stdout or "").split())
+                    if ls_run.returncode == 0 else set()
+                )
+                ls = rclone("lsf", f"{RUN_DEST}/adapters", check=False)
+                if ls.returncode != 0 or not ls.stdout.strip():
+                    return
+                names = sorted(
+                    n.strip("/") for n in ls.stdout.split()
+                    if n.strip("/").startswith("v")
+                )
+                log(f"resume candidates on Drive: {names}")
+                candidates: list[tuple[int, str, str]] = []
+                adapter_listing: dict[str, set[str]] = {}
+                for name in names:
+                    listing = rclone("lsf", f"{RUN_DEST}/adapters/{name}", check=False)
+                    if listing.returncode != 0:
+                        continue
+                    entries = listing.stdout.split()
+                    adapter_listing[name] = {e.strip("/") for e in entries}
+                    for entry in entries:
+                        entry = entry.strip("/")
+                        if entry.startswith("checkpoint-") and entry.split("-")[-1].isdigit():
+                            candidates.append((int(entry.split("-")[-1]), name, entry))
+                for _step, name, latest_ckpt in sorted(candidates, reverse=True):
+                    remote_ckpt = f"{RUN_DEST}/adapters/{name}/{latest_ckpt}"
+                    remote_ls = rclone("lsf", remote_ckpt, check=False)
+                    remote_files = set((remote_ls.stdout or "").split())
+                    if not all(f in remote_files for f in RESUME_REQUIRED):
+                        # Do not spend time copying a checkpoint whose upload
+                        # was cut short by an earlier runtime reset.
+                        log(f"checkpoint {name}/{latest_ckpt} incomplete on Drive; trying older")
+                        continue
+                    local_adapter = ckpt_root / "adapters" / name
+                    local_ckpt = local_adapter / latest_ckpt
+                    if local_ckpt.exists():
+                        shutil.rmtree(local_ckpt)
+                    local_adapter.mkdir(parents=True, exist_ok=True)
+                    rclone(
+                        "copy",
+                        f"{RUN_DEST}/adapters/{name}/{latest_ckpt}",
+                        str(local_ckpt),
+                        timeout=1200,
+                        check=False,
+                    )
+                    # Adapter-level files only exist after the final save;
+                    # skip missing ones instead of paying for rclone retries.
+                    for fname in (
+                        "adapter_config.json",
+                        "adapter_model.safetensors",
+                        "training_summary.json",
+                    ):
+                        if fname in adapter_listing.get(name, set()):
+                            rclone(
+                                "copyto",
+                                f"{RUN_DEST}/adapters/{name}/{fname}",
+                                str(local_adapter / fname),
+                                timeout=300,
+                                check=False,
+                            )
+                    if "registry.json" in run_entries:
+                        rclone(
+                            "copyto", f"{RUN_DEST}/registry.json",
+                            str(ckpt_root / "registry.json"),
+                            timeout=120, check=False,
+                        )
+                    if checkpoint_complete(local_ckpt):
+                        prefetch_result["resume_adapter_dir"] = str(local_adapter)
+                        prefetch_result["resume_checkpoint"] = str(local_ckpt)
+                        log(f"RESUMING adapter={name} checkpoint={latest_ckpt}")
+                        break
+                    log(f"checkpoint {name}/{latest_ckpt} incomplete on Drive; trying older")
+            except BaseException as exc:  # surfaced in the main thread
+                prefetch_error.append(exc)
+
+        def _prepare_corpus() -> None:
+            try:
+                from ingest import ingest_inbox
+                from prepare_replay import prepare_replay
+
+                inboxes = [
+                    "training/selflearn_seed_inbox",
+                    "training/selflearn_seed_inbox_v2",
+                    "training/selflearn_seed_inbox_v3",
+                    "training/selflearn_seed_inbox_v4",
+                    "training/selflearn_seed_inbox_v5",
+                    "training/selflearn_seed_inbox_v6",
+                ]
+                for inbox in inboxes:
+                    report = ingest_inbox(str(WORK_DIR), inbox)
+                    log(f"ingest {inbox.split('/')[-1]} appended={report['records_appended']}")
+                manifest = prepare_replay(str(WORK_DIR), eval_fraction=0.1)
+                log(
+                    f"replay train={manifest['train_count']} eval={manifest['eval_count']} "
+                    f"sha={manifest.get('corpus_sha256', '')[:16]}"
+                )
+            except BaseException as exc:  # surfaced in the main thread
+                corpus_error.append(exc)
+
+        prefetch_thread = threading.Thread(
+            target=_prefetch_drive, name="drive-prefetch", daemon=True,
+        )
+        corpus_thread = threading.Thread(
+            target=_prepare_corpus, name="corpus-prep", daemon=True,
+        )
+        prefetch_thread.start()
+        corpus_thread.start()
+
         # 3. Base model: prefer the Drive cache (fast + repeatable across
         # Colab runtime resets), fall back to a Hugging Face download and
         # populate the cache afterwards.
@@ -376,68 +576,22 @@ def main() -> None:
                     raise SystemExit("MODEL_INCOMPLETE")
                 log("model downloaded and verified")
         log(f"model ready: {MODEL_DIR}")
+        # Populate the Drive model cache in the background (shard by shard
+        # across short-lived runtimes) so future boots skip the HF download.
+        start_cache_uploads()
 
-        # 5. Warm-start adapter v5 (only if not resuming this round).
-        start_dir = pathlib.Path("/content/start_adapter_v5")
-        start_dir.mkdir(parents=True, exist_ok=True)
-        for fname in ("adapter_model.safetensors", "adapter_config.json"):
-            if not (start_dir / fname).exists():
-                rclone("copyto", f"{V5_ADAPTER}/{fname}", str(start_dir / fname))
-
-        # 6. Resume detection from Drive.  Only the newest checkpoint of the
-        # newest adapter is copied locally: Drive accumulates checkpoints
-        # across resets, and re-downloading all of them would waste minutes.
-        resume_adapter_dir: str | None = None
-        resume_checkpoint: str | None = None
+        # 5. Collect the Drive prefetch + corpus prep that ran alongside the
+        # model download.
+        prefetch_thread.join()
+        corpus_thread.join()
+        if prefetch_error:
+            raise prefetch_error[0]
+        if corpus_error:
+            raise corpus_error[0]
+        resume_adapter_dir: str | None = prefetch_result["resume_adapter_dir"]
+        resume_checkpoint: str | None = prefetch_result["resume_checkpoint"]
         ckpt_root = WORK_DIR / "checkpoints"
-        ls = rclone("lsf", f"{RUN_DEST}/adapters", check=False)
-        if ls.returncode == 0 and ls.stdout.strip():
-            names = sorted(n.strip("/") for n in ls.stdout.split() if n.strip("/").startswith("v"))
-            log(f"resume candidates on Drive: {names}")
-            candidates: list[tuple[int, str, str]] = []
-            for name in names:
-                listing = rclone("lsf", f"{RUN_DEST}/adapters/{name}", check=False)
-                if listing.returncode != 0:
-                    continue
-                for entry in listing.stdout.split():
-                    entry = entry.strip("/")
-                    if entry.startswith("checkpoint-") and entry.split("-")[-1].isdigit():
-                        candidates.append((int(entry.split("-")[-1]), name, entry))
-            for _step, name, latest_ckpt in sorted(candidates, reverse=True):
-                local_adapter = ckpt_root / "adapters" / name
-                local_ckpt = local_adapter / latest_ckpt
-                if local_ckpt.exists():
-                    shutil.rmtree(local_ckpt)
-                local_adapter.mkdir(parents=True, exist_ok=True)
-                rclone(
-                    "copy",
-                    f"{RUN_DEST}/adapters/{name}/{latest_ckpt}",
-                    str(local_ckpt),
-                    timeout=1200,
-                    check=False,
-                )
-                # Adapter-level files at the checkpoint root, if already saved.
-                for fname in ("adapter_config.json", "adapter_model.safetensors", "training_summary.json"):
-                    rclone(
-                        "copyto",
-                        f"{RUN_DEST}/adapters/{name}/{fname}",
-                        str(local_adapter / fname),
-                        timeout=300,
-                        check=False,
-                    )
-                rclone(
-                    "copyto",
-                    f"{RUN_DEST}/registry.json",
-                    str(ckpt_root / "registry.json"),
-                    timeout=120,
-                    check=False,
-                )
-                if checkpoint_complete(local_ckpt):
-                    resume_adapter_dir = str(local_adapter)
-                    resume_checkpoint = str(local_ckpt)
-                    log(f"RESUMING adapter={name} checkpoint={latest_ckpt}")
-                    break
-                log(f"checkpoint {name}/{latest_ckpt} incomplete on Drive; trying older")
+        start_dir = pathlib.Path("/content/start_adapter_v5")
 
         # 6b. If training already completed in an earlier runtime (adapter root
         # has the final adapter files), skip straight to eval/gate/backup.
@@ -479,26 +633,8 @@ def main() -> None:
                 save_registry(registry_file, registry)
             log(f"TRAIN_ALREADY_COMPLETE adapter={adapter_dir.name} - skipping training")
         else:
-            # 7. Corpus: ingest v1-v6, build replay split.
-            from ingest import ingest_inbox
-            from prepare_replay import prepare_replay
-
-            inboxes = [
-                "training/selflearn_seed_inbox",
-                "training/selflearn_seed_inbox_v2",
-                "training/selflearn_seed_inbox_v3",
-                "training/selflearn_seed_inbox_v4",
-                "training/selflearn_seed_inbox_v5",
-                "training/selflearn_seed_inbox_v6",
-            ]
-            for inbox in inboxes:
-                report = ingest_inbox(str(WORK_DIR), inbox)
-                log(f"ingest {inbox.split('/')[-1]} appended={report['records_appended']}")
-            manifest = prepare_replay(str(WORK_DIR), eval_fraction=0.1)
-            log(
-                f"replay train={manifest['train_count']} eval={manifest['eval_count']} "
-                f"sha={manifest.get('corpus_sha256', '')[:16]}"
-            )
+            # 7. Corpus was already ingested/replayed by corpus-prep while the
+            # model was downloading (see 2b above).
 
             # Wait for the background unsloth install (started before the model
             # download) before importing the training stack.

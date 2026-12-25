@@ -97,5 +97,23 @@ even if the local MCP bridge is down.
   scratchpad that is still "Connecting" drops the socket.
 - The v6 launcher syncs a checkpoint + progress to Drive every 30 s / 100 steps
   and resumes from the newest Drive checkpoint on relaunch.
-- The code tarball on Drive must match MD5
-  `b6cafe0a063efd7116e7a37e021137be` (built from `szm_ai/ training/ tests/`).
+- The code tarball on Drive is `szm-drive:SZM/AI/Checkpoints/szm_ai_v6_code_r2.tar.gz`
+  and must match MD5 `05197b16d840a4884a3d00fd9dcf558e` (built from
+  `szm_ai/ training/ tests/`). The previous tarball (`szm_ai_v6_code.tar.gz`,
+  MD5 `b6cafe0a063efd7116e7a37e021137be`) is kept as history.
+
+## Short-lived runtime mode (Dec 25)
+
+Colab free-tier T4 runtimes were being reclaimed every ~1-4 minutes, so the
+launcher was changed to:
+
+- overlap Drive prefetch (warm-start v5 adapter + newest complete resume
+  checkpoint) and corpus ingest/replay with the HF model download
+- skip incomplete Drive checkpoints before copying them
+- mirror downloaded model files to the Drive model cache in the background
+  (`--size-only`, shard by shard across runtimes)
+- save every 5 steps and keep 8 local checkpoints
+
+The single-cell variant for pasting into any Colab GPU runtime (no local
+bridge/watchdog needed) is generated from the same template at
+`/tmp/opencode/v6_SINGLE_COLAB_CELL.py`.
