@@ -5,6 +5,11 @@ import {
   LocalLanguageModel,
 } from '@/utils/localLanguageModel';
 import { performWebSearch, fetchWebContent } from '@/utils/webSearch';
+import {
+  askEngineeringCore,
+  formatEngineeringResult,
+  isDeterministicResult,
+} from '@/utils/engineeringClient';
 import { OllamaIntegration } from '@/utils/ollamaIntegration';
 import { memorySystem } from '@/utils/memorySystem';
 import { learningEngine } from '@/utils/learningEngine';
@@ -31,6 +36,7 @@ export default function Console({ model }: ConsoleProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const ollama = useRef(new OllamaIntegration());
   const sessionStarted = useRef(false);
+  const engineeringUnavailableWarned = useRef(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -141,6 +147,30 @@ export default function Console({ model }: ConsoleProps) {
 
       // Record the question
       await memorySystem.recordMemory('question', question, 'Console Input');
+
+      // Deterministic engineering core first. A verified result (calculation
+      // or inspection disposition, including HOLD/INSUFFICIENT) is
+      // authoritative here: unverified web/model/local answers must not
+      // replace or override it. Evidence-only or unanswered core results
+      // are shown for context and the other sources may still contribute,
+      // clearly labelled by their own source tags.
+      const core = await askEngineeringCore(question);
+      if (core.available && core.result) {
+        const formatted = formatEngineeringResult(core.result);
+        addMessage('output', formatted, `Engineering core (${core.result.part})`);
+        await memorySystem.recordMemory('answer', formatted, 'Engineering Core');
+        if (isDeterministicResult(core.result)) {
+          setIsExecuting(false);
+          return;
+        }
+      } else if (!engineeringUnavailableWarned.current) {
+        engineeringUnavailableWarned.current = true;
+        addMessage(
+          'status',
+          `Deterministic engineering core unavailable (${core.error || 'no transport'}). ` +
+            'Answers below are unverified.'
+        );
+      }
 
       // Auto web search if enabled
       if (autoWebSearch) {
@@ -257,6 +287,7 @@ export default function Console({ model }: ConsoleProps) {
           <div className="py-8 text-center text-slate-500">
             <p>Ask questions and get answers from multiple AI sources:</p>
             <p className="mt-2 text-xs">
+              • Deterministic engineering core (verified calculations/dispositions)<br/>
               • Local trained model from your documents<br/>
               • Web search results (if enabled)<br/>
               • Ollama models (if enabled and running)

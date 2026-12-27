@@ -23,6 +23,14 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api\/ollama/, '/api'),
       },
+      // Dev-only bridge to the Python deterministic core
+      // (python3 -m szm_ai.desktop_bridge). The Electron app uses IPC
+      // instead; browser code only ever calls the relative URL above.
+      '/api/engineering': {
+        target: 'http://127.0.0.1:8765',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/engineering/, ''),
+      },
     },
   },
 });

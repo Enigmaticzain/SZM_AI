@@ -21,6 +21,7 @@ _TRANSLATION = str.maketrans(
         "·": "*",
         "×": "x",
         "−": "-",
+        " ": " ",
     }
 )
 
@@ -70,10 +71,18 @@ _UNIT_DEFS: dict[str, tuple[str, float]] = {
     "g/s": ("mass_flow", 1e-3),
     "kg/s": ("mass_flow", 1.0),
     "kg/h": ("mass_flow", 1.0 / 3600.0),
-    # thermal
+    # thermal.  NOTE: "K" here is a temperature *difference* (delta), the
+    # linear quantity calculators use (a 20 C difference equals a 20 K
+    # difference).  Absolute temperatures need the affine helpers
+    # convert_absolute_temperature(), never these linear factors: 20 °C
+    # absolute is 293.15 K, which no linear factor can express.
     "K/W": ("thermal_resistance", 1.0),
     "K": ("temperature_delta", 1.0),
     "W/(m.K)": ("thermal_conductivity", 1.0),
+    "J/(kg.K)": ("specific_heat", 1.0),
+    "kJ/(kg.K)": ("specific_heat", 1e3),
+    "W/m^2": ("heat_flux", 1.0),
+    "kW/m^2": ("heat_flux", 1e3),
     # electrical
     "mV": ("voltage", 1e-3),
     "V": ("voltage", 1.0),
@@ -88,6 +97,8 @@ _UNIT_DEFS: dict[str, tuple[str, float]] = {
     "mm/s": ("velocity", 1e-3),
     "cm/s": ("velocity", 1e-2),
     "m/s": ("velocity", 1.0),
+    "m/min": ("velocity", 1.0 / 60.0),
+    "km/h": ("velocity", 1000.0 / 3600.0),
     # volume
     "mL": ("volume", 1e-6),
     "L": ("volume", 1e-3),
@@ -137,16 +148,70 @@ _UNIT_DEFS: dict[str, tuple[str, float]] = {
 _ALIASES: dict[str, str] = {
     "mm": "mm",
     "millimeter": "mm",
+    "millimetres": "mm",
     "millimetre": "mm",
+    "millimeters": "mm",
     "cm": "cm",
+    "centimeter": "cm",
+    "centimetre": "cm",
+    "centimeters": "cm",
+    "centimetres": "cm",
     "m": "m",
+    "metre": "m",
+    "metres": "m",
+    "meter": "m",
+    "meters": "m",
     "km": "km",
+    "kilometer": "km",
+    "kilometre": "km",
+    "kilometers": "km",
+    "kilometres": "km",
     "ms": "ms",
+    "millisecond": "ms",
+    "milliseconds": "ms",
     "s": "s",
     "sec": "s",
+    "secs": "s",
+    "second": "s",
+    "seconds": "s",
     "min": "min",
+    "minute": "min",
+    "minutes": "min",
     "h": "h",
     "hr": "h",
+    "hour": "h",
+    "hours": "h",
+    "watt": "W",
+    "watts": "W",
+    "kilowatt": "kW",
+    "kilowatts": "kW",
+    "megawatt": "MW",
+    "megawatts": "MW",
+    "volt": "V",
+    "volts": "V",
+    "ampere": "A",
+    "amperes": "A",
+    "amps": "A",
+    "newton": "N",
+    "newtons": "N",
+    "kilonewton": "kN",
+    "kilonewtons": "kN",
+    "pascal": "Pa",
+    "pascals": "Pa",
+    "kilopascal": "kPa",
+    "kilopascals": "kPa",
+    "megapascal": "MPa",
+    "megapascals": "MPa",
+    "joule": "J",
+    "joules": "J",
+    "kilogram": "kg",
+    "kilograms": "kg",
+    "gram": "g",
+    "grams": "g",
+    "litre": "L",
+    "litres": "L",
+    "liter": "L",
+    "liters": "L",
     "w": "W",
     "kw": "kW",
     "mw": "mW",
@@ -229,8 +294,39 @@ _ALIASES: dict[str, str] = {
     "m3/h": "m^3/h",
     "n.m": "N.m",
     "n*m": "N.m",
+    # Space-separated and word spellings of torque.  Previously "10 N m"
+    # routed to no calculator while "10 N·m" worked, because no alias
+    # contained the space form.  "nm" maps to torque only as the
+    # case-insensitive fallback; exact-case "Nm" is preserved in
+    # normalize_unit(), and SZM has no nanometre unit to confuse it with
+    # (converting "nm" to a length raises a dimension error either way).
+    "n m": "N.m",
+    "nm": "N.m",
+    "newton metre": "N.m",
+    "newton metres": "N.m",
+    "newton-metre": "N.m",
+    "newton-metres": "N.m",
+    "newton meter": "N.m",
+    "newton meters": "N.m",
+    "newton-meter": "N.m",
+    "newton-meters": "N.m",
+    "newtonmetre": "N.m",
+    "newtonmetres": "N.m",
+    "newtonmeter": "N.m",
+    "newtonmeters": "N.m",
     "n.mm": "N.mm",
     "n*mm": "N.mm",
+    "n mm": "N.mm",
+    "newton millimetre": "N.mm",
+    "newton millimetres": "N.mm",
+    "j/(kg.k)": "J/(kg.K)",
+    "j/kg.k": "J/(kg.K)",
+    "kj/(kg.k)": "kJ/(kg.K)",
+    "kj/kg.k": "kJ/(kg.K)",
+    "w/m^2": "W/m^2",
+    "w/m2": "W/m^2",
+    "kw/m^2": "kW/m^2",
+    "pa s": "Pa.s",
     "rad/s": "rad/s",
     "rpm": "rpm",
     "m/s^2": "m/s^2",
@@ -257,16 +353,27 @@ def normalize_expression(text: str) -> str:
     return str(text).translate(_TRANSLATION)
 
 
+_EXACT_CASE_UNITS: dict[str, str] = {
+    "Nm": "N.m",
+    "Nmm": "N.mm",
+}
+
+
 def normalize_unit(unit: str) -> str:
     """Return the canonical spelling of a supported unit."""
-    cleaned = normalize_expression(unit).strip().replace(" ", "")
-    key = cleaned.lower()
+    raw = normalize_expression(unit).strip()
+    cleaned = raw.replace(" ", "")
     # Preserve exact case for units whose symbols differ only by case (mW/MW,
-    # kPa/MPa, etc.) before falling back to the case-insensitive alias table.
+    # kPa/MPa, Nm, etc.) before falling back to the case-insensitive alias table.
     if cleaned in _UNIT_DEFS:
         return cleaned
-    if key in _ALIASES:
-        return _ALIASES[key]
+    if cleaned in _EXACT_CASE_UNITS:
+        return _EXACT_CASE_UNITS[cleaned]
+    # Try the spaceless form ("N m" -> "Nm", "kg / m^3" -> "kg/m^3") and the
+    # single-spaced lowercase form ("newton metres") against the alias table.
+    for key in (cleaned.lower(), " ".join(raw.split()).lower()):
+        if key in _ALIASES:
+            return _ALIASES[key]
     raise ValueError(f"Unsupported unit: {unit!r}")
 
 
@@ -283,6 +390,57 @@ def convert(value: float, from_unit: str, to_unit: str) -> float:
     if source_dim != target_dim:
         raise ValueError(f"Incompatible dimensions: {source} ({source_dim}) -> {target} ({target_dim})")
     return float(value) * source_factor / target_factor
+
+
+# Absolute temperature is affine (offset 273.15), unlike a temperature
+# difference which converts linearly (1 K difference == 1 °C difference).
+# These helpers keep the two concepts separate so "20 °C" (absolute) can
+# never be silently treated as a 20 K difference or vice versa.
+_ABSOLUTE_ZERO: dict[str, float] = {"K": 0.0, "°C": -273.15, "°F": -459.67}
+_ABSOLUTE_ALIASES = {"k": "K", "kelvin": "K", "°c": "°C", "degc": "°C", "celsius": "°C",
+                     "°f": "°F", "degf": "°F", "fahrenheit": "°F"}
+
+
+def _absolute_unit(unit: str) -> str:
+    key = normalize_expression(unit).strip().lower()
+    if key in _ABSOLUTE_ALIASES:
+        return _ABSOLUTE_ALIASES[key]
+    raise ValueError(f"Unsupported absolute temperature unit: {unit!r}")
+
+
+def convert_absolute_temperature(value: float, from_unit: str, to_unit: str) -> float:
+    """Convert an absolute temperature (°C / K / °F), enforcing absolute zero."""
+    source = _absolute_unit(from_unit)
+    target = _absolute_unit(to_unit)
+    v = float(value)
+    if v < _ABSOLUTE_ZERO[source]:
+        raise ValueError(f"Temperature below absolute zero: {value} {from_unit}")
+    if source == target:
+        return v
+    kelvin = {"K": v, "°C": v + 273.15, "°F": (v - 32.0) * 5.0 / 9.0 + 273.15}[source]
+    if target == "K":
+        return kelvin
+    if target == "°C":
+        return kelvin - 273.15
+    return (kelvin - 273.15) * 9.0 / 5.0 + 32.0
+
+
+def convert_temperature_difference(value: float, from_unit: str, to_unit: str) -> float:
+    """Convert a temperature *difference* linearly (K and °C differences match)."""
+    source_key = normalize_expression(from_unit).strip().lower()
+    target_key = normalize_expression(to_unit).strip().lower()
+    factors = {"k": 1.0, "°c": 1.0, "degc": 1.0, "celsius": 1.0,
+               "°f": 5.0 / 9.0, "degf": 5.0 / 9.0, "fahrenheit": 5.0 / 9.0}
+    if source_key not in factors or target_key not in factors:
+        raise ValueError(
+            f"Unsupported temperature-difference units: {from_unit!r} -> {to_unit!r}"
+        )
+    return float(value) * factors[source_key] / factors[target_key]
+
+
+def supported_units() -> tuple[str, ...]:
+    """Canonical units available for linear (same-dimension) conversion."""
+    return tuple(_UNIT_DEFS)
 
 
 @dataclass(frozen=True)
@@ -305,6 +463,32 @@ def _aliases_for(units: Iterable[str]) -> dict[str, str]:
     return aliases
 
 
+def _flexible_unit_pattern(alias: str) -> str:
+    """Regex for one unit alias tolerating equivalent notation.
+
+    Separators between unit parts are flexible: "N m", "N·m" (already
+    translated to "N*m"), "N.m", "Nm" and "newton metres" all match torque;
+    "kg / m^3" matches density; "Pa s" matches viscosity.  This is the fix
+    for the observed weakness where "10 N m" matched no calculator while
+    "10 N·m" did.
+    """
+    out: list[str] = []
+    for ch in alias:
+        if ch == " ":
+            out.append(r"\s+")
+        elif ch == ".":
+            out.append(r"(?:\.|\s+)?")
+        elif ch == "*":
+            out.append(r"(?:\*|\s+)?")
+        elif ch == "/":
+            out.append(r"\s*/\s*")
+        elif ch == "^":
+            out.append(r"\^")
+        else:
+            out.append(re.escape(ch))
+    return "".join(out)
+
+
 def find_all_quantities(
     text: str,
     units: Iterable[str],
@@ -318,7 +502,9 @@ def find_all_quantities(
     aliases = _aliases_for(units)
     if not aliases:
         return []
-    pattern = "|".join(re.escape(alias) for alias in sorted(aliases, key=len, reverse=True))
+    pattern = "|".join(
+        _flexible_unit_pattern(alias) for alias in sorted(aliases, key=len, reverse=True)
+    )
     regex = re.compile(
         rf"(?P<value>{NUMBER_PATTERN})\s*(?P<unit>{pattern})(?![A-Za-z0-9/^])",
         re.IGNORECASE,

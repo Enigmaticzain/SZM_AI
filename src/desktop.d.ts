@@ -11,6 +11,12 @@ interface DesktopExportResult {
   path?: string;
 }
 
+interface DesktopEngineeringResponse {
+  ok: boolean;
+  result?: Record<string, unknown>;
+  error?: string;
+}
+
 interface DesktopApi {
   isDesktop: boolean;
   platform: string;
@@ -24,6 +30,9 @@ interface DesktopApi {
     data: string,
     suggestedName: string
   ) => Promise<DesktopExportResult>;
+  // Controlled channel to the Python deterministic core (szm_ai).
+  // Interface contract: docs/DESKTOP_INTEGRATION_INTERFACE.md
+  askEngineering?: (question: string) => Promise<DesktopEngineeringResponse>;
 }
 
 declare global {

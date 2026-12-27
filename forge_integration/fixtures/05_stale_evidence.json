@@ -1,0 +1,25 @@
+{
+  "operation": "interpret_thermal_result",
+  "project": {
+    "project_id": "forge-demo-project",
+    "revision": 7,
+    "as_of_date": "2026-12-27"
+  },
+  "component": {
+    "component_id": "motor-housing"
+  },
+  "evidence": {
+    "evidence_id": "ev-thermal-old",
+    "revision": 3,
+    "issued_date": "2025-01-01",
+    "expires_date": "2025-06-01"
+  },
+  "power_W": {
+    "value": 18,
+    "unit": "W"
+  },
+  "thermal_resistance_K_per_W": {
+    "value": 2.5,
+    "unit": "K/W"
+  }
+}

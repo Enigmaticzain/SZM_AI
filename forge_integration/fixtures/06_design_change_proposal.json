@@ -1,0 +1,12 @@
+{
+  "operation": "design_change_proposal",
+  "project": {
+    "project_id": "forge-demo-project",
+    "revision": 7,
+    "as_of_date": "2026-12-27"
+  },
+  "component_id": "gearbox-stage-1",
+  "change_summary": "Increase gear ratio from 3:1 to 4:1",
+  "rationale": "Higher output torque at lower output speed, within motor envelope",
+  "base_revision": 7
+}

@@ -1,0 +1,100 @@
+{
+  "manifest_version": 1,
+  "contract": "szm-forge-intelligence/1.0",
+  "status": "reference-client-prototype",
+  "owner_repository": "Enigmaticzain/SZM_AI",
+  "consumer_repository": "Enigmaticzain/szm_forge",
+  "forge_references": {
+    "pr_157_architecture": {
+      "title": "[ops-core-architecture-2027] Establish executable engineering contracts and universal machine architecture",
+      "tested_sha": "47d0bf3a938c80c596c707b26bcc639993afa2b3",
+      "submitted_sha": "0b025df5bba1f5231579585f610ba5debab4b39b",
+      "architecture_manifest_version": 1,
+      "owners": {
+        "ARC-COMPONENT-001": "cad_service/part_contract.py",
+        "ARC-PERSISTENCE-001": "new ui/src/offline/projectPersistence.ts",
+        "ARC-RESULTS-001": "cad_service/result_validity.py",
+        "ARC-SOLVER-001": "ai_service/solvers/jobs.py"
+      },
+      "adopted_patterns": [
+        "component identity",
+        "revision checks on results/evidence",
+        "human approval of AI proposals",
+        "material provenance"
+      ]
+    },
+    "pr_158_engineering_intelligence_library": {
+      "title": "[ops-engineering-intelligence] Revalidate 100 experiments across four product revisions and correct annual research links",
+      "note": "research library inputs; this contract does not import or modify them"
+    }
+  },
+  "permission_model": {
+    "may_mutate_project": false,
+    "rule": "SZM AI is advisory. It returns calculations, evidence and design proposals only. Applying a change requires SZM Forge permissioned engineering commands and human approval inside Forge.",
+    "denied_operations": ["apply_design_change", "mutate_project", "write_project"]
+  },
+  "evidence_policy": {
+    "stale_when": [
+      "evidence revision < project revision",
+      "evidence superseded_by is set",
+      "evidence expires_date < project as_of_date"
+    ],
+    "stale_result": "status=stale-evidence; no engineering interpretation is produced from stale evidence"
+  },
+  "operations": [
+    {
+      "name": "fastener_question",
+      "purpose": "Axial preload stress of a fastener shank",
+      "request": {"project": "ProjectContext", "component": "ComponentRef", "preload": "QuantityValue (force)", "diameter": "QuantityValue (length)"},
+      "statuses": ["ok", "missing-input", "invalid"]
+    },
+    {
+      "name": "gearbox_calculation",
+      "purpose": "Ideal gearbox output speed or output torque",
+      "request": {"project": "ProjectContext", "component": "ComponentRef", "gear_ratio": "number > 0", "input_speed": "QuantityValue (angular speed)", "input_torque": "QuantityValue (torque)"},
+      "statuses": ["ok", "missing-input", "invalid"]
+    },
+    {
+      "name": "material_property_request",
+      "purpose": "Nominal material property with provenance",
+      "request": {"project": "ProjectContext", "material_id": "string", "property": "string"},
+      "statuses": ["ok", "missing-input", "invalid"]
+    },
+    {
+      "name": "interpret_thermal_result",
+      "purpose": "Interpret a thermal-resistance result against revision-bound evidence",
+      "request": {"project": "ProjectContext", "component": "ComponentRef", "evidence": "EvidenceRef", "power": "QuantityValue (power)", "thermal_resistance": "QuantityValue (K/W)", "limit_rise?": "QuantityValue (temperature difference)"},
+      "statuses": ["ok", "missing-input", "invalid", "stale-evidence"]
+    },
+    {
+      "name": "design_change_proposal",
+      "purpose": "Controlled, human-approval-gated design change proposal",
+      "request": {"project": "ProjectContext", "proposal": "DesignProposal (component, summary, rationale, base_revision)"},
+      "statuses": ["proposal", "denied"]
+    },
+    {
+      "name": "validate_evidence",
+      "purpose": "Freshness decision for an EvidenceRef in a ProjectContext",
+      "request": {"project": "ProjectContext", "evidence": "EvidenceRef"},
+      "statuses": ["usable boolean + stale_reason"]
+    }
+  ],
+  "response_envelope": {
+    "contract": "szm-forge-intelligence/1.0",
+    "operation": "string",
+    "status": "ok|missing-input|invalid|stale-evidence|proposal|denied",
+    "may_mutate_project": false,
+    "detail": "operation-specific; core results use SzmAI structured answer (verification_status, calculations, evidence, missing_inputs)",
+    "errors": ["machine-readable reason strings"]
+  },
+  "demonstrations": [
+    "fixtures/01_fastener_question.json",
+    "fixtures/02_gearbox_calculation.json",
+    "fixtures/03_material_property.json",
+    "fixtures/04_thermal_interpretation.json",
+    "fixtures/05_stale_evidence.json",
+    "fixtures/06_design_change_proposal.json",
+    "fixtures/07_missing_input.json",
+    "fixtures/08_invalid_request.json"
+  ]
+}

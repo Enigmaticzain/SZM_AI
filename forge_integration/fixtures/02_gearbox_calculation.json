@@ -1,0 +1,16 @@
+{
+  "operation": "gearbox_calculation",
+  "project": {
+    "project_id": "forge-demo-project",
+    "revision": 7,
+    "as_of_date": "2026-12-27"
+  },
+  "component": {
+    "component_id": "gearbox-stage-1"
+  },
+  "gear_ratio": 3,
+  "input_speed_rpm": {
+    "value": 3000,
+    "unit": "rpm"
+  }
+}

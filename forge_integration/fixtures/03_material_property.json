@@ -1,0 +1,10 @@
+{
+  "operation": "material_property_request",
+  "project": {
+    "project_id": "forge-demo-project",
+    "revision": 7,
+    "as_of_date": "2026-12-27"
+  },
+  "material_id": "steel_s355",
+  "property": "youngs_modulus"
+}
