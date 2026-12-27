@@ -1,5 +1,12 @@
 # SZM AI — part-first architecture
 
+> **Addendum (intelligence-reliability upgrade):** counts and capabilities
+> below describe the historical state at their writing. Current verified
+> state: 35-calculator registry, 108 root tests, expanded evaluation
+> 564/564, critical release gate 31/31 (zero false RELEASE), desktop IPC
+> to this core, Forge contract 1.0. See `docs/ARCHITECTURE_MAP.md` and
+> the root `README.md` — those supersede historical counts here.
+
 ## Why parts instead of one model
 
 A single language model asked to do engineering work has to do arithmetic,
