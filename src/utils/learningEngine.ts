@@ -1,4 +1,9 @@
-// Learning Engine - Extracts and processes knowledge from search results
+// Learning Engine - extracts candidate snippets from search results.
+//
+// HONEST SCOPE: storing a snippet here is NOT learning and does NOT make
+// it true. Entries are unverified candidates (see
+// docs/LEARNING_ARCHITECTURE.md). Verification, approval and promotion
+// happen only through training/learning_pipeline.py.
 
 export interface LearnedKnowledge {
   id: string;
@@ -6,7 +11,10 @@ export interface LearnedKnowledge {
   content: string;
   category?: string;
   keywords: string[];
+  /** Always 0 for candidates: no verification has been performed. */
   confidence: number;
+  /** Candidate material is not processed/verified knowledge. */
+  verificationStatus: 'unverified-candidate';
   learnedAt: Date;
   processed: boolean;
 }
@@ -68,9 +76,11 @@ export class LearningEngine {
       content,
       category,
       keywords: extraction.mainConcepts,
-      confidence: 0.8,
+      // No verification performed: never present stored text as learned truth.
+      confidence: 0,
+      verificationStatus: 'unverified-candidate',
       learnedAt: new Date(),
-      processed: true,
+      processed: false,
     };
 
     this.knowledgeBase.set(knowledge.id, knowledge);
@@ -265,6 +275,9 @@ export class LearningEngine {
         const items = JSON.parse(data) as LearnedKnowledge[];
         items.forEach((item) => {
           item.learnedAt = new Date(item.learnedAt);
+          // Legacy entries predate verification states: demote to candidate.
+          item.verificationStatus = 'unverified-candidate';
+          item.processed = false;
           this.knowledgeBase.set(item.id, item);
         });
       }
@@ -287,6 +300,8 @@ export class LearningEngine {
       
       items.forEach((item) => {
         item.learnedAt = new Date(item.learnedAt);
+        item.verificationStatus = 'unverified-candidate';
+        item.processed = false;
         this.knowledgeBase.set(item.id, item);
         imported++;
       });

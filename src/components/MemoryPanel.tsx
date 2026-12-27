@@ -149,7 +149,7 @@ export default function MemoryPanel() {
             <div className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5 text-green-600" />
               <div>
-                <p className="text-sm text-slate-600">Avg Confidence</p>
+                <p className="text-sm text-slate-600">Avg Confidence (not verification)</p>
                 <p className="text-2xl font-bold text-slate-900">
                   {(stats.averageConfidence * 100).toFixed(0)}%
                 </p>

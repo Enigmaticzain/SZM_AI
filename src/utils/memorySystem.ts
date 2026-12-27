@@ -74,7 +74,10 @@ export class MemorySystem {
       type,
       content,
       source,
-      confidence: 0.85,
+      // Conversation history only: recording an interaction verifies
+      // nothing, so confidence stays 0 ("not assessed") rather than a
+      // fabricated 0.85. See docs/LEARNING_ARCHITECTURE.md.
+      confidence: 0,
       relevantTerms: this.extractTerms(content),
       createdAt: new Date(),
       updatedAt: new Date(),
