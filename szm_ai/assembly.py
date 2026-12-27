@@ -8,7 +8,8 @@ touching the others.
 
 from __future__ import annotations
 
-from typing import Iterable, Optional, Sequence
+from dataclasses import replace
+from typing import Any, Iterable, Optional, Sequence
 
 from .contracts import EngineeringRequest, Part, PartResult
 from .parts.engineering import EngineeringPart
@@ -84,6 +85,42 @@ class SzmAI:
         metadata: Optional[dict] = None,
     ) -> str:
         return self.answer(question, context=context, metadata=metadata).render()
+
+    def structured_answer(
+        self,
+        question: str,
+        *,
+        context: str = "",
+        metadata: Optional[dict] = None,
+    ) -> dict[str, Any]:
+        """Explainable response contract for desktop/Forge consumers.
+
+        ``verification_status`` is derived from the handling part so a
+        caller can always tell a deterministic verified result from
+        evidence-only retrieval and from unverified model output.  A model
+        part is only ever reached when every deterministic part declined,
+        so it can never override a deterministic refusal (e.g. HOLD).
+        """
+        result = self.answer(question, context=context, metadata=metadata)
+        return self.structured_result(result)
+
+    def structured_result(self, result: PartResult) -> dict[str, Any]:
+        """Structured dict for an already-computed result (no re-routing)."""
+        if not result.verification_status:
+            if result.part in ("inspection", "engineering"):
+                status = (
+                    "deterministic-insufficient-evidence"
+                    if result.final == "INSUFFICIENT"
+                    else "deterministic-verified"
+                )
+            elif result.part == "knowledge":
+                status = "evidence-only"
+            elif result.part == "reasoning":
+                status = "model-unverified"
+            else:
+                status = "unanswered"
+            result = replace(result, verification_status=status)
+        return result.to_dict()
 
     def part_names(self) -> list[str]:
         return [getattr(part, "name", type(part).__name__) for part in self.parts]

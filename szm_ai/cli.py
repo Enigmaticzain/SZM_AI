@@ -31,6 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="list the assembled parts and exit",
     )
+    parser.add_argument(
+        "--calculators",
+        action="store_true",
+        help="list the deterministic calculator registry and exit",
+    )
     return parser
 
 
@@ -40,6 +45,25 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     if args.parts:
         print(json.dumps(system.part_names(), indent=2))
+        return 0
+
+    if args.calculators:
+        from .parts.engineering import CALCULATOR_SPECS
+
+        print(
+            json.dumps(
+                [
+                    {
+                        "id": spec.identifier,
+                        "formula": spec.formula,
+                        "source": spec.source,
+                        "applicability": spec.applicability,
+                    }
+                    for spec in CALCULATOR_SPECS
+                ],
+                indent=2,
+            )
+        )
         return 0
 
     if args.benchmark:
@@ -64,27 +88,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     if args.json:
         print(
             json.dumps(
-                {
-                    "part": result.part,
-                    "final": result.final,
-                    "explanation": result.explanation,
-                    "warnings": list(result.warnings),
-                    "confidence": result.confidence,
-                    "calculations": [
-                        {
-                            "name": calc.name,
-                            "formula": calc.formula,
-                            "result": calc.result,
-                            "unit": calc.unit,
-                            "inputs": dict(calc.inputs),
-                        }
-                        for calc in result.calculations
-                    ],
-                    "evidence": [
-                        {"source": item.source, "text": item.text, "score": item.score}
-                        for item in result.evidence
-                    ],
-                },
+                system.structured_result(result),
                 indent=2,
                 ensure_ascii=False,
             )
