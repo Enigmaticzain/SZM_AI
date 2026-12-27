@@ -1,6 +1,7 @@
 const { app, BrowserWindow, dialog, ipcMain } = require("electron");
 const fs = require("fs/promises");
 const path = require("path");
+const { execFile } = require("child_process");
 
 const rendererUrl = process.env.ELECTRON_RENDERER_URL;
 const textFileExtensions = new Set([
@@ -175,6 +176,59 @@ ipcMain.handle("training:pick-files", async () => {
   }
 
   return Promise.all(filePaths.map((filePath) => serializeTrainingFile(filePath)));
+});
+
+// Controlled channel to the deterministic Python engineering core.
+// Contract: docs/DESKTOP_INTEGRATION_INTERFACE.md (security-agent review).
+// The renderer supplies ONLY a question string. The executable and module
+// are fixed here, arguments are passed as argv (never through a shell),
+// and output is parsed as JSON. No other command can be requested.
+const ENGINEERING_MAX_QUESTION = 2000;
+const ENGINEERING_TIMEOUT_MS = 15000;
+
+function engineeringCoreDir() {
+  return process.env.SZM_AI_CORE_DIR || __dirname;
+}
+
+function engineeringPython() {
+  return process.env.SZM_AI_PYTHON || (process.platform === "win32" ? "python" : "python3");
+}
+
+ipcMain.handle("engineering:ask", async (_event, question) => {
+  if (typeof question !== "string" || !question.trim()) {
+    return { ok: false, error: "question must be a non-empty string" };
+  }
+  if (question.length > ENGINEERING_MAX_QUESTION) {
+    return { ok: false, error: `question exceeds ${ENGINEERING_MAX_QUESTION} characters` };
+  }
+  const args = ["-m", "szm_ai", "--json", "--", question.trim()];
+  return new Promise((resolve) => {
+    execFile(
+      engineeringPython(),
+      args,
+      {
+        cwd: engineeringCoreDir(),
+        timeout: ENGINEERING_TIMEOUT_MS,
+        maxBuffer: 1024 * 1024,
+        shell: false,
+        windowsHide: true,
+      },
+      (error, stdout) => {
+        if (error) {
+          resolve({
+            ok: false,
+            error: `engineering core unavailable or failed (${error.code || error.message})`,
+          });
+          return;
+        }
+        try {
+          resolve({ ok: true, result: JSON.parse(stdout) });
+        } catch {
+          resolve({ ok: false, error: "engineering core returned invalid JSON" });
+        }
+      }
+    );
+  });
 });
 
 ipcMain.handle("knowledge:export", async (_event, payload) => {

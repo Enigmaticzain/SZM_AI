@@ -11,4 +11,6 @@ contextBridge.exposeInMainWorld("desktop", {
   pickTrainingFiles: () => ipcRenderer.invoke("training:pick-files"),
   exportKnowledgeBase: (data, suggestedName) =>
     ipcRenderer.invoke("knowledge:export", { data, suggestedName }),
+  // Deterministic engineering core; see docs/DESKTOP_INTEGRATION_INTERFACE.md
+  askEngineering: (question) => ipcRenderer.invoke("engineering:ask", question),
 });
