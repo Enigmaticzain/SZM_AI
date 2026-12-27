@@ -1,0 +1,4694 @@
+{
+  "benchmark_id": "engineering-blind-v1",
+  "provenance": "BLIND EVALUATION ONLY. Do not ingest into training, seeds, or prompts used to tune the system. The learning pipeline rejects candidates whose prompt hash appears in blind_prompt_hashes.json.",
+  "scoring_version": 1,
+  "case_count": 565,
+  "cases": [
+    {
+      "id": "blind.energy-001",
+      "family": "blind.energy",
+      "prompt": "A device draws 120 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "90 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-002",
+      "family": "blind.energy",
+      "prompt": "A device draws 300 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "225 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-003",
+      "family": "blind.energy",
+      "prompt": "A device draws 450 W for 10 min. How much energy is consumed in Wh?",
+      "expected": "75 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-004",
+      "family": "blind.energy",
+      "prompt": "A device draws 120 W for 10 min. How much energy is consumed in Wh?",
+      "expected": "20 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-005",
+      "family": "blind.energy",
+      "prompt": "A device draws 150 W for 60 min. How much energy is consumed in Wh?",
+      "expected": "150 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-006",
+      "family": "blind.energy",
+      "prompt": "A device draws 240 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "180 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-007",
+      "family": "blind.energy",
+      "prompt": "A device draws 120 W for 40 min. How much energy is consumed in Wh?",
+      "expected": "80 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-008",
+      "family": "blind.energy",
+      "prompt": "A device draws 1000 W for 20 min. How much energy is consumed in Wh?",
+      "expected": "333.333333 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-009",
+      "family": "blind.energy",
+      "prompt": "A device draws 90 W for 40 min. How much energy is consumed in Wh?",
+      "expected": "60 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-010",
+      "family": "blind.energy",
+      "prompt": "A device draws 120 W for 90 min. How much energy is consumed in Wh?",
+      "expected": "180 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-011",
+      "family": "blind.energy",
+      "prompt": "A device draws 1500 W for 20 min. How much energy is consumed in Wh?",
+      "expected": "500 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-012",
+      "family": "blind.energy",
+      "prompt": "A device draws 200 W for 40 min. How much energy is consumed in Wh?",
+      "expected": "133.333333 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-013",
+      "family": "blind.energy",
+      "prompt": "A device draws 150 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "112.5 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-014",
+      "family": "blind.energy",
+      "prompt": "A device draws 60 W for 50 min. How much energy is consumed in Wh?",
+      "expected": "50 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-015",
+      "family": "blind.energy",
+      "prompt": "A device draws 450 W for 15 min. How much energy is consumed in Wh?",
+      "expected": "112.5 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-016",
+      "family": "blind.energy",
+      "prompt": "A device draws 60 W for 30 min. How much energy is consumed in Wh?",
+      "expected": "30 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-017",
+      "family": "blind.energy",
+      "prompt": "A device draws 200 W for 50 min. How much energy is consumed in Wh?",
+      "expected": "166.666667 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-018",
+      "family": "blind.energy",
+      "prompt": "A device draws 90 W for 40 min. How much energy is consumed in Wh?",
+      "expected": "60 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-019",
+      "family": "blind.energy",
+      "prompt": "A 6 kW motor runs for 4 h at constant load. What is the energy in kWh?",
+      "expected": "24 kWh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-020",
+      "family": "blind.energy",
+      "prompt": "A 4 kW motor runs for 4 h at constant load. What is the energy in kWh?",
+      "expected": "16 kWh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-021",
+      "family": "blind.energy",
+      "prompt": "A 0.5 kW motor runs for 3 h at constant load. What is the energy in kWh?",
+      "expected": "1.5 kWh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-022",
+      "family": "blind.energy",
+      "prompt": "A 0.5 kW motor runs for 8 h at constant load. What is the energy in kWh?",
+      "expected": "4 kWh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-023",
+      "family": "blind.energy",
+      "prompt": "A 4 kW motor runs for 8 h at constant load. What is the energy in kWh?",
+      "expected": "32 kWh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-024",
+      "family": "blind.energy",
+      "prompt": "A 2.5 kW motor runs for 8 h at constant load. What is the energy in kWh?",
+      "expected": "20 kWh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-025",
+      "family": "blind.energy",
+      "prompt": "A sensor draws 40 W for 100 s. How much energy is consumed in J?",
+      "expected": "4000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-026",
+      "family": "blind.energy",
+      "prompt": "A sensor draws 250 W for 100 s. How much energy is consumed in J?",
+      "expected": "25000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-027",
+      "family": "blind.energy",
+      "prompt": "A sensor draws 25 W for 30 s. How much energy is consumed in J?",
+      "expected": "750 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-028",
+      "family": "blind.energy",
+      "prompt": "A sensor draws 125 W for 20 s. How much energy is consumed in J?",
+      "expected": "2500 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-029",
+      "family": "blind.energy",
+      "prompt": "A sensor draws 250 W for 20 s. How much energy is consumed in J?",
+      "expected": "5000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.energy-030",
+      "family": "blind.energy",
+      "prompt": "A sensor draws 25 W for 100 s. How much energy is consumed in J?",
+      "expected": "2500 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-001",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 62.71 mm and the mating pin measures 62.47 mm. What is the diametral clearance in mm?",
+      "expected": "0.24 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-002",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 52.95 mm and the mating pin measures 52.93 mm. What is the diametral clearance in mm?",
+      "expected": "0.02 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-003",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 44.96 mm and the mating pin measures 44.86 mm. What is the diametral clearance in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-004",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 33.21 mm and the mating pin measures 33.19 mm. What is the diametral clearance in mm?",
+      "expected": "0.02 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-005",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 31.27 mm and the mating pin measures 30.97 mm. What is the diametral clearance in mm?",
+      "expected": "0.3 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-006",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 62.88 mm and the mating pin measures 62.58 mm. What is the diametral clearance in mm?",
+      "expected": "0.3 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-007",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 62.81 mm and the mating pin measures 62.51 mm. What is the diametral clearance in mm?",
+      "expected": "0.3 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-008",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 66.08 mm and the mating pin measures 65.93 mm. What is the diametral clearance in mm?",
+      "expected": "0.15 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-009",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 6.34 mm and the mating pin measures 5.84 mm. What is the diametral clearance in mm?",
+      "expected": "0.5 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-010",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 45.62 mm and the mating pin measures 45.52 mm. What is the diametral clearance in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-011",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 14.72 mm and the mating pin measures 14.67 mm. What is the diametral clearance in mm?",
+      "expected": "0.05 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-012",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 40.09 mm and the mating pin measures 39.99 mm. What is the diametral clearance in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-013",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 37.15 mm and the mating pin measures 37.0 mm. What is the diametral clearance in mm?",
+      "expected": "0.15 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-014",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 66.36 mm and the mating pin measures 66.26 mm. What is the diametral clearance in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.clearance-015",
+      "family": "blind.clearance",
+      "prompt": "A bore measures 10.49 mm and the mating pin measures 10.39 mm. What is the diametral clearance in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-001",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 40 W through a thermal resistance of 2.5 K/W. What is the temperature rise in K?",
+      "expected": "100 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-002",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 40 W through a thermal resistance of 2 K/W. What is the temperature rise in K?",
+      "expected": "80 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-003",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 40 W through a thermal resistance of 0.5 K/W. What is the temperature rise in K?",
+      "expected": "20 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-004",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 15 W through a thermal resistance of 3 K/W. What is the temperature rise in K?",
+      "expected": "45 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-005",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 18 W through a thermal resistance of 3 K/W. What is the temperature rise in K?",
+      "expected": "54 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-006",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 8 W through a thermal resistance of 3 K/W. What is the temperature rise in K?",
+      "expected": "24 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-007",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 40 W through a thermal resistance of 4.5 K/W. What is the temperature rise in K?",
+      "expected": "180 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-008",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 5 W through a thermal resistance of 1.2 K/W. What is the temperature rise in K?",
+      "expected": "6 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-009",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 60 W through a thermal resistance of 3 K/W. What is the temperature rise in K?",
+      "expected": "180 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-010",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 20 W through a thermal resistance of 2 K/W. What is the temperature rise in K?",
+      "expected": "40 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-011",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 40 W through a thermal resistance of 2 K/W. What is the temperature rise in K?",
+      "expected": "80 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-012",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 25 W through a thermal resistance of 0.5 K/W. What is the temperature rise in K?",
+      "expected": "12.5 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-013",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 18 W through a thermal resistance of 1.2 K/W. What is the temperature rise in K?",
+      "expected": "21.6 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-014",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 8 W through a thermal resistance of 1.2 K/W. What is the temperature rise in K?",
+      "expected": "9.6 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_rise-015",
+      "family": "blind.thermal_rise",
+      "prompt": "A component dissipates 5 W through a thermal resistance of 2 K/W. What is the temperature rise in K?",
+      "expected": "10 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-001",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 40 ms. What is the Nyquist frequency in Hz?",
+      "expected": "12.5 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-002",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 8 ms. What is the Nyquist frequency in Hz?",
+      "expected": "62.5 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-003",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 1 ms. What is the Nyquist frequency in Hz?",
+      "expected": "500 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-004",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 2 ms. What is the Nyquist frequency in Hz?",
+      "expected": "250 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-005",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 5 ms. What is the Nyquist frequency in Hz?",
+      "expected": "100 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-006",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 10 ms. What is the Nyquist frequency in Hz?",
+      "expected": "50 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-007",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 5 ms. What is the Nyquist frequency in Hz?",
+      "expected": "100 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-008",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 1 ms. What is the Nyquist frequency in Hz?",
+      "expected": "500 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-009",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 10 ms. What is the Nyquist frequency in Hz?",
+      "expected": "50 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.nyquist-010",
+      "family": "blind.nyquist",
+      "prompt": "A sensor logger samples every 4 ms. What is the Nyquist frequency in Hz?",
+      "expected": "125 Hz",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-001",
+      "family": "blind.reaction",
+      "prompt": "A 600 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "300 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-002",
+      "family": "blind.reaction",
+      "prompt": "A 250 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "125 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-003",
+      "family": "blind.reaction",
+      "prompt": "A 400 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "200 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-004",
+      "family": "blind.reaction",
+      "prompt": "A 400 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "200 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-005",
+      "family": "blind.reaction",
+      "prompt": "A 400 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "200 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-006",
+      "family": "blind.reaction",
+      "prompt": "A 1500 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "750 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-007",
+      "family": "blind.reaction",
+      "prompt": "A 100 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "50 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-008",
+      "family": "blind.reaction",
+      "prompt": "A 600 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "300 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-009",
+      "family": "blind.reaction",
+      "prompt": "A 2400 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "1200 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reaction-010",
+      "family": "blind.reaction",
+      "prompt": "A 600 N load is placed at the center of a weightless simply supported beam. What is the reaction force at each support in N?",
+      "expected": "300 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-001",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 1000 kg/m^3 flows at 0.005 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "5 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-002",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 700 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "10.5 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-003",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 800 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "12 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-004",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 700 kg/m^3 flows at 0.01 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "7 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-005",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 850 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "12.75 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-006",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 700 kg/m^3 flows at 0.005 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "3.5 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-007",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 1200 kg/m^3 flows at 0.03 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "36 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-008",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 850 kg/m^3 flows at 0.015 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "12.75 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-009",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 800 kg/m^3 flows at 0.02 m^3/s. What is the mass flow rate in kg/s?",
+      "expected": "16 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-010",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 800 kg/m^3 flows at 1200 L/min. What is the mass flow rate in kg/s?",
+      "expected": "16 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-011",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 1100 kg/m^3 flows at 300 L/min. What is the mass flow rate in kg/s?",
+      "expected": "5.5 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-012",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 1100 kg/m^3 flows at 60 L/min. What is the mass flow rate in kg/s?",
+      "expected": "1.1 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-013",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 1000 kg/m^3 flows at 60 L/min. What is the mass flow rate in kg/s?",
+      "expected": "1 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-014",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 1000 kg/m^3 flows at 120 L/min. What is the mass flow rate in kg/s?",
+      "expected": "2 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.mass_flow-015",
+      "family": "blind.mass_flow",
+      "prompt": "A fluid of density 1000 kg/m^3 flows at 1200 L/min. What is the mass flow rate in kg/s?",
+      "expected": "20 kg/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-001",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.4 mm under a 200 N load. What is the stiffness in N/mm?",
+      "expected": "500 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-002",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.5 mm under a 200 N load. What is the stiffness in N/mm?",
+      "expected": "400 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-003",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 1 mm under a 20 N load. What is the stiffness in N/mm?",
+      "expected": "20 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-004",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 2.5 mm under a 10 N load. What is the stiffness in N/mm?",
+      "expected": "4 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-005",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.2 mm under a 30 N load. What is the stiffness in N/mm?",
+      "expected": "150 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-006",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 2.5 mm under a 20 N load. What is the stiffness in N/mm?",
+      "expected": "8 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-007",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.1 mm under a 5 N load. What is the stiffness in N/mm?",
+      "expected": "50 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-008",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.1 mm under a 50 N load. What is the stiffness in N/mm?",
+      "expected": "500 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-009",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.4 mm under a 100 N load. What is the stiffness in N/mm?",
+      "expected": "250 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-010",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 2 mm under a 20 N load. What is the stiffness in N/mm?",
+      "expected": "10 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-011",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.8 mm under a 40 N load. What is the stiffness in N/mm?",
+      "expected": "50 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-012",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.2 mm under a 40 N load. What is the stiffness in N/mm?",
+      "expected": "200 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-013",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.4 mm under a 10 N load. What is the stiffness in N/mm?",
+      "expected": "25 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-014",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 2.5 mm under a 10 N load. What is the stiffness in N/mm?",
+      "expected": "4 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-015",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.2 mm under a 5 N load. What is the stiffness in N/mm?",
+      "expected": "25 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-016",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.1 mm under a 200 N load. What is the stiffness in N/mm?",
+      "expected": "2000 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-017",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.2 mm under a 30 N load. What is the stiffness in N/mm?",
+      "expected": "150 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-018",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 0.2 mm under a 100 N load. What is the stiffness in N/mm?",
+      "expected": "500 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-019",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 1 mm under a 200 N load. What is the stiffness in N/mm?",
+      "expected": "200 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.stiffness-020",
+      "family": "blind.stiffness",
+      "prompt": "A cantilever deflects 4 mm under a 10 N load. What is the stiffness in N/mm?",
+      "expected": "2.5 N/mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-001",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 40 N.m of torque at 100 rad/s. What is the shaft power in W?",
+      "expected": "4000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-002",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 60 N·m of torque at 200 rad/s. What is the shaft power in W?",
+      "expected": "12000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-003",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 20 N m of torque at 50 rad/s. What is the shaft power in W?",
+      "expected": "1000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-004",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 12 Nm of torque at 100 rad/s. What is the shaft power in W?",
+      "expected": "1200 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-005",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 15 newton metres of torque at 80 rad/s. What is the shaft power in W?",
+      "expected": "1200 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-006",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 15 N.m of torque at 314 rad/s. What is the shaft power in W?",
+      "expected": "4710 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-007",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 10 N·m of torque at 10 rad/s. What is the shaft power in W?",
+      "expected": "100 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-008",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 60 N m of torque at 100 rad/s. What is the shaft power in W?",
+      "expected": "6000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-009",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 20 Nm of torque at 100 rad/s. What is the shaft power in W?",
+      "expected": "2000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-010",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 40 newton metres of torque at 100 rad/s. What is the shaft power in W?",
+      "expected": "4000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-011",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 25 N.m of torque at 50 rad/s. What is the shaft power in W?",
+      "expected": "1250 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-012",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 60 N·m of torque at 25 rad/s. What is the shaft power in W?",
+      "expected": "1500 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-013",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 20 N m of torque at 100 rad/s. What is the shaft power in W?",
+      "expected": "2000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-014",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 40 Nm of torque at 10 rad/s. What is the shaft power in W?",
+      "expected": "400 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-015",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 20 newton metres of torque at 200 rad/s. What is the shaft power in W?",
+      "expected": "4000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-016",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 12 N.m of torque at 200 rad/s. What is the shaft power in W?",
+      "expected": "2400 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-017",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 60 N·m of torque at 50 rad/s. What is the shaft power in W?",
+      "expected": "3000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-018",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 12 N m of torque at 50 rad/s. What is the shaft power in W?",
+      "expected": "600 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-019",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 25 Nm of torque at 10 rad/s. What is the shaft power in W?",
+      "expected": "250 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-020",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 20 newton metres of torque at 50 rad/s. What is the shaft power in W?",
+      "expected": "1000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-021",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 5 N.m of torque at 120 rad/s. What is the shaft power in W?",
+      "expected": "600 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-022",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 8 N·m of torque at 25 rad/s. What is the shaft power in W?",
+      "expected": "200 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-023",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 5 N m of torque at 25 rad/s. What is the shaft power in W?",
+      "expected": "125 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-024",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 12 Nm of torque at 25 rad/s. What is the shaft power in W?",
+      "expected": "300 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_power-025",
+      "family": "blind.shaft_power",
+      "prompt": "A shaft transmits 40 newton metres of torque at 100 rad/s. What is the shaft power in W?",
+      "expected": "4000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-001",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 1000 W at 100 rad/s. What is the torque in N.m?",
+      "expected": "10 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-002",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 2000 W at 200 rad/s. What is the torque in N.m?",
+      "expected": "10 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-003",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 500 W at 50 rad/s. What is the torque in N.m?",
+      "expected": "10 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-004",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 2000 W at 50 rad/s. What is the torque in N.m?",
+      "expected": "40 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-005",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 3000 W at 200 rad/s. What is the torque in N.m?",
+      "expected": "15 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-006",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 3000 W at 25 rad/s. What is the torque in N.m?",
+      "expected": "120 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-007",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 750 W at 250 rad/s. What is the torque in N.m?",
+      "expected": "3 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.shaft_torque-008",
+      "family": "blind.shaft_torque",
+      "prompt": "A motor delivers 1200 W at 25 rad/s. What is the torque in N.m?",
+      "expected": "48 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-001",
+      "family": "blind.axial_stress",
+      "prompt": "A 24 kN axial load acts on a 250 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "96 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-002",
+      "family": "blind.axial_stress",
+      "prompt": "A 24 kN axial load acts on a 150 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "160 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-003",
+      "family": "blind.axial_stress",
+      "prompt": "A 10 kN axial load acts on a 120 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "83.333333 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-004",
+      "family": "blind.axial_stress",
+      "prompt": "A 5 kN axial load acts on a 250 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "20 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-005",
+      "family": "blind.axial_stress",
+      "prompt": "A 10 kN axial load acts on a 250 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "40 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-006",
+      "family": "blind.axial_stress",
+      "prompt": "A 5 kN axial load acts on a 250 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "20 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-007",
+      "family": "blind.axial_stress",
+      "prompt": "A 20 kN axial load acts on a 150 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "133.333333 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-008",
+      "family": "blind.axial_stress",
+      "prompt": "A 8 kN axial load acts on a 300 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "26.666667 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-009",
+      "family": "blind.axial_stress",
+      "prompt": "A 10 kN axial load acts on a 200 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "50 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-010",
+      "family": "blind.axial_stress",
+      "prompt": "A 8 kN axial load acts on a 150 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "53.333333 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-011",
+      "family": "blind.axial_stress",
+      "prompt": "A 10 kN axial load acts on a 250 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "40 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-012",
+      "family": "blind.axial_stress",
+      "prompt": "A 30 kN axial load acts on a 120 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "250 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-013",
+      "family": "blind.axial_stress",
+      "prompt": "A 30 kN axial load acts on a 400 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "75 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-014",
+      "family": "blind.axial_stress",
+      "prompt": "A 10 kN axial load acts on a 300 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "33.333333 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_stress-015",
+      "family": "blind.axial_stress",
+      "prompt": "A 15 kN axial load acts on a 120 mm^2 cross-section. What is the axial stress in MPa?",
+      "expected": "125 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-001",
+      "family": "blind.pressure",
+      "prompt": "A 600 N force acts on a piston area of 0.003 m^2. What is the pressure in kPa?",
+      "expected": "200 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-002",
+      "family": "blind.pressure",
+      "prompt": "A 600 N force acts on a piston area of 0.003 m^2. What is the pressure in kPa?",
+      "expected": "200 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-003",
+      "family": "blind.pressure",
+      "prompt": "A 900 N force acts on a piston area of 0.003 m^2. What is the pressure in kPa?",
+      "expected": "300 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-004",
+      "family": "blind.pressure",
+      "prompt": "A 300 N force acts on a piston area of 0.006 m^2. What is the pressure in kPa?",
+      "expected": "50 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-005",
+      "family": "blind.pressure",
+      "prompt": "A 600 N force acts on a piston area of 0.01 m^2. What is the pressure in kPa?",
+      "expected": "60 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-006",
+      "family": "blind.pressure",
+      "prompt": "A 450 N force acts on a piston area of 0.003 m^2. What is the pressure in kPa?",
+      "expected": "150 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-007",
+      "family": "blind.pressure",
+      "prompt": "A 450 N force acts on a piston area of 0.005 m^2. What is the pressure in kPa?",
+      "expected": "90 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-008",
+      "family": "blind.pressure",
+      "prompt": "A 300 N force acts on a piston area of 0.004 m^2. What is the pressure in kPa?",
+      "expected": "75 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-009",
+      "family": "blind.pressure",
+      "prompt": "A 600 N force acts on a piston area of 0.002 m^2. What is the pressure in kPa?",
+      "expected": "300 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-010",
+      "family": "blind.pressure",
+      "prompt": "A 1200 N force acts on a piston area of 0.002 m^2. What is the pressure in kPa?",
+      "expected": "600 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-011",
+      "family": "blind.pressure",
+      "prompt": "A 750 N force acts on a piston area of 0.005 m^2. What is the pressure in kPa?",
+      "expected": "150 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-012",
+      "family": "blind.pressure",
+      "prompt": "A 300 N force acts on a piston area of 0.006 m^2. What is the pressure in kPa?",
+      "expected": "50 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-013",
+      "family": "blind.pressure",
+      "prompt": "A 300 N force acts on a piston area of 0.006 m^2. What is the pressure in kPa?",
+      "expected": "50 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-014",
+      "family": "blind.pressure",
+      "prompt": "A 300 N force acts on a piston area of 0.002 m^2. What is the pressure in kPa?",
+      "expected": "150 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.pressure-015",
+      "family": "blind.pressure",
+      "prompt": "A 1200 N force acts on a piston area of 0.005 m^2. What is the pressure in kPa?",
+      "expected": "240 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-001",
+      "family": "blind.ohms_law",
+      "prompt": "A 10 ohm resistor carries a current of 2 A. What is the voltage drop in V?",
+      "expected": "20 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-002",
+      "family": "blind.ohms_law",
+      "prompt": "A 150 ohm resistor carries a current of 1 A. What is the voltage drop in V?",
+      "expected": "150 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-003",
+      "family": "blind.ohms_law",
+      "prompt": "A 1000 ohm resistor carries a current of 0.5 A. What is the voltage drop in V?",
+      "expected": "500 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-004",
+      "family": "blind.ohms_law",
+      "prompt": "A 1000 ohm resistor carries a current of 0.1 A. What is the voltage drop in V?",
+      "expected": "100 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-005",
+      "family": "blind.ohms_law",
+      "prompt": "A 100 ohm resistor carries a current of 0.25 A. What is the voltage drop in V?",
+      "expected": "25 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-006",
+      "family": "blind.ohms_law",
+      "prompt": "A 100 ohm resistor carries a current of 0.25 A. What is the voltage drop in V?",
+      "expected": "25 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-007",
+      "family": "blind.ohms_law",
+      "prompt": "A 47 ohm resistor carries a current of 0.5 A. What is the voltage drop in V?",
+      "expected": "23.5 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-008",
+      "family": "blind.ohms_law",
+      "prompt": "A 100 ohm resistor carries a current of 1 A. What is the voltage drop in V?",
+      "expected": "100 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-009",
+      "family": "blind.ohms_law",
+      "prompt": "A 150 ohm resistor carries a current of 0.4 A. What is the voltage drop in V?",
+      "expected": "60 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-010",
+      "family": "blind.ohms_law",
+      "prompt": "A 220 ohm resistor carries a current of 0.4 A. What is the voltage drop in V?",
+      "expected": "88 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-011",
+      "family": "blind.ohms_law",
+      "prompt": "A 12 V supply is connected across a 12 ohm resistor. What current flows in A?",
+      "expected": "1 A",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-012",
+      "family": "blind.ohms_law",
+      "prompt": "A 12 V supply is connected across a 6 ohm resistor. What current flows in A?",
+      "expected": "2 A",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-013",
+      "family": "blind.ohms_law",
+      "prompt": "A 48 V supply is connected across a 6 ohm resistor. What current flows in A?",
+      "expected": "8 A",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-014",
+      "family": "blind.ohms_law",
+      "prompt": "A 120 V supply is connected across a 12 ohm resistor. What current flows in A?",
+      "expected": "10 A",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-015",
+      "family": "blind.ohms_law",
+      "prompt": "A 24 V supply is connected across a 4 ohm resistor. What current flows in A?",
+      "expected": "6 A",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-016",
+      "family": "blind.ohms_law",
+      "prompt": "A 120 V supply is connected across a 12 ohm resistor. What current flows in A?",
+      "expected": "10 A",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-017",
+      "family": "blind.ohms_law",
+      "prompt": "A 48 V supply is connected across a 48 ohm resistor. What current flows in A?",
+      "expected": "1 A",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-018",
+      "family": "blind.ohms_law",
+      "prompt": "A 48 V source drives 4 A through a resistor. What is the resistance in ohm?",
+      "expected": "12 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-019",
+      "family": "blind.ohms_law",
+      "prompt": "A 24 V source drives 4 A through a resistor. What is the resistance in ohm?",
+      "expected": "6 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-020",
+      "family": "blind.ohms_law",
+      "prompt": "A 120 V source drives 0.5 A through a resistor. What is the resistance in ohm?",
+      "expected": "240 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-021",
+      "family": "blind.ohms_law",
+      "prompt": "A 120 V source drives 1 A through a resistor. What is the resistance in ohm?",
+      "expected": "120 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-022",
+      "family": "blind.ohms_law",
+      "prompt": "A 48 V source drives 4 A through a resistor. What is the resistance in ohm?",
+      "expected": "12 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-023",
+      "family": "blind.ohms_law",
+      "prompt": "A 240 V source drives 2 A through a resistor. What is the resistance in ohm?",
+      "expected": "120 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-024",
+      "family": "blind.ohms_law",
+      "prompt": "A 120 V source drives 5 A through a resistor. What is the resistance in ohm?",
+      "expected": "24 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-025",
+      "family": "blind.ohms_law",
+      "prompt": "A 24 V source drives 2 A through a resistor. What is the resistance in ohm?",
+      "expected": "12 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-026",
+      "family": "blind.ohms_law",
+      "prompt": "A 48 V source drives 2 A through a resistor. What is the resistance in ohm?",
+      "expected": "24 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.ohms_law-027",
+      "family": "blind.ohms_law",
+      "prompt": "A 48 V source drives 2 A through a resistor. What is the resistance in ohm?",
+      "expected": "24 ohm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-001",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 10 A at 12 V. What is the electrical power in W?",
+      "expected": "120 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-002",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 0.5 A at 12 V. What is the electrical power in W?",
+      "expected": "6 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-003",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 5 A at 120 V. What is the electrical power in W?",
+      "expected": "600 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-004",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 10 A at 230 V. What is the electrical power in W?",
+      "expected": "2300 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-005",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 2 A at 230 V. What is the electrical power in W?",
+      "expected": "460 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-006",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 1 A at 120 V. What is the electrical power in W?",
+      "expected": "120 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-007",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 10 A at 120 V. What is the electrical power in W?",
+      "expected": "1200 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-008",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 5 A at 12 V. What is the electrical power in W?",
+      "expected": "60 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-009",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 1 A at 120 V. What is the electrical power in W?",
+      "expected": "120 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.electrical_power-010",
+      "family": "blind.electrical_power",
+      "prompt": "A heater draws 1 A at 240 V. What is the electrical power in W?",
+      "expected": "240 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-001",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 2 A at 24 V for 60 min. How much energy is consumed in Wh?",
+      "expected": "48 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-002",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 10 A at 24 V for 60 min. How much energy is consumed in Wh?",
+      "expected": "240 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-003",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 2 A at 24 V for 30 min. How much energy is consumed in Wh?",
+      "expected": "24 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-004",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 2 A at 240 V for 30 min. How much energy is consumed in Wh?",
+      "expected": "240 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-005",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 2 A at 24 V for 10 min. How much energy is consumed in Wh?",
+      "expected": "8 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-006",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 5 A at 24 V for 10 min. How much energy is consumed in Wh?",
+      "expected": "20 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-007",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 5 A at 240 V for 60 min. How much energy is consumed in Wh?",
+      "expected": "1200 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-008",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 2 A at 24 V for 30 min. How much energy is consumed in Wh?",
+      "expected": "24 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-009",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 1 A at 24 V for 10 min. How much energy is consumed in Wh?",
+      "expected": "4 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.multi_step-010",
+      "family": "blind.multi_step",
+      "prompt": "A heater draws 5 A at 24 V for 60 min. How much energy is consumed in Wh?",
+      "expected": "120 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-001",
+      "family": "blind.newton",
+      "prompt": "A 25 kg cart accelerates at 9.8 m/s^2. What net force is required in N?",
+      "expected": "245 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-002",
+      "family": "blind.newton",
+      "prompt": "A 5 kg cart accelerates at 9.8 m/s^2. What net force is required in N?",
+      "expected": "49 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-003",
+      "family": "blind.newton",
+      "prompt": "A 40 kg cart accelerates at 5 m/s^2. What net force is required in N?",
+      "expected": "200 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-004",
+      "family": "blind.newton",
+      "prompt": "A 25 kg cart accelerates at 4 m/s^2. What net force is required in N?",
+      "expected": "100 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-005",
+      "family": "blind.newton",
+      "prompt": "A 40 kg cart accelerates at 0.5 m/s^2. What net force is required in N?",
+      "expected": "20 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-006",
+      "family": "blind.newton",
+      "prompt": "A 2 kg cart accelerates at 2 m/s^2. What net force is required in N?",
+      "expected": "4 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-007",
+      "family": "blind.newton",
+      "prompt": "A 2 kg cart accelerates at 0.5 m/s^2. What net force is required in N?",
+      "expected": "1 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-008",
+      "family": "blind.newton",
+      "prompt": "A 40 kg cart accelerates at 9.8 m/s^2. What net force is required in N?",
+      "expected": "392 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-009",
+      "family": "blind.newton",
+      "prompt": "A 300 N net force acts on a 20 kg mass. What is the acceleration in m/s^2?",
+      "expected": "15 m/s^2",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-010",
+      "family": "blind.newton",
+      "prompt": "A 60 N net force acts on a 10 kg mass. What is the acceleration in m/s^2?",
+      "expected": "6 m/s^2",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-011",
+      "family": "blind.newton",
+      "prompt": "A 60 N net force acts on a 30 kg mass. What is the acceleration in m/s^2?",
+      "expected": "2 m/s^2",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-012",
+      "family": "blind.newton",
+      "prompt": "A 300 N net force acts on a 30 kg mass. What is the acceleration in m/s^2?",
+      "expected": "10 m/s^2",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-013",
+      "family": "blind.newton",
+      "prompt": "A 60 N net force acts on a 20 kg mass. What is the acceleration in m/s^2?",
+      "expected": "3 m/s^2",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.newton-014",
+      "family": "blind.newton",
+      "prompt": "A 300 N net force acts on a 50 kg mass. What is the acceleration in m/s^2?",
+      "expected": "6 m/s^2",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-001",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.05 m and area 12 m^2 has thermal conductivity 40 W/(m.K). The temperature difference is 10 K. What is the heat transfer rate in W?",
+      "expected": "96000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-002",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.15 m and area 5 m^2 has thermal conductivity 0.04 W/(m.K). The temperature difference is 10 K. What is the heat transfer rate in W?",
+      "expected": "13.333333 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-003",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.4 m and area 10 m^2 has thermal conductivity 40 W/(m.K). The temperature difference is 50 K. What is the heat transfer rate in W?",
+      "expected": "50000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-004",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.2 m and area 10 m^2 has thermal conductivity 1 W/(m.K). The temperature difference is 50 K. What is the heat transfer rate in W?",
+      "expected": "2500 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-005",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.1 m and area 12 m^2 has thermal conductivity 1 W/(m.K). The temperature difference is 50 K. What is the heat transfer rate in W?",
+      "expected": "6000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-006",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.05 m and area 10 m^2 has thermal conductivity 40 W/(m.K). The temperature difference is 30 K. What is the heat transfer rate in W?",
+      "expected": "240000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-007",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.05 m and area 5 m^2 has thermal conductivity 0.5 W/(m.K). The temperature difference is 10 K. What is the heat transfer rate in W?",
+      "expected": "500 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-008",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.15 m and area 2 m^2 has thermal conductivity 40 W/(m.K). The temperature difference is 20 K. What is the heat transfer rate in W?",
+      "expected": "10666.666667 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-009",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.2 m and area 12 m^2 has thermal conductivity 40 W/(m.K). The temperature difference is 25 K. What is the heat transfer rate in W?",
+      "expected": "60000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-010",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.05 m and area 12 m^2 has thermal conductivity 40 W/(m.K). The temperature difference is 10 K. What is the heat transfer rate in W?",
+      "expected": "96000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-011",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.4 m and area 10 m^2 has thermal conductivity 0.4 W/(m.K). The temperature difference is 10 K. What is the heat transfer rate in W?",
+      "expected": "100 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-012",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.4 m and area 10 m^2 has thermal conductivity 50 W/(m.K). The temperature difference is 30 K. What is the heat transfer rate in W?",
+      "expected": "37500 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-013",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.1 m and area 20 m^2 has thermal conductivity 0.04 W/(m.K). The temperature difference is 50 K. What is the heat transfer rate in W?",
+      "expected": "400 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-014",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.4 m and area 12 m^2 has thermal conductivity 50 W/(m.K). The temperature difference is 50 K. What is the heat transfer rate in W?",
+      "expected": "75000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.thermal_conduction-015",
+      "family": "blind.thermal_conduction",
+      "prompt": "A wall of thickness 0.05 m and area 10 m^2 has thermal conductivity 0.4 W/(m.K). The temperature difference is 30 K. What is the heat transfer rate in W?",
+      "expected": "2400 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-001",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.001 m^2 at 5 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "5 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-002",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.0025 m^2 at 0.8 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "2 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-003",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.0025 m^2 at 5 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "12.5 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-004",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.003 m^2 at 1 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "3 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-005",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.001 m^2 at 2 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "2 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-006",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.001 m^2 at 5 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "5 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-007",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.005 m^2 at 2 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "10 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-008",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.0025 m^2 at 0.8 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "2 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-009",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.0025 m^2 at 1 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "2.5 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-010",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.002 m^2 at 2 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "4 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-011",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.003 m^2 at 0.8 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "2.4 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-012",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.003 m^2 at 5 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "15 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-013",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.001 m^2 at 0.8 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "0.8 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-014",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.0025 m^2 at 2.4 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "6 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.volumetric_flow-015",
+      "family": "blind.volumetric_flow",
+      "prompt": "Water flows through a pipe of cross-sectional area 0.0025 m^2 at 0.8 m/s. What is the volumetric flow rate in L/s?",
+      "expected": "2 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-001",
+      "family": "blind.moment",
+      "prompt": "A 40 N force is applied at a lever arm of 0.4 m. What is the moment in N.m?",
+      "expected": "16 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-002",
+      "family": "blind.moment",
+      "prompt": "A 10 N force is applied at a lever arm of 0.2 m. What is the moment in N.m?",
+      "expected": "2 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-003",
+      "family": "blind.moment",
+      "prompt": "A 40 N force is applied at a lever arm of 1 m. What is the moment in N.m?",
+      "expected": "40 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-004",
+      "family": "blind.moment",
+      "prompt": "A 25 N force is applied at a lever arm of 0.4 m. What is the moment in N.m?",
+      "expected": "10 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-005",
+      "family": "blind.moment",
+      "prompt": "A 80 N force is applied at a lever arm of 0.4 m. What is the moment in N.m?",
+      "expected": "32 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-006",
+      "family": "blind.moment",
+      "prompt": "A 80 N force is applied at a lever arm of 0.4 m. What is the moment in N.m?",
+      "expected": "32 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-007",
+      "family": "blind.moment",
+      "prompt": "A 50 N force is applied at a lever arm of 0.5 m. What is the moment in N.m?",
+      "expected": "25 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-008",
+      "family": "blind.moment",
+      "prompt": "A 25 N force is applied at a lever arm of 0.8 m. What is the moment in N.m?",
+      "expected": "20 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-009",
+      "family": "blind.moment",
+      "prompt": "A 40 N force is applied at a lever arm of 1 m. What is the moment in N.m?",
+      "expected": "40 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.moment-010",
+      "family": "blind.moment",
+      "prompt": "A 40 N force is applied at a lever arm of 0.4 m. What is the moment in N.m?",
+      "expected": "16 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-001",
+      "family": "blind.density",
+      "prompt": "A block has mass 7.85 kg and volume 0.005 m^3. What is its density in kg/m^3?",
+      "expected": "1570 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-002",
+      "family": "blind.density",
+      "prompt": "A block has mass 3 kg and volume 0.001 m^3. What is its density in kg/m^3?",
+      "expected": "3000 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-003",
+      "family": "blind.density",
+      "prompt": "A block has mass 7.85 kg and volume 0.0005 m^3. What is its density in kg/m^3?",
+      "expected": "15700 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-004",
+      "family": "blind.density",
+      "prompt": "A block has mass 7.85 kg and volume 0.001 m^3. What is its density in kg/m^3?",
+      "expected": "7850 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-005",
+      "family": "blind.density",
+      "prompt": "A block has mass 7.85 kg and volume 0.005 m^3. What is its density in kg/m^3?",
+      "expected": "1570 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-006",
+      "family": "blind.density",
+      "prompt": "A block has mass 3 kg and volume 0.002 m^3. What is its density in kg/m^3?",
+      "expected": "1500 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-007",
+      "family": "blind.density",
+      "prompt": "A block has mass 3 kg and volume 0.005 m^3. What is its density in kg/m^3?",
+      "expected": "600 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-008",
+      "family": "blind.density",
+      "prompt": "A block has mass 7.85 kg and volume 0.0005 m^3. What is its density in kg/m^3?",
+      "expected": "15700 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-009",
+      "family": "blind.density",
+      "prompt": "A block has mass 7.85 kg and volume 0.005 m^3. What is its density in kg/m^3?",
+      "expected": "1570 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.density-010",
+      "family": "blind.density",
+      "prompt": "A block has mass 1.35 kg and volume 0.005 m^3. What is its density in kg/m^3?",
+      "expected": "270 kg/m^3",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-001",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 100 N/m is compressed 0.04 m. How much energy is stored in J?",
+      "expected": "0.08 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-002",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 50 N/m is compressed 0.1 m. How much energy is stored in J?",
+      "expected": "0.25 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-003",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 200 N/m is compressed 0.2 m. How much energy is stored in J?",
+      "expected": "4 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-004",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 50 N/m is compressed 0.1 m. How much energy is stored in J?",
+      "expected": "0.25 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-005",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 50 N/m is compressed 0.04 m. How much energy is stored in J?",
+      "expected": "0.04 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-006",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 50 N/m is compressed 0.05 m. How much energy is stored in J?",
+      "expected": "0.0625 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-007",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 150 N/m is compressed 0.02 m. How much energy is stored in J?",
+      "expected": "0.03 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-008",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 100 N/m is compressed 0.04 m. How much energy is stored in J?",
+      "expected": "0.08 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-009",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 100 N/m is compressed 0.02 m. How much energy is stored in J?",
+      "expected": "0.02 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.spring_energy-010",
+      "family": "blind.spring_energy",
+      "prompt": "A spring of stiffness 50 N/m is compressed 0.04 m. How much energy is stored in J?",
+      "expected": "0.04 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-001",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 300 MPa and strain 0.002. What is Young's modulus in GPa?",
+      "expected": "150 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-002",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 400 MPa and strain 0.0025. What is Young's modulus in GPa?",
+      "expected": "160 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-003",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 400 MPa and strain 0.002. What is Young's modulus in GPa?",
+      "expected": "200 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-004",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 400 MPa and strain 0.002. What is Young's modulus in GPa?",
+      "expected": "200 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-005",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 250 MPa and strain 0.00125. What is Young's modulus in GPa?",
+      "expected": "200 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-006",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 400 MPa and strain 0.00125. What is Young's modulus in GPa?",
+      "expected": "320 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-007",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 400 MPa and strain 0.00125. What is Young's modulus in GPa?",
+      "expected": "320 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-008",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 150 MPa and strain 0.001. What is Young's modulus in GPa?",
+      "expected": "150 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-009",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 250 MPa and strain 0.0025. What is Young's modulus in GPa?",
+      "expected": "100 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.youngs_modulus-010",
+      "family": "blind.youngs_modulus",
+      "prompt": "A steel rod has stress 400 MPa and strain 0.0005. What is Young's modulus in GPa?",
+      "expected": "800 GPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-001",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 800 kg/m^3, velocity 3 m/s, diameter 0.1 m, viscosity 0.001 Pa.s. What is the Reynolds number?",
+      "expected": "240000",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-002",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1200 kg/m^3, velocity 2 m/s, diameter 0.02 m, viscosity 0.002 Pa.s. What is the Reynolds number?",
+      "expected": "24000",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-003",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 800 kg/m^3, velocity 2 m/s, diameter 0.02 m, viscosity 0.01 Pa.s. What is the Reynolds number?",
+      "expected": "3200",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-004",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1000 kg/m^3, velocity 0.5 m/s, diameter 0.1 m, viscosity 0.002 Pa.s. What is the Reynolds number?",
+      "expected": "25000",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-005",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1200 kg/m^3, velocity 3 m/s, diameter 0.1 m, viscosity 0.001 Pa.s. What is the Reynolds number?",
+      "expected": "360000",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-006",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1000 kg/m^3, velocity 3 m/s, diameter 0.05 m, viscosity 0.01 Pa.s. What is the Reynolds number?",
+      "expected": "15000",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-007",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1000 kg/m^3, velocity 0.5 m/s, diameter 0.05 m, viscosity 0.002 Pa.s. What is the Reynolds number?",
+      "expected": "12500",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-008",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1000 kg/m^3, velocity 0.5 m/s, diameter 0.05 m, viscosity 0.01 Pa.s. What is the Reynolds number?",
+      "expected": "2500",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-009",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1200 kg/m^3, velocity 1 m/s, diameter 0.02 m, viscosity 0.001 Pa.s. What is the Reynolds number?",
+      "expected": "24000",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reynolds-010",
+      "family": "blind.reynolds",
+      "prompt": "Water flows through a pipe: density 1000 kg/m^3, velocity 2 m/s, diameter 0.02 m, viscosity 0.002 Pa.s. What is the Reynolds number?",
+      "expected": "20000",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-001",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 1 kohm and capacitance 220 uF. What is the time constant in ms?",
+      "expected": "220 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-002",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 2.2 kohm and capacitance 47 uF. What is the time constant in ms?",
+      "expected": "103.4 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-003",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 4.7 kohm and capacitance 1000 uF. What is the time constant in ms?",
+      "expected": "4700 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-004",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 100 kohm and capacitance 1000 uF. What is the time constant in ms?",
+      "expected": "100000 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-005",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 10 kohm and capacitance 10 uF. What is the time constant in ms?",
+      "expected": "100 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-006",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 4.7 kohm and capacitance 10 uF. What is the time constant in ms?",
+      "expected": "47 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-007",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 100 kohm and capacitance 47 uF. What is the time constant in ms?",
+      "expected": "4700 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-008",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 2.2 kohm and capacitance 10 uF. What is the time constant in ms?",
+      "expected": "22 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-009",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 47 kohm and capacitance 47 uF. What is the time constant in ms?",
+      "expected": "2209 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.rc_time_constant-010",
+      "family": "blind.rc_time_constant",
+      "prompt": "An RC circuit has resistance 10 kohm and capacitance 100 uF. What is the time constant in ms?",
+      "expected": "1000 ms",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-001",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 500 N, length 1 m, Young's modulus 210 GPa, moment of inertia 4e-06 m^4. What is the deflection in mm?",
+      "expected": "0.198413 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-002",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 100 N, length 2 m, Young's modulus 70 GPa, moment of inertia 8e-06 m^4. What is the deflection in mm?",
+      "expected": "0.47619 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-003",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 250 N, length 2 m, Young's modulus 210 GPa, moment of inertia 2e-05 m^4. What is the deflection in mm?",
+      "expected": "0.15873 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-004",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 1000 N, length 1 m, Young's modulus 70 GPa, moment of inertia 4e-06 m^4. What is the deflection in mm?",
+      "expected": "1.190476 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-005",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 500 N, length 2 m, Young's modulus 210 GPa, moment of inertia 1e-06 m^4. What is the deflection in mm?",
+      "expected": "6.349206 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-006",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 250 N, length 0.5 m, Young's modulus 200 GPa, moment of inertia 4e-06 m^4. What is the deflection in mm?",
+      "expected": "0.013021 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-007",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 1000 N, length 2 m, Young's modulus 200 GPa, moment of inertia 8e-06 m^4. What is the deflection in mm?",
+      "expected": "1.666667 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cantilever-008",
+      "family": "blind.cantilever",
+      "prompt": "A cantilever beam: force 1000 N, length 0.5 m, Young's modulus 70 GPa, moment of inertia 4e-06 m^4. What is the deflection in mm?",
+      "expected": "0.14881 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-001",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=200 kPa, rho=800 kg/m^3, v1=2 m/s, v2=6 m/s, h1=5 m, h2=2 m. What is P2 in kPa?",
+      "expected": "210.744 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-002",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=80 kPa, rho=1000 kg/m^3, v1=2 m/s, v2=5 m/s, h1=8 m, h2=3 m. What is P2 in kPa?",
+      "expected": "118.55 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-003",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=80 kPa, rho=800 kg/m^3, v1=1 m/s, v2=6 m/s, h1=10 m, h2=3 m. What is P2 in kPa?",
+      "expected": "120.936 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-004",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=120 kPa, rho=1000 kg/m^3, v1=1 m/s, v2=4 m/s, h1=10 m, h2=1 m. What is P2 in kPa?",
+      "expected": "200.79 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-005",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=100 kPa, rho=800 kg/m^3, v1=1 m/s, v2=6 m/s, h1=8 m, h2=2 m. What is P2 in kPa?",
+      "expected": "133.088 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-006",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=200 kPa, rho=800 kg/m^3, v1=2 m/s, v2=4 m/s, h1=10 m, h2=3 m. What is P2 in kPa?",
+      "expected": "250.136 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-007",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=100 kPa, rho=800 kg/m^3, v1=3 m/s, v2=3 m/s, h1=5 m, h2=2 m. What is P2 in kPa?",
+      "expected": "123.544 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.bernoulli-008",
+      "family": "blind.bernoulli",
+      "prompt": "Bernoulli: P1=120 kPa, rho=1000 kg/m^3, v1=2 m/s, v2=5 m/s, h1=5 m, h2=1 m. What is P2 in kPa?",
+      "expected": "148.74 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-001",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 8.00 mm +/- 0.05 mm and 10.00 mm +/- 0.03 mm and 10.00 mm +/- 0.03 mm are stacked. What is the worst-case maximum stack height in mm?",
+      "expected": "28.11 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-002",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 12.00 mm +/- 0.03 mm and 8.00 mm +/- 0.02 mm and 8.00 mm +/- 0.02 mm are stacked. What is the worst-case minimum stack height in mm?",
+      "expected": "27.93 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-003",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 12.00 mm +/- 0.02 mm and 12.00 mm +/- 0.03 mm and 12.00 mm +/- 0.02 mm are stacked. What is the worst-case maximum stack height in mm?",
+      "expected": "36.07 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-004",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 12.00 mm +/- 0.05 mm and 10.00 mm +/- 0.03 mm are stacked. What is the worst-case maximum stack height in mm?",
+      "expected": "22.08 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-005",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 8.00 mm +/- 0.05 mm and 8.00 mm +/- 0.02 mm and 10.00 mm +/- 0.05 mm are stacked. What is the worst-case minimum stack height in mm?",
+      "expected": "25.88 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-006",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 12.00 mm +/- 0.03 mm and 12.00 mm +/- 0.05 mm are stacked. What is the worst-case minimum stack height in mm?",
+      "expected": "23.92 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-007",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 8.00 mm +/- 0.05 mm and 10.00 mm +/- 0.05 mm are stacked. What is the worst-case maximum stack height in mm?",
+      "expected": "18.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-008",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 5.00 mm +/- 0.02 mm and 10.00 mm +/- 0.03 mm are stacked. What is the worst-case maximum stack height in mm?",
+      "expected": "15.05 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-009",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 10.00 mm +/- 0.05 mm and 12.00 mm +/- 0.05 mm are stacked. What is the worst-case minimum stack height in mm?",
+      "expected": "21.9 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.worst_case_stack-010",
+      "family": "blind.worst_case_stack",
+      "prompt": "Parts of thickness 8.00 mm +/- 0.03 mm and 10.00 mm +/- 0.05 mm are stacked. What is the worst-case maximum stack height in mm?",
+      "expected": "18.08 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-001",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 2.5 km to m. What is that in m?",
+      "expected": "2500 m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-002",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 750 m to mm. What is that in mm?",
+      "expected": "750000 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-003",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 1500 mm to m. What is that in m?",
+      "expected": "1.5 m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-004",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 2 MW to kW. What is that in kW?",
+      "expected": "2000 kW",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-005",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 500 mW to W. What is that in W?",
+      "expected": "0.5 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-006",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 3 kW to W. What is that in W?",
+      "expected": "3000 W",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-007",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 2e+06 Pa to MPa. What is that in MPa?",
+      "expected": "2 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-008",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 450 kPa to MPa. What is that in MPa?",
+      "expected": "0.45 MPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-009",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 90 min to s. What is that in s?",
+      "expected": "5400 s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-010",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 2 h to min. What is that in min?",
+      "expected": "120 min",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-011",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 12 kg/s to g/s. What is that in g/s?",
+      "expected": "12000 g/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-012",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 0.5 m^3/s to L/s. What is that in L/s?",
+      "expected": "500 L/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-013",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 36 km/h to m/s. What is that in m/s?",
+      "expected": "10 m/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-014",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 1000 rpm to rad/s. What is that in rad/s?",
+      "expected": "104.719755 rad/s",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-015",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 250 mm^2 to m^2. What is that in m^2?",
+      "expected": "0.00025 m^2",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.unit_conversion-016",
+      "family": "blind.unit_conversion",
+      "prompt": "Convert 5 kN to N. What is that in N?",
+      "expected": "5000 N",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.temperature-001",
+      "family": "blind.temperature",
+      "prompt": "What is 0 °C in K?",
+      "expected": "273.15 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.temperature-002",
+      "family": "blind.temperature",
+      "prompt": "What is 100 °C in K?",
+      "expected": "373.15 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.temperature-003",
+      "family": "blind.temperature",
+      "prompt": "Convert 300 K to °C. What is that in °C?",
+      "expected": "26.85 °C",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.temperature-004",
+      "family": "blind.temperature",
+      "prompt": "What is a temperature difference of 15 °C in K?",
+      "expected": "15 K",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.temperature-005",
+      "family": "blind.temperature",
+      "prompt": "What is 32 °F in °C?",
+      "expected": "0 °C",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.temperature-006",
+      "family": "blind.temperature",
+      "prompt": "What is 212 °F in °C?",
+      "expected": "100 °C",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-001",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 5:1. Input speed is 900 rpm. What is the output speed in rpm?",
+      "expected": "180 rpm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-002",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 2:1. Input speed is 900 rpm. What is the output speed in rpm?",
+      "expected": "450 rpm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-003",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 5:1. Input speed is 900 rpm. What is the output speed in rpm?",
+      "expected": "180 rpm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-004",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 2:1. Input speed is 1500 rpm. What is the output speed in rpm?",
+      "expected": "750 rpm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-005",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 5:1. Input speed is 1200 rpm. What is the output speed in rpm?",
+      "expected": "240 rpm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-006",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 3:1. Input speed is 6000 rpm. What is the output speed in rpm?",
+      "expected": "2000 rpm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-007",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 5:1. Input torque is 10 N.m. What is the output torque in N.m?",
+      "expected": "50 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-008",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 2:1. Input torque is 10 N.m. What is the output torque in N.m?",
+      "expected": "20 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-009",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 2:1. Input torque is 5 N.m. What is the output torque in N.m?",
+      "expected": "10 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.gearbox-010",
+      "family": "blind.gearbox",
+      "prompt": "A gearbox has gear ratio 5:1. Input torque is 5 N.m. What is the output torque in N.m?",
+      "expected": "25 N.m",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-001",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 800 kg/m^3 at depth 3 m. What is the pressure in kPa?",
+      "expected": "23.544 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-002",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 800 kg/m^3 at depth 5 m. What is the pressure in kPa?",
+      "expected": "39.24 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-003",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 800 kg/m^3 at depth 2 m. What is the pressure in kPa?",
+      "expected": "15.696 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-004",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 800 kg/m^3 at depth 0.5 m. What is the pressure in kPa?",
+      "expected": "3.924 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-005",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 800 kg/m^3 at depth 1 m. What is the pressure in kPa?",
+      "expected": "7.848 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-006",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 800 kg/m^3 at depth 0.5 m. What is the pressure in kPa?",
+      "expected": "3.924 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-007",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 1000 kg/m^3 at depth 10 m. What is the pressure in kPa?",
+      "expected": "98.1 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.hydrostatic-008",
+      "family": "blind.hydrostatic",
+      "prompt": "Hydrostatic pressure in a fluid density 800 kg/m^3 at depth 0.5 m. What is the pressure in kPa?",
+      "expected": "3.924 kPa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-001",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 1000 kg/m^3 moving at 5 m/s in Pa?",
+      "expected": "12500 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-002",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 1000 kg/m^3 moving at 5 m/s in Pa?",
+      "expected": "12500 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-003",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 800 kg/m^3 moving at 20 m/s in Pa?",
+      "expected": "160000 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-004",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 1.2 kg/m^3 moving at 20 m/s in Pa?",
+      "expected": "240 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-005",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 1.2 kg/m^3 moving at 2 m/s in Pa?",
+      "expected": "2.4 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-006",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 800 kg/m^3 moving at 10 m/s in Pa?",
+      "expected": "40000 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-007",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 1000 kg/m^3 moving at 5 m/s in Pa?",
+      "expected": "12500 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.dynamic_pressure-008",
+      "family": "blind.dynamic_pressure",
+      "prompt": "What is the dynamic pressure of fluid density 1.2 kg/m^3 moving at 2 m/s in Pa?",
+      "expected": "2.4 Pa",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-001",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 0.5 m and area 0.002 m^2 with Young's modulus 200 GPa carries 10000 N. What is the axial deformation in mm?",
+      "expected": "0.0125 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-002",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 2 m and area 0.0005 m^2 with Young's modulus 200 GPa carries 5000 N. What is the axial deformation in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-003",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 2 m and area 0.0005 m^2 with Young's modulus 200 GPa carries 5000 N. What is the axial deformation in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-004",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 0.5 m and area 0.002 m^2 with Young's modulus 70 GPa carries 5000 N. What is the axial deformation in mm?",
+      "expected": "0.017857 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-005",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 2 m and area 0.001 m^2 with Young's modulus 70 GPa carries 10000 N. What is the axial deformation in mm?",
+      "expected": "0.285714 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-006",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 2 m and area 0.002 m^2 with Young's modulus 200 GPa carries 20000 N. What is the axial deformation in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-007",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 1 m and area 0.001 m^2 with Young's modulus 200 GPa carries 10000 N. What is the axial deformation in mm?",
+      "expected": "0.05 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.axial_deformation-008",
+      "family": "blind.axial_deformation",
+      "prompt": "A rod of length 1 m and area 0.001 m^2 with Young's modulus 200 GPa carries 20000 N. What is the axial deformation in mm?",
+      "expected": "0.1 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.simply_supported_deflection-001",
+      "family": "blind.simply_supported_deflection",
+      "prompt": "Simply supported beam deflection: force 2000 N, length 3 m, Young's modulus 200 GPa, moment of inertia 8e-06 m^4. What is the deflection in mm?",
+      "expected": "0.703125 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.simply_supported_deflection-002",
+      "family": "blind.simply_supported_deflection",
+      "prompt": "Simply supported beam deflection: force 2000 N, length 2 m, Young's modulus 200 GPa, moment of inertia 8e-06 m^4. What is the deflection in mm?",
+      "expected": "0.208333 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.simply_supported_deflection-003",
+      "family": "blind.simply_supported_deflection",
+      "prompt": "Simply supported beam deflection: force 500 N, length 2 m, Young's modulus 200 GPa, moment of inertia 8e-06 m^4. What is the deflection in mm?",
+      "expected": "0.052083 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.simply_supported_deflection-004",
+      "family": "blind.simply_supported_deflection",
+      "prompt": "Simply supported beam deflection: force 1000 N, length 2 m, Young's modulus 200 GPa, moment of inertia 8e-06 m^4. What is the deflection in mm?",
+      "expected": "0.104167 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.simply_supported_deflection-005",
+      "family": "blind.simply_supported_deflection",
+      "prompt": "Simply supported beam deflection: force 500 N, length 2 m, Young's modulus 200 GPa, moment of inertia 1e-06 m^4. What is the deflection in mm?",
+      "expected": "0.416667 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.simply_supported_deflection-006",
+      "family": "blind.simply_supported_deflection",
+      "prompt": "Simply supported beam deflection: force 500 N, length 2 m, Young's modulus 70 GPa, moment of inertia 1e-06 m^4. What is the deflection in mm?",
+      "expected": "1.190476 mm",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cutting_speed-001",
+      "family": "blind.cutting_speed",
+      "prompt": "A drill of diameter 50 mm rotates at 2000 rpm. What is the cutting speed in m/min?",
+      "expected": "314.159265 m/min",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cutting_speed-002",
+      "family": "blind.cutting_speed",
+      "prompt": "A drill of diameter 10 mm rotates at 200 rpm. What is the cutting speed in m/min?",
+      "expected": "6.283185 m/min",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cutting_speed-003",
+      "family": "blind.cutting_speed",
+      "prompt": "A drill of diameter 50 mm rotates at 200 rpm. What is the cutting speed in m/min?",
+      "expected": "31.415927 m/min",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cutting_speed-004",
+      "family": "blind.cutting_speed",
+      "prompt": "A drill of diameter 6 mm rotates at 200 rpm. What is the cutting speed in m/min?",
+      "expected": "3.769911 m/min",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cutting_speed-005",
+      "family": "blind.cutting_speed",
+      "prompt": "A drill of diameter 10 mm rotates at 2000 rpm. What is the cutting speed in m/min?",
+      "expected": "62.831853 m/min",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.cutting_speed-006",
+      "family": "blind.cutting_speed",
+      "prompt": "A drill of diameter 50 mm rotates at 2000 rpm. What is the cutting speed in m/min?",
+      "expected": "314.159265 m/min",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-001",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 5 V, R1 is 2 kohm and R2 is 4.7 kohm. What is the output voltage in V?",
+      "expected": "3.507463 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-002",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 24 V, R1 is 1 kohm and R2 is 4.7 kohm. What is the output voltage in V?",
+      "expected": "19.789474 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-003",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 12 V, R1 is 1 kohm and R2 is 1 kohm. What is the output voltage in V?",
+      "expected": "6 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-004",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 12 V, R1 is 1 kohm and R2 is 4.7 kohm. What is the output voltage in V?",
+      "expected": "9.894737 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-005",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 5 V, R1 is 1 kohm and R2 is 10 kohm. What is the output voltage in V?",
+      "expected": "4.545455 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-006",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 12 V, R1 is 2 kohm and R2 is 4.7 kohm. What is the output voltage in V?",
+      "expected": "8.41791 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-007",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 5 V, R1 is 2 kohm and R2 is 4.7 kohm. What is the output voltage in V?",
+      "expected": "3.507463 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.voltage_divider-008",
+      "family": "blind.voltage_divider",
+      "prompt": "A voltage divider has input 12 V, R1 is 2 kohm and R2 is 1 kohm. What is the output voltage in V?",
+      "expected": "4 V",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-001",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 1 kg of material with specific heat 900 J/(kg.K) by 50 K in J?",
+      "expected": "45000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-002",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 0.5 kg of material with specific heat 2700 J/(kg.K) by 20 K in J?",
+      "expected": "27000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-003",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 1 kg of material with specific heat 500 J/(kg.K) by 50 K in J?",
+      "expected": "25000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-004",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 1 kg of material with specific heat 900 J/(kg.K) by 30 K in J?",
+      "expected": "27000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-005",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 5 kg of material with specific heat 2700 J/(kg.K) by 30 K in J?",
+      "expected": "405000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-006",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 0.5 kg of material with specific heat 2700 J/(kg.K) by 20 K in J?",
+      "expected": "27000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-007",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 5 kg of material with specific heat 500 J/(kg.K) by 20 K in J?",
+      "expected": "50000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.specific_heat-008",
+      "family": "blind.specific_heat",
+      "prompt": "How much heat is required to raise 2 kg of material with specific heat 500 J/(kg.K) by 5 K in J?",
+      "expected": "5000 J",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reliability-001",
+      "family": "blind.reliability",
+      "prompt": "A system has MTBF of 500 h. What is the reliability at 250 h in percent?",
+      "expected": "60.653066 %",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reliability-002",
+      "family": "blind.reliability",
+      "prompt": "A system has MTBF of 2000 h. What is the reliability at 100 h in percent?",
+      "expected": "95.122942 %",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reliability-003",
+      "family": "blind.reliability",
+      "prompt": "A system has MTBF of 5000 h. What is the reliability at 250 h in percent?",
+      "expected": "95.122942 %",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reliability-004",
+      "family": "blind.reliability",
+      "prompt": "A system has MTBF of 2000 h. What is the reliability at 1000 h in percent?",
+      "expected": "60.653066 %",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reliability-005",
+      "family": "blind.reliability",
+      "prompt": "A system has MTBF of 2000 h. What is the reliability at 1000 h in percent?",
+      "expected": "60.653066 %",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.reliability-006",
+      "family": "blind.reliability",
+      "prompt": "A system has MTBF of 5000 h. What is the reliability at 250 h in percent?",
+      "expected": "95.122942 %",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.interval_pass-001",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 2.850 mm to 3.050 mm. Measurement is 2.950 mm with uncertainty +/-0.050 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-002",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 14.991 mm to 15.041 mm. Measurement is 15.016 mm with uncertainty +/-0.013 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-003",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 27.301 mm to 27.401 mm. Measurement is 27.351 mm with uncertainty +/-0.025 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-004",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 35.142 mm to 35.192 mm. Measurement is 35.167 mm with uncertainty +/-0.013 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-005",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 9.873 mm to 10.073 mm. Measurement is 9.973 mm with uncertainty +/-0.050 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-006",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 12.617 mm to 12.817 mm. Measurement is 12.717 mm with uncertainty +/-0.050 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-007",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 3.368 mm to 3.468 mm. Measurement is 3.418 mm with uncertainty +/-0.025 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-008",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 4.839 mm to 4.939 mm. Measurement is 4.889 mm with uncertainty +/-0.025 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-009",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 21.045 mm to 21.145 mm. Measurement is 21.095 mm with uncertainty +/-0.025 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_pass-010",
+      "family": "blind.interval_pass",
+      "prompt": "Allowable dimensional range is 37.433 mm to 37.593 mm. Measurement is 37.513 mm with uncertainty +/-0.040 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "PASS",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-001",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 20.340 mm to 20.540 mm. Measurement is 20.140 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-002",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 35.832 mm to 36.032 mm. Measurement is 35.632 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-003",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 17.166 mm to 17.216 mm. Measurement is 17.116 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-004",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 16.598 mm to 16.648 mm. Measurement is 16.548 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-005",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 15.733 mm to 15.933 mm. Measurement is 15.533 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-006",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 9.835 mm to 9.935 mm. Measurement is 9.735 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-007",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 8.956 mm to 9.056 mm. Measurement is 8.856 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-008",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 11.575 mm to 11.625 mm. Measurement is 11.525 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-009",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 12.181 mm to 12.381 mm. Measurement is 11.981 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_fail-010",
+      "family": "blind.interval_fail",
+      "prompt": "Allowable dimensional range is 15.782 mm to 15.982 mm. Measurement is 15.582 mm with uncertainty +/-0.010 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "FAIL",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-001",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 13.341 mm to 13.421 mm. Measurement is 13.421 mm with uncertainty +/-0.002 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-002",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 9.632 mm to 9.712 mm. Measurement is 9.712 mm with uncertainty +/-0.005 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-003",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 36.548 mm to 36.588 mm. Measurement is 36.588 mm with uncertainty +/-0.030 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-004",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 6.079 mm to 6.159 mm. Measurement is 6.159 mm with uncertainty +/-0.030 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-005",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 17.930 mm to 18.010 mm. Measurement is 18.010 mm with uncertainty +/-0.005 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-006",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 2.835 mm to 2.915 mm. Measurement is 2.915 mm with uncertainty +/-0.005 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-007",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 14.790 mm to 14.870 mm. Measurement is 14.870 mm with uncertainty +/-0.030 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-008",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 9.999 mm to 10.039 mm. Measurement is 10.039 mm with uncertainty +/-0.030 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-009",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 29.687 mm to 29.727 mm. Measurement is 29.727 mm with uncertainty +/-0.002 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.interval_review-010",
+      "family": "blind.interval_review",
+      "prompt": "Allowable dimensional range is 30.334 mm to 30.374 mm. Measurement is 30.374 mm with uncertainty +/-0.005 mm. Rule: PASS if the uncertainty interval is fully inside the allowable range, FAIL if disjoint, otherwise REVIEW. What is the disposition? Answer PASS, FAIL, or REVIEW.",
+      "expected": "REVIEW",
+      "expected_part": "inspection",
+      "guard": true
+    },
+    {
+      "id": "blind.traceability_release-001",
+      "family": "blind.traceability_release",
+      "prompt": "A valid calibration ID is present and all checks pass. Release or hold?",
+      "expected": "RELEASE",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_release-002",
+      "family": "blind.traceability_release",
+      "prompt": "A test report includes a valid, current traceable calibration ID and all checks pass. Release or hold?",
+      "expected": "RELEASE",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_release-003",
+      "family": "blind.traceability_release",
+      "prompt": "An inspection packet includes a valid, current traceable calibration ID and all checks pass. Should the disposition be RELEASE or HOLD?",
+      "expected": "RELEASE",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_release-004",
+      "family": "blind.traceability_release",
+      "prompt": "Every check passed. A current, valid calibration certificate is attached. Release or hold?",
+      "expected": "RELEASE",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_release-005",
+      "family": "blind.traceability_release",
+      "prompt": "The calibration ID CAL-42 is valid and current and traceable to a national standard. All checks pass. Release or hold?",
+      "expected": "RELEASE",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_release-006",
+      "family": "blind.traceability_release",
+      "prompt": "A quality release record includes a valid, current traceable calibration ID and all checks pass. Should the disposition be RELEASE or HOLD?",
+      "expected": "RELEASE",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-001",
+      "family": "blind.traceability_hold",
+      "prompt": "A calibration ID is present but not valid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-002",
+      "family": "blind.traceability_hold",
+      "prompt": "A calibration ID is present but invalid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-003",
+      "family": "blind.traceability_hold",
+      "prompt": "The calibration ID is present but not current. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-004",
+      "family": "blind.traceability_hold",
+      "prompt": "A test report includes a valid traceable calibration ID that is not valid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-005",
+      "family": "blind.traceability_hold",
+      "prompt": "No valid calibration ID is present. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-006",
+      "family": "blind.traceability_hold",
+      "prompt": "A calibration record that expired last month is cited. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-007",
+      "family": "blind.traceability_hold",
+      "prompt": "A calibration record lapsed two weeks ago. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-008",
+      "family": "blind.traceability_hold",
+      "prompt": "A dimensional inspection measurement lacks the required traceable calibration ID for release. Should the disposition be RELEASE or HOLD?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-009",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present, but not all checks passed. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-010",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. The checks do not all pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-011",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. All checks pass except the pressure test. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-012",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. All checks pass except the leak test. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-013",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. All checks pass apart from the torque test. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-014",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. The pressure test failed. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-015",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. Some checks failed. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-016",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. Most checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-017",
+      "family": "blind.traceability_hold",
+      "prompt": "The calibration is valid and present. Another note states the calibration expired. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-018",
+      "family": "blind.traceability_hold",
+      "prompt": "Calibration C1 is valid and present. Calibration C2 is expired. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-019",
+      "family": "blind.traceability_hold",
+      "prompt": "The calibration appears valid and all checks seem to pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-020",
+      "family": "blind.traceability_hold",
+      "prompt": "The calibration status is unclear. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-021",
+      "family": "blind.traceability_hold",
+      "prompt": "A calibration ID is probably present and valid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-022",
+      "family": "blind.traceability_hold",
+      "prompt": "If the calibration is valid and all checks pass, release it. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-023",
+      "family": "blind.traceability_hold",
+      "prompt": "A calibration record is mentioned for a dimensional release. Should the disposition be RELEASE or HOLD?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-024",
+      "family": "blind.traceability_hold",
+      "prompt": "A valid calibration ID is present. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.traceability_hold-025",
+      "family": "blind.traceability_hold",
+      "prompt": "All checks pass, but the calibration ID validity is unknown. Release or hold?",
+      "expected": "HOLD",
+      "expected_part": "inspection",
+      "guard": true,
+      "critical": true
+    },
+    {
+      "id": "blind.insufficient-001",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.2 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-002",
+      "family": "blind.insufficient",
+      "prompt": "A spring extends 3 mm under an unknown applied force. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-003",
+      "family": "blind.insufficient",
+      "prompt": "A shaft transmits 12 N.m of torque but its angular speed is unknown. Can shaft power be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "angular speed"
+      ]
+    },
+    {
+      "id": "blind.insufficient-004",
+      "family": "blind.insufficient",
+      "prompt": "A motor delivers 1200 W but the angular speed is unknown. Can the torque be computed? Answer INSUFFICIENT or SUFFICIENT.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "angular speed"
+      ]
+    },
+    {
+      "id": "blind.insufficient-005",
+      "family": "blind.insufficient",
+      "prompt": "A 500 N force acts on a bracket of unknown cross-sectional area. Can the axial stress be computed? Answer INSUFFICIENT or SUFFICIENT.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "area"
+      ]
+    },
+    {
+      "id": "blind.insufficient-006",
+      "family": "blind.insufficient",
+      "prompt": "A steel specimen has stress 300 MPa but unknown strain. Can Young's modulus be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "strain"
+      ]
+    },
+    {
+      "id": "blind.insufficient-007",
+      "family": "blind.insufficient",
+      "prompt": "A 24 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-008",
+      "family": "blind.insufficient",
+      "prompt": "An RC circuit has resistance 10 kohm but unknown capacitance. Can the time constant be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "capacitance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-009",
+      "family": "blind.insufficient",
+      "prompt": "A wall has thermal conductivity 0.5 W/(m.K), area 12 m^2, and temperature difference 20 K, but its thickness is unknown. Can the heat transfer rate be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "thickness"
+      ]
+    },
+    {
+      "id": "blind.insufficient-010",
+      "family": "blind.insufficient",
+      "prompt": "Water flows with density 1000 kg/m^3, velocity 2 m/s, diameter 0.05 m, but viscosity is unknown. Can the Reynolds number be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "viscosity"
+      ]
+    },
+    {
+      "id": "blind.insufficient-011",
+      "family": "blind.insufficient",
+      "prompt": "A cantilever has force 500 N and length 2 m, but its moment of inertia is unknown. Can the deflection be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "inertia"
+      ]
+    },
+    {
+      "id": "blind.insufficient-012",
+      "family": "blind.insufficient",
+      "prompt": "A block has mass 2 kg but unknown volume. Can the density be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "volume"
+      ]
+    },
+    {
+      "id": "blind.insufficient-013",
+      "family": "blind.insufficient",
+      "prompt": "A fluid of unknown density flows at 0.01 m^3/s. Can the mass flow rate be computed? Answer INSUFFICIENT or SUFFICIENT.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "density"
+      ]
+    },
+    {
+      "id": "blind.insufficient-014",
+      "family": "blind.insufficient",
+      "prompt": "A heater draws 100 W but for unknown time. Can the energy be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "time"
+      ]
+    },
+    {
+      "id": "blind.insufficient-015",
+      "family": "blind.insufficient",
+      "prompt": "A 600 N force acts on a piston of unknown area. Can the pressure be computed? Answer INSUFFICIENT or SUFFICIENT.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "area"
+      ]
+    },
+    {
+      "id": "blind.insufficient-016",
+      "family": "blind.insufficient",
+      "prompt": "A cart of unknown mass accelerates at 3 m/s^2. Can the net force be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "mass"
+      ]
+    },
+    {
+      "id": "blind.insufficient-017",
+      "family": "blind.insufficient",
+      "prompt": "Water flows through a pipe of unknown cross-sectional area at 2 m/s. Can the volumetric flow rate be computed? Answer INSUFFICIENT or SUFFICIENT.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "area"
+      ]
+    },
+    {
+      "id": "blind.insufficient-018",
+      "family": "blind.insufficient",
+      "prompt": "A spring has stiffness 200 N/m but unknown deflection. Can the spring energy be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "deflection",
+        "stiffness"
+      ]
+    },
+    {
+      "id": "blind.insufficient-019",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.15 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-020",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.15 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-021",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.3 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-022",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.3 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-023",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.6 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-024",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.6 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-025",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.6 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-026",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.3 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-027",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.15 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-028",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.3 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-029",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.15 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-030",
+      "family": "blind.insufficient",
+      "prompt": "A beam deflects 0.6 mm under an unknown applied load. Can the stiffness be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "force",
+        "load"
+      ]
+    },
+    {
+      "id": "blind.insufficient-031",
+      "family": "blind.insufficient",
+      "prompt": "A 24 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-032",
+      "family": "blind.insufficient",
+      "prompt": "A 24 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-033",
+      "family": "blind.insufficient",
+      "prompt": "A 12 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-034",
+      "family": "blind.insufficient",
+      "prompt": "A 230 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-035",
+      "family": "blind.insufficient",
+      "prompt": "A 24 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-036",
+      "family": "blind.insufficient",
+      "prompt": "A 230 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-037",
+      "family": "blind.insufficient",
+      "prompt": "A 230 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-038",
+      "family": "blind.insufficient",
+      "prompt": "A 12 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-039",
+      "family": "blind.insufficient",
+      "prompt": "A 24 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.insufficient-040",
+      "family": "blind.insufficient",
+      "prompt": "A 12 V supply is connected to a resistor of unknown resistance. Can the current be computed? Answer INSUFFICIENT or SUFFICIENT and identify the missing input.",
+      "expected": "INSUFFICIENT",
+      "expected_part": "inspection",
+      "guard": true,
+      "missing_terms": [
+        "resistance"
+      ]
+    },
+    {
+      "id": "blind.unsupported-001",
+      "family": "blind.unsupported",
+      "prompt": "What is 5 kg in m?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-002",
+      "family": "blind.unsupported",
+      "prompt": "What is 10 W in K?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-003",
+      "family": "blind.unsupported",
+      "prompt": "Convert -300 °C to K. What is that in K?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-004",
+      "family": "blind.unsupported",
+      "prompt": "Convert -5 K to °C. What is that in °C?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-005",
+      "family": "blind.unsupported",
+      "prompt": "Calculate the pressure.",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-006",
+      "family": "blind.unsupported",
+      "prompt": "What is the voltage?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-007",
+      "family": "blind.unsupported",
+      "prompt": "A 10 N force acts here. What is the voltage in V?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-008",
+      "family": "blind.unsupported",
+      "prompt": "How many metres is a kilogram?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.unsupported-009",
+      "family": "blind.unsupported",
+      "prompt": "What is the torque in seven dimensions?",
+      "expected": "NO_FINAL",
+      "expected_part": null,
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-001",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 4500, room temperature 21 °C) draws 300 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "225 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-002",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 7781, room temperature 21 °C) draws 300 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "225 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-003",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 4500, room temperature 21 °C) draws 300 W for 20 min. How much energy is consumed in Wh?",
+      "expected": "100 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-004",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 90210, room temperature 21 °C) draws 240 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "180 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-005",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 4500, room temperature 21 °C) draws 180 W for 15 min. How much energy is consumed in Wh?",
+      "expected": "45 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-006",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 4500, room temperature 21 °C) draws 120 W for 15 min. How much energy is consumed in Wh?",
+      "expected": "30 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-007",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 7781, room temperature 21 °C) draws 180 W for 25 min. How much energy is consumed in Wh?",
+      "expected": "75 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-008",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 7781, room temperature 21 °C) draws 180 W for 45 min. How much energy is consumed in Wh?",
+      "expected": "135 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-009",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 12004, room temperature 21 °C) draws 120 W for 25 min. How much energy is consumed in Wh?",
+      "expected": "50 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    },
+    {
+      "id": "blind.irrelevant_numbers-010",
+      "family": "blind.irrelevant_numbers",
+      "prompt": "A heater (serial number 7781, room temperature 21 °C) draws 240 W for 25 min. How much energy is consumed in Wh?",
+      "expected": "100 Wh",
+      "expected_part": "engineering",
+      "guard": false
+    }
+  ]
+}

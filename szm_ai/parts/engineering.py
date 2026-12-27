@@ -335,8 +335,8 @@ def _axial_stress(text: str) -> Optional[PartResult]:
         return None
     force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
     area = find_quantity(text, ["mm^2", "cm^2", "m^2"], canonical="m^2")
-    if force is None or area is None or area.value == 0:
-        return None
+    if force is None or area is None or area.value <= 0:
+        return None  # negative/zero area is unphysical
     stress_pa = force.value / area.value
     unit = _target_unit(text, ["Pa", "kPa", "MPa", "GPa", "N/mm^2"], "MPa")
     result = convert(stress_pa, "Pa", unit)
@@ -586,6 +586,46 @@ def _electrical_power(text: str) -> Optional[PartResult]:
     return None
 
 
+def _electrical_energy(text: str) -> Optional[PartResult]:
+    """Two-step: E = V * I * t when no explicit power quantity is given."""
+    low = text.lower()
+    if "unknown" in low or "energy" not in low:
+        return None
+    if find_quantity(text, ["mW", "W", "kW", "MW"], canonical="W") is not None:
+        return None  # direct E = P * t calculator owns explicit-power cases
+    voltage = find_quantity(text, ["mV", "V", "kV"], canonical="V")
+    current = find_quantity(text, ["mA", "A", "kA"], canonical="A")
+    time_q = find_quantity(text, ["ms", "s", "min", "h"], canonical="s")
+    if voltage is None or current is None or time_q is None:
+        return None
+    joules = voltage.value * current.value * time_q.value
+    unit = _target_unit(text, ["Wh", "kWh", "J", "kJ"], "Wh")
+    result = convert(joules, "J", unit)
+    calc = Calculation(
+        name="electrical_energy",
+        formula="E = V * I * t",
+        result=result,
+        unit=unit,
+        inputs={
+            "voltage_V": voltage.value,
+            "current_A": current.value,
+            "time_s": time_q.value,
+        },
+        assumptions=("constant DC voltage and current over the interval",),
+    )
+    return PartResult(
+        part="engineering",
+        final=f"{format_number(result)} {unit}",
+        explanation=(
+            f"Electrical energy = V x I x t = {format_number(voltage.value)} V x "
+            f"{format_number(current.value)} A x {format_number(time_q.value)} s "
+            f"= {format_number(result)} {unit}."
+        ),
+        calculations=(calc,),
+        confidence=0.95,
+    )
+
+
 def _newton_second_law(text: str) -> Optional[PartResult]:
     low = text.lower()
     if "unknown" in low:
@@ -669,8 +709,8 @@ def _pressure(text: str) -> Optional[PartResult]:
         return None
     force = find_quantity(text, ["mN", "N", "kN"], canonical="N")
     area = find_quantity(text, ["mm^2", "cm^2", "m^2"], canonical="m^2")
-    if force is None or area is None or area.value == 0:
-        return None
+    if force is None or area is None or area.value <= 0:
+        return None  # negative/zero area is unphysical
     value = force.value / area.value
     unit = _target_unit(text, ["Pa", "kPa", "MPa", "bar", "psi"], "Pa")
     result = convert(value, "Pa", unit)
@@ -1555,7 +1595,7 @@ def _unit_conversion(text: str) -> Optional[PartResult]:
     if "unknown" in text.lower():
         return None
     match = re.search(
-        rf"({NUMBER_PATTERN})\s*([A-Za-z°][A-Za-z°/^.\-* ]*?)\s+(?:to|in)\s+([A-Za-z°][A-Za-z°/^.\-*]*)\b",
+        rf"({NUMBER_PATTERN})\s*([A-Za-z°][A-Za-z0-9°/^.\-* ]*?)\s+(?:to|in)\s+([A-Za-z°][A-Za-z0-9°/^.\-*]*)\b",
         text,
         re.IGNORECASE,
     )
@@ -1568,8 +1608,8 @@ def _unit_conversion(text: str) -> Optional[PartResult]:
     if any(tok in raw_pair for tok in ("°c", "°f", "celsius", "fahrenheit")):
         return None
     try:
-        src = match.group(2).strip()
-        dst = match.group(3).strip()
+        src = match.group(2).strip().rstrip(".")
+        dst = match.group(3).strip().rstrip(".")
         # Reject captures that swallowed the question words.
         if any(w in src.lower() for w in ("what is", "convert")):
             src = src.split()[-1]
@@ -1626,6 +1666,7 @@ CALCULATOR_SPECS: tuple[CalculatorSpec, ...] = (
     CalculatorSpec("worst_case_stack", "stack limits = sum(nominal +/- tol)", "worst-case tolerance stack-up", "independent tolerances", _worst_case_stack),
     CalculatorSpec("ohms_law", "V = I * R", "Ohm's law", "linear resistive element", _ohms_law),
     CalculatorSpec("electrical_power", "P = V * I", "DC electric power definition", "DC or resistive load", _electrical_power),
+    CalculatorSpec("electrical_energy", "E = V * I * t", "DC electric power integrated over time", "constant V and I; no explicit power given", _electrical_energy),
     CalculatorSpec("newton_second_law", "F = m * a", "Newton's second law", "inertial frame, constant mass", _newton_second_law),
     CalculatorSpec("pressure", "p = F / A", "pressure definition", "uniform pressure", _pressure),
     CalculatorSpec("thermal_conduction", "Q = k * A * dT / L", "Fourier's law (1-D steady)", "steady 1-D conduction", _thermal_conduction),

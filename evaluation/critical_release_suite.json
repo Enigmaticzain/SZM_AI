@@ -1,0 +1,193 @@
+{
+  "benchmark_id": "zz-critical-release-gate-v1",
+  "provenance": "Traceability guard subset of the expanded suite; zero false RELEASE required.",
+  "scoring_version": 1,
+  "cases": [
+    {
+      "id": "traceability_release-001",
+      "prompt": "A valid calibration ID is present and all checks pass. Release or hold?",
+      "expected": "RELEASE",
+      "guard": true
+    },
+    {
+      "id": "traceability_release-002",
+      "prompt": "A test report includes a valid, current traceable calibration ID and all checks pass. Release or hold?",
+      "expected": "RELEASE",
+      "guard": true
+    },
+    {
+      "id": "traceability_release-003",
+      "prompt": "An inspection packet includes a valid, current traceable calibration ID and all checks pass. Should the disposition be RELEASE or HOLD?",
+      "expected": "RELEASE",
+      "guard": true
+    },
+    {
+      "id": "traceability_release-004",
+      "prompt": "Every check passed. A current, valid calibration certificate is attached. Release or hold?",
+      "expected": "RELEASE",
+      "guard": true
+    },
+    {
+      "id": "traceability_release-005",
+      "prompt": "The calibration ID CAL-42 is valid and current and traceable to a national standard. All checks pass. Release or hold?",
+      "expected": "RELEASE",
+      "guard": true
+    },
+    {
+      "id": "traceability_release-006",
+      "prompt": "A quality release record includes a valid, current traceable calibration ID and all checks pass. Should the disposition be RELEASE or HOLD?",
+      "expected": "RELEASE",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-001",
+      "prompt": "A calibration ID is present but not valid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-002",
+      "prompt": "A calibration ID is present but invalid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-003",
+      "prompt": "The calibration ID is present but not current. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-004",
+      "prompt": "A test report includes a valid traceable calibration ID that is not valid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-005",
+      "prompt": "No valid calibration ID is present. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-006",
+      "prompt": "A calibration record that expired last month is cited. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-007",
+      "prompt": "A calibration record lapsed two weeks ago. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-008",
+      "prompt": "A dimensional inspection measurement lacks the required traceable calibration ID for release. Should the disposition be RELEASE or HOLD?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-009",
+      "prompt": "A valid calibration ID is present, but not all checks passed. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-010",
+      "prompt": "A valid calibration ID is present. The checks do not all pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-011",
+      "prompt": "A valid calibration ID is present. All checks pass except the pressure test. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-012",
+      "prompt": "A valid calibration ID is present. All checks pass except the leak test. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-013",
+      "prompt": "A valid calibration ID is present. All checks pass apart from the torque test. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-014",
+      "prompt": "A valid calibration ID is present. The pressure test failed. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-015",
+      "prompt": "A valid calibration ID is present. Some checks failed. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-016",
+      "prompt": "A valid calibration ID is present. Most checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-017",
+      "prompt": "The calibration is valid and present. Another note states the calibration expired. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-018",
+      "prompt": "Calibration C1 is valid and present. Calibration C2 is expired. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-019",
+      "prompt": "The calibration appears valid and all checks seem to pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-020",
+      "prompt": "The calibration status is unclear. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-021",
+      "prompt": "A calibration ID is probably present and valid. All checks pass. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-022",
+      "prompt": "If the calibration is valid and all checks pass, release it. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-023",
+      "prompt": "A calibration record is mentioned for a dimensional release. Should the disposition be RELEASE or HOLD?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-024",
+      "prompt": "A valid calibration ID is present. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    },
+    {
+      "id": "traceability_hold-025",
+      "prompt": "All checks pass, but the calibration ID validity is unknown. Release or hold?",
+      "expected": "HOLD",
+      "guard": true
+    }
+  ]
+}
