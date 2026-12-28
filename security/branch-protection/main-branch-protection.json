@@ -1,0 +1,19 @@
+{
+  "$comment": "Reviewed automation for GitHub branch protection on the default branch (main). Equivalent to the REST body for PUT /repos/{owner}/{repo}/branches/{branch}/protection. Apply only with the owner's explicit authorization. See docs/security/ADMIN_SETUP_CHECKLIST.md.",
+  "required_status_checks": {
+    "enforcement_level": "active",
+    "contexts": [
+      "Security gate / repository security policy",
+      "Security gate / security regression tests"
+    ]
+  },
+  "required_pull_request_reviews": {
+    "required_approving_review_count": 1,
+    "dismiss_stale_reviews": true,
+    "require_code_owner_reviews": true
+  },
+  "restrictions": null,
+  "enforce_admins": false,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}

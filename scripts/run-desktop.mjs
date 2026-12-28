@@ -17,7 +17,8 @@ const electronEnv = { ...process.env };
 delete electronEnv.ELECTRON_RUN_AS_NODE;
 delete electronEnv.ELECTRON_NO_ATTACH_CONSOLE;
 
-const electronProcess = spawn(electronBin, ["--no-sandbox", "--disable-gpu", "."], {
+// Launch Electron with the renderer sandbox enabled.
+const electronProcess = spawn(electronBin, ["--disable-gpu", "."], {
   cwd: rootDir,
   stdio: "inherit",
   env: electronEnv,

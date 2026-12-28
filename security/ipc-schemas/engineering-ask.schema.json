@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://szm.example/schemas/engineering-ask.schema.json",
+  "title": "SZM engineering:ask IPC envelope",
+  "description": "Renderer-to-main request for the deterministic engineering core. The renderer supplies ONLY a question string; additional properties are rejected so an injected field can never be forwarded to the native handler. Validate with: python3 scripts/security/security_check.py validate-ipc security/ipc-schemas/engineering-ask.schema.json <message.json>",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["question"],
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    }
+  }
+}

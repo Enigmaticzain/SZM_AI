@@ -1,0 +1,24 @@
+# Owner review signal; requires an admin-configured ruleset for enforcement.
+* @Enigmaticzain
+
+# ---------------------------------------------------------------------------
+# Security-critical surfaces (see docs/security/ADMIN_SETUP_CHECKLIST.md).
+# The default `*` rule already names the owner; these entries make the security
+# boundary explicit so a future ruleset can require code-owner review here even
+# if ordinary development is left on a lighter path.
+# ---------------------------------------------------------------------------
+/.github/workflows/ @Enigmaticzain
+/.github/CODEOWNERS @Enigmaticzain
+/.github/dependabot.yml @Enigmaticzain
+/SECURITY.md @Enigmaticzain
+/security/ @Enigmaticzain
+/scripts/security/ @Enigmaticzain
+/tests/security/ @Enigmaticzain
+/main.cjs @Enigmaticzain
+/preload.cjs @Enigmaticzain
+/package.json @Enigmaticzain
+/package-lock.json @Enigmaticzain
+/pyproject.toml @Enigmaticzain
+/szm_ai/security.py @Enigmaticzain
+/LegendaryAI_Assistant/executor/ @Enigmaticzain
+/.vscode/ @Enigmaticzain

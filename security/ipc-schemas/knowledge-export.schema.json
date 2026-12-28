@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://szm.example/schemas/knowledge-export.schema.json",
+  "title": "SZM knowledge:export IPC envelope",
+  "description": "Renderer-to-main request to write the knowledge base to a user-chosen save path. The suggested name is sanitized to a plain basename; additional properties are rejected. Validate with: python3 scripts/security/security_check.py validate-ipc security/ipc-schemas/knowledge-export.schema.json <message.json>",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["data"],
+  "properties": {
+    "data": {
+      "type": "string",
+      "maxLength": 8388608
+    },
+    "suggestedName": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._-]{1,128}$"
+    }
+  }
+}

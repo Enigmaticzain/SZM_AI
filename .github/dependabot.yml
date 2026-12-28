@@ -1,0 +1,31 @@
+# Dependabot configuration — scoped to maintained ecosystems only.
+# Build outputs and virtualenvs are ignored by .gitignore and never updated.
+# See docs/security/DEPENDENCY_POLICY.md for the review process.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "security"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "security"
+
+  - package-ecosystem: "pip"
+    directory: "/LegendaryAI_Assistant"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - "security"

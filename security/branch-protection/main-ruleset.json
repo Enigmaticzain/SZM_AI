@@ -1,0 +1,42 @@
+{
+  "$comment": "Reviewed automation for a GitHub repository ruleset enforcing protection on the main branch. Equivalent to the body for POST /repos/{owner}/{repo}/rulesets. Apply only with the owner's explicit authorization. See docs/security/ADMIN_SETUP_CHECKLIST.md.",
+  "name": "main-branch-protection",
+  "target": "branch",
+  "source_type": "Repository",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "exclude": [],
+      "include": ["~HEAD"]
+    }
+  },
+  "rules": [
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews": true,
+        "required_review_thread_resolution": true,
+        "require_code_owner_review": true
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_status_checks": [
+          { "type": "All", "contexts": ["Security gate / repository security policy"] },
+          { "type": "All", "contexts": ["Security gate / security regression tests"] }
+        ],
+        "merge_queue": false
+      }
+    },
+    {
+      "type": "deletion",
+      "parameters": {}
+    },
+    {
+      "type": "required_signatures",
+      "parameters": { "active": true }
+    }
+  ]
+}

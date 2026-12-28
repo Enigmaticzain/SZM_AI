@@ -77,7 +77,8 @@ viteProcess.on("exit", (code) => {
 
 await waitForServer("http://127.0.0.1:5173");
 
-const electronProcess = spawn(electronBin, ["--no-sandbox", "--disable-gpu", "."], {
+// Launch Electron with the renderer sandbox enabled.
+const electronProcess = spawn(electronBin, ["--disable-gpu", "."], {
   cwd: rootDir,
   stdio: "inherit",
   env: {
