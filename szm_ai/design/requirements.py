@@ -16,7 +16,7 @@ Q = rf"({NUMBER_PATTERN})\s*([A-Za-z%][A-Za-z0-9/^]*)"
 L = rf"({NUMBER_PATTERN})\s*(mm|cm|m|in|ft|inches)?"
 FAMILIES = {
     "plate": r"\bplate\b",
-    "fit": r"\b(?:nominal fit|radial clearance|dimensional fit)\b",
+    "fit": r"\b(?:nominal fit|radial clearance|dimensional fit|(?:hole|bore) fit)\b",
     "dc": r"\bdc power and energy\b",
     "shaft": r"\bshaft (?:support )?reactions\b",
     "gear": r"\bgear train\b",
@@ -86,6 +86,10 @@ def parse(req, context, question):
                 continue
             correction = bool(re.match(r"correction\s*:", raw, re.I))
             clause = re.sub(r"^correction\s*:\s*", "", raw, flags=re.I)
+            if req.family == "plate" and (m := re.fullmatch(
+                    rf"repeat with a {Q} mass[- ]reduction target", clause, re.I)):
+                correction = True
+                clause = "target " + " ".join(m.groups())
             kind = "confirmed"
             if re.match(r"^(?:estimate[d]?|assume[d]?)\s+", clause, re.I):
                 kind = "estimate" if clause.lower().startswith("est") else "assumption"
@@ -158,7 +162,7 @@ def parse(req, context, question):
                         req.forbidden.discard("hole")
                     req.adjustable.add("hole")
                     continue
-                if match(r"(?:only change thickness|permit plate thickness changes|everything fixed except thickness)"):
+                if match(r"(?:only change thickness|permit plate thickness changes(?: while retaining the original hole geometry and material)?|everything fixed except thickness)"):
                     if correction:
                         req.adjustable.clear()
                         req.forbidden.discard("depth")
@@ -174,7 +178,7 @@ def parse(req, context, question):
                         req.adjustable.discard("depth")
                     req.forbidden.add("depth")
                     continue
-                if match(r"(?:material (?:remains )?unchanged|keep material fixed|uniform plate with no additional features)"):
+                if match(r"(?:material (?:remains )?unchanged|keep material fixed|do not change material|uniform plate with no additional features)"):
                     continue
                 if match("calculate mass in kg|net volume|check nominal fit"):
                     label("task", clause.lower())
@@ -193,6 +197,10 @@ def parse(req, context, question):
                           "density": "density", "minimum radial clearance": "clearance",
                           "maximum mass": "weight_limit"}
             elif req.family == "fit":
+                if m := match(rf"does (?:a |an )?{Q} (?:hole|bore) fit (?:a |an )?{Q} (?:pin|bolt)"):
+                    put("bore", m[1], m[2])
+                    put("pin", m[3], m[4])
+                    continue
                 if match("(?:check )?(?:nominal|dimensional) fit|radial clearance"):
                     continue
                 fields = {"bore|hole": "bore", "pin|bolt": "pin", "minimum radial clearance": "clearance"}

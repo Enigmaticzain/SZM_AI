@@ -22,7 +22,8 @@ def fit(a):
         a.alternatives.append(dict(minimum_bore_mm=float(dec(v["pin"])+2*limit),
                                    role="if bore change authorized"))
     return a.finish(f"Radial clearance {gap:g} mm. Required at least {limit:g} mm. " +
-                    ("Nominal fit." if ok else "Nominal fit rejected."))
+                    ("Nominal fit." if ok else "Nominal fit rejected."),
+                    proof="The specified bore and pin fix the only possible nominal gap.")
 
 
 def electrical(a):
@@ -109,4 +110,5 @@ def thermal(a):
              close(v["rise"], rise) and close(v["total_resistance"], sum(dec(v[k]) for k in stages)))
     if "limit" in v:
         a.constrain("rise", rise, "<=", dec(v["limit"]), "K")
-    return a.finish(f"Total resistance {v['total_resistance']:.12g} K/W. Rise {rise:g} K.")
+    return a.finish(f"Total resistance {v['total_resistance']:.12g} K/W. Rise {rise:g} K.",
+                    proof="The given heat flow and series path uniquely determine the rise.")

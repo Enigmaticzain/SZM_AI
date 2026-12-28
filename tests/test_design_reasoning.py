@@ -248,6 +248,29 @@ class EngineeringPathTests(unittest.TestCase):
         self.assertEqual((p, comp), original)
         self.assertEqual([v["status"] for v in demo().values()], ["ok", "proposal", "proposal", "ok", "proposal"])
 
+    def test_each_rejection_has_a_proof_and_no_change(self):
+        for row in read_cases():
+            if row["status"] == "proven_infeasible":
+                a = plan(row["prompt"])
+                self.assertTrue(a["infeasibility_proof"], row["id"])
+                self.assertTrue(any(not c["satisfied"] for c in a["constraints"]))
+                self.assertFalse(a["changes"])
+
+    def test_unproven_failure_and_nonoptimal_design_are_inconclusive(self):
+        # Neither an unsuccessful search nor a feasible but nonminimal guess
+        # may be reported as a solved optimization.
+        for guess in (9.1, 9.99):
+            with patch("szm_ai.design.plate.choose_size", return_value=guess):
+                decision = plate_request(TASKS["B"])
+                self.assertEqual(decision["status"], "search_inconclusive")
+                self.assertFalse(decision["changes"])
+                self.assertFalse(decision["infeasibility_proof"])
+
+    def test_reconsider_previous_request(self):
+        b = plan("Repeat with a 1 percent mass-reduction target.", PLATE + TASKS["A"])
+        self.assertAlmostEqual(b["changes"][0]["proposed"], 9.96436617005956)
+        self.assertEqual(plan("Does a 7 mm hole fit an 8 mm bolt?")["status"], "proven_infeasible")
+
     def test_gate_and_held_out_registry(self):
         cases = read_cases()
         hashes = _held_out_hashes()

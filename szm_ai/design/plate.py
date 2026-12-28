@@ -78,7 +78,8 @@ def plate(a):
             optimize_depth(a, goals, v)
 
     out = g.run(*goals)
-    a.verify("Independent block minus four cylinder volumes", close(out["original_volume"], base))
+    a.verify("Independent block minus four cylinder volumes",
+             close(out["original_volume"], base) and close(out["area"], base/dec(t)))
     if "bolt" in v:
         a.verify("Reconstruct nominal hole", close(2*out["original_clearance"]+v["bolt"], d))
     if "mass" in out:
@@ -96,11 +97,12 @@ def plate(a):
         gap = (dec(worst)-dec(v["bolt"]))/2
         if task == "check nominal fit":
             a.verify("All shanks, including the changed hole",
-                     close(min(out["original_clearance"], out["radial_clearance"]), gap))
+                     close(min(out["original_clearance"], out["radial_clearance"]), gap)
+                     and close(v["bolt"] + 2*out["radial_clearance"], v.get("changed_hole", d)))
         ok = a.constrain("minimum radial clearance", gap, ">=", dec(v.get("clearance", 0)), "mm")
         lines.append(f"Minimum radial clearance {gap:g} mm. " +
                      ("Nominal fit." if ok else "Nominal fit rejected."))
-    return a.finish(" ".join(lines))
+    return a.finish(" ".join(lines), proof="The evaluated dimensions and bolt envelopes are fixed.")
 
 
 def choose_size(required, upper, length, width, depth, hole, target, **options):
@@ -242,8 +244,10 @@ def check_design(a, v, out, base, envelope):
     lines = [f"Original net volume {float(base):.13g} mm³."]
     if "diameter" in out:
         cap = a.req.ranges["hole"][1]
+        factor = dec(v["depth"])*(dec(cap)**2-dec(v["hole"])**2)
         lines.append(f"With fixed thickness and material, removed volume increases with d². "
-                     f"At {cap:g} mm the bound is πt(u²−d²) = {out['max_volume_reduction']:.12g} mm³ "
+                     f"At {cap:g} mm the bound is πt(u²−d²) = {float(factor):.12g}π mm³ "
+                     f"≈ {out['max_volume_reduction']:.12g} mm³ "
                      f"or {out['max_reduction']:.12g}%.")
         a.alternatives.append(dict(diameter_mm=cap, reduction_percent=out["max_reduction"],
                                    role="upper bound, not an approved change"))
@@ -255,6 +259,9 @@ def check_design(a, v, out, base, envelope):
         lines.append(f"Evaluated common diameter {d!r} mm.")
     else:
         lines.append(f"Fixed hole area and material give m'/m = t'/t. Evaluated thickness {t!r} mm.")
+        if not met and v["target"] < 100:
+            a.alternatives.append(dict(maximum_floor_mm=v["depth"]*(1-v["target"]/100),
+                                       role="continuous relaxation for reduction alone"))
     lines.append(f"Reduction {float(reduction):.12g}% against {v['target']:g}% required.")
     violations = [c["parameter"] for c in a.constraints if not c["satisfied"]]
     if violations:
@@ -265,4 +272,24 @@ def check_design(a, v, out, base, envelope):
             if t != v.get("floor"):
                 raise Inconclusive("Failed candidate away from thickness bound.")
         lines.append("No permitted value satisfies " + ", ".join(violations) + ".")
-    return a.finish(" ".join(lines))
+    else:
+        # Check local optimality with a forward evaluation in the improving direction.
+        # The feasible set is an interval by monotonicity. A single improving
+        # feasible neighbour therefore disproves optimality at this resolution.
+        var = next(iter(a.req.adjustable))
+        lo, hi, _ = a.req.ranges[var]
+        value = d if var == "hole" else t
+        step = value*1e-10
+        trial = max(lo, value-step) if var == "hole" else min(hi, value+step)
+        td, tt = (trial, t) if var == "hole" else (d, trial)
+        trial_volume = solid(v["length"], v["width"], tt, td)
+        would_pass = (trial_volume*100 <= base*(100-dec(v["target"]))
+                      and dec(td) >= dec(v.get("bolt", 0)) + 2*dec(v.get("clearance", 0))
+                      and ("weight_limit" not in v or
+                           trial_volume*dec(v["density"]) <= dec(v["weight_limit"])*10**9))
+        a.verify("No improving feasible neighbour at relative step 1e-10", trial == value or not would_pass)
+    proof = ("Every permitted hole is at most the evaluated diameter. Removed volume and "
+             "radial clearance are nondecreasing in each diameter." if "diameter" in out else
+             "At fixed area and density mass increases with thickness. Clearance is independent "
+             "of thickness. A violated mass limit was checked at minimum thickness.")
+    return a.finish(" ".join(lines), proof=proof)
