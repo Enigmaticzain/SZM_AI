@@ -1,5 +1,9 @@
 # Intelligence Reliability Upgrade — continuation record
 
+For the subsequent multi-step implementation, measured comparisons and remaining
+work see [Design reasoning](DESIGN_REASONING.md). The record below describes the
+earlier reliability upgrade.
+
 Branch: `arena/73a3300a-szm-ai` (session branch; the assignment suggested
 `engineering/intelligence-reliability-2027`, but the session branch name is
 fixed by the platform). Base: `5f14859`. Security-agent work untouched;

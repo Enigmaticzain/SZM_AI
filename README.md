@@ -29,10 +29,25 @@ python3 -m szm_ai --benchmark          # acceptance v1
 
 _requires Python ≥ 3.11; core imports are standard-library only._
 
+## Multi-step design reasoning
+
+Run the plate challenges and inspect a revision-bound proposal offline.
+
+```bash
+python3 -m forge_integration.design_demo
+python3 -m forge_integration.design_demo --json
+python3 evaluation/reproduce_design.py
+```
+
+The last command replays the measured baseline when its Git objects are present,
+then runs the current design suite, Python tests, historical benchmarks, desktop
+bridge check and Forge demonstration. See the [engineering guide and evidence](docs/DESIGN_REASONING.md)
+for the controlled language, continuous limits and comparison protocol.
+
 ## Verified results (observed on this branch)
 
 ```bash
-python3 -m unittest discover -s tests -v            # 108 tests OK
+python3 -m unittest discover -s tests -v            # 132 tests OK
 python3 -m unittest discover -s training/tests -q   # 63 tests OK
 python3 -m szm_ai --benchmark                       # v1: 10/10
 python3 -m szm_ai --benchmark training/acceptance_benchmark_v2.json  # 17/17
@@ -62,7 +77,7 @@ also fixed (space/dot/star/word unit spellings).
 
 ## Architecture
 
-- `szm_ai/` — typed parts: inspection → engineering calculators →
+- `szm_ai/` — typed parts: inspection → engineering design graphs or calculators →
   knowledge evidence → optional model (last). Structured answers expose
   `verification_status`, calculations with inputs/assumptions, evidence,
   missing inputs and documented confidence semantics.
@@ -88,7 +103,7 @@ also fixed (space/dot/star/word unit spellings).
 - Language coverage is template/regex based; unseen paraphrases decline
   safely instead of guessing.
 - Calculators are closed-form relations with stated applicability; no
-  FEA/CFD or optimiser. Nominal Forge material data must be verified
+  FEA/CFD. Optimization covers one continuous plate parameter at a time. Nominal Forge material data must be verified
   against governing specs.
 - Electron GUI launch and packaged-app Python discovery need reviewer
   verification; the IPC subprocess and dev bridge are tested here.

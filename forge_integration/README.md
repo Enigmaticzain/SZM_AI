@@ -49,3 +49,12 @@ Invariants, enforced in code and tests:
   by a fabricated number.
 - Material properties are nominal textbook values with provenance and a
   verification warning — not design allowables.
+
+## Revision-bound analysis
+
+`python3 -m forge_integration.design_demo --json` exercises the additive
+`analyze_design` method. For a feasible change the client reuses the existing
+`design_change_proposal` envelope. For a calculation with no proposed edit, read
+`detail.core.analysis.status` even when the envelope says `ok`. A completed
+infeasibility proof is a successful analysis. See the
+[worked example](../docs/DESIGN_REASONING.md) before displaying or reviewing a result.
