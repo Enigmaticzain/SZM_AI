@@ -96,6 +96,8 @@ def _clearance(text: str) -> Optional[PartResult]:
     if bore_label and pin_label and pin_label.start() < bore_label.start():
         bore, pin = pin, bore
     clearance_mm = bore - pin
+    # Preserve the archived positive-clearance rendering used by the seed builder.
+    bar = "|" if clearance_mm >= 0 else ""
     unit = _target_unit(text, ["mm", "cm", "m"], "mm")
     result = convert(clearance_mm, "mm", unit)
     calc = Calculation(
@@ -109,8 +111,8 @@ def _clearance(text: str) -> Optional[PartResult]:
         part="engineering",
         final=f"{format_number(result)} {unit}",
         explanation=(
-            f"Diametral clearance = bore - pin = {format_number(bore)} - "
-            f"{format_number(pin)} mm = {format_number(result)} {unit}."
+            f"Diametral clearance = {bar}bore - pin{bar} = {bar}{format_number(bore)} - "
+            f"{format_number(pin)}{bar} mm = {format_number(result)} {unit}."
         ),
         calculations=(calc,),
         confidence=0.95,
