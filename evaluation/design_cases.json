@@ -1,0 +1,540 @@
+{
+  "cases": [
+    {
+      "id": "plate-A",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 5%. Only enlarge holes to at most 10 mm.",
+      "status": "proven_infeasible",
+      "answers": {
+        "original_volume": [
+          57455.309950592266,
+          "mm^3"
+        ],
+        "original_clearance": [
+          0.5,
+          "mm"
+        ],
+        "max_volume_reduction": [
+          596.9026041820607,
+          "mm^3"
+        ],
+        "max_reduction": [
+          1.0388989367481565,
+          "%"
+        ]
+      }
+    },
+    {
+      "id": "plate-B",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 1%. Only enlarge holes to at most 10 mm.",
+      "status": "feasible",
+      "answers": {
+        "diameter": [
+          9.964366170059556,
+          "mm"
+        ],
+        "reduction": [
+          1,
+          "%"
+        ]
+      }
+    },
+    {
+      "id": "plate-C",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 5%. Only change thickness. Keep holes fixed.",
+      "status": "feasible",
+      "answers": {
+        "thickness": [
+          9.5,
+          "mm"
+        ],
+        "reduction": [
+          5,
+          "%"
+        ]
+      }
+    },
+    {
+      "id": "plate-D",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Change one hole to 7 mm. Check nominal fit.",
+      "status": "proven_infeasible",
+      "answers": {
+        "radial_clearance": [
+          -0.5,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "plate-mixed",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Only enlarge holes to at most 1 cm. Reduce mass by 1%. Aluminum plate 10 cm × 0.06 m × 1 cm. Bolts 0.8 cm. Four 0.009 m holes. Centered pattern 8 x 4 cm.",
+      "status": "feasible",
+      "answers": {
+        "diameter": [
+          9.964366170059556,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "plate-correction",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 5%. Only enlarge holes to at most 10 mm. Correction: reduce mass by 0.8%.",
+      "status": "feasible",
+      "answers": {
+        "diameter": [
+          9.77910397412881,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "plate-except",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Everything fixed except hole diameter. Maximum diameter 10 mm. Do not change thickness. Reduce mass by 3%.",
+      "status": "proven_infeasible",
+      "answers": {}
+    },
+    {
+      "id": "plate-larger",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Steel plate 145 x 90 x 12 mm. Centered pattern 105 x 55 mm. Four 12 mm holes. Bolts 10 mm. Reduce mass by 2%. Only enlarge holes to at most 17 mm.",
+      "status": "feasible",
+      "answers": {
+        "diameter": [
+          14.973272197284373,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "plate-conflict",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 5%. Only enlarge holes to at most 10 mm. Do not enlarge holes.",
+      "status": "conflicting_requirements",
+      "answers": {}
+    },
+    {
+      "id": "plate-ambiguous",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 1% or 2%. Only change thickness.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "plate-properties",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Calculate mass in kg.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "plate-unsupported",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Guarantee fatigue life after drilling.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "plate-limit",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 10%. Only change thickness. Minimum thickness 9.1 mm.",
+      "status": "proven_infeasible",
+      "answers": {}
+    },
+    {
+      "id": "plate-mass",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Density 2.7 g/cm^3. Calculate mass in kg.",
+      "status": "feasible",
+      "answers": {
+        "mass": [
+          0.15512933686659913,
+          "kg"
+        ]
+      }
+    },
+    {
+      "id": "plate-overlap",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 8 x 40 mm, bolts 8 mm. Reduce mass by 5%. Only enlarge holes to at most 10 mm.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "plate-unspecified",
+      "split": "dev",
+      "family": "plate",
+      "prompt": "Aluminum plate 100 x 60 x 10 mm, four 9 mm holes, centered pattern 80 x 40 mm, bolts 8 mm. Reduce mass by 5%.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "fit-gap",
+      "split": "dev",
+      "family": "fit",
+      "prompt": "Nominal fit. Bore 0.5 in. Pin 12 mm. Minimum radial clearance 0.3 mm.",
+      "status": "feasible",
+      "answers": {
+        "radial_clearance": [
+          0.35,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "fit-line",
+      "split": "dev",
+      "family": "fit",
+      "prompt": "Nominal fit. Pin 1 cm. Bore 10 mm.",
+      "status": "feasible",
+      "answers": {
+        "radial_clearance": [
+          0,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "fit-too-tight",
+      "split": "dev",
+      "family": "fit",
+      "prompt": "Nominal fit. Pin 18 mm. Bore 18.1 mm. Minimum radial clearance 0.1 mm.",
+      "status": "proven_infeasible",
+      "answers": {
+        "radial_clearance": [
+          0.05,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "fit-negative",
+      "split": "dev",
+      "family": "fit",
+      "prompt": "Nominal fit. Pin 21 mm. Bore 20 mm.",
+      "status": "proven_infeasible",
+      "answers": {
+        "radial_clearance": [
+          -0.5,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "fit-conflict",
+      "split": "dev",
+      "family": "fit",
+      "prompt": "Nominal fit. Bore 8 mm. Bore 10 mm. Pin 9 mm.",
+      "status": "conflicting_requirements",
+      "answers": {}
+    },
+    {
+      "id": "fit-wrong-unit",
+      "split": "dev",
+      "family": "fit",
+      "prompt": "Nominal fit. Bore 14 kg. Pin 10 mm.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "fit-missing",
+      "split": "dev",
+      "family": "fit",
+      "prompt": "Nominal fit. Pin 4 mm.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "dc-energy",
+      "split": "dev",
+      "family": "dc",
+      "prompt": "DC power and energy. Voltage 12 V. Current 500 mA. Duration 30 min.",
+      "status": "feasible",
+      "answers": {
+        "power": [
+          6,
+          "W"
+        ],
+        "energy": [
+          3,
+          "Wh"
+        ]
+      }
+    },
+    {
+      "id": "dc-missing",
+      "split": "dev",
+      "family": "dc",
+      "prompt": "DC power and energy. Voltage 4 V. Duration 10 min.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "dc-correction",
+      "split": "dev",
+      "family": "dc",
+      "prompt": "DC power and energy. Voltage 5 V. Current 2 A. Duration 2 h. Correction: current 1 A.",
+      "status": "feasible",
+      "answers": {
+        "power": [
+          5,
+          "W"
+        ],
+        "energy": [
+          10,
+          "Wh"
+        ]
+      }
+    },
+    {
+      "id": "dc-ambiguous",
+      "split": "dev",
+      "family": "dc",
+      "prompt": "DC power and energy. Voltage 10 V. Current 1 A or 2 A. Duration 10 s.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "dc-ac",
+      "split": "dev",
+      "family": "dc",
+      "prompt": "DC power and energy. Voltage 8 V. Duration 2 s. Current 2 A. Assume AC power factor is irrelevant.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "legacy-power",
+      "split": "dev",
+      "family": "legacy",
+      "prompt": "A heater draws 90 W for 10 min. Energy in Wh?",
+      "status": "feasible",
+      "answers": {
+        "energy": [
+          15,
+          "Wh"
+        ]
+      }
+    },
+    {
+      "id": "legacy-length",
+      "split": "dev",
+      "family": "legacy",
+      "prompt": "Convert 2.5 cm to mm",
+      "status": "feasible",
+      "answers": {
+        "unit_conversion": [
+          25,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "legacy-us",
+      "split": "dev",
+      "family": "legacy",
+      "prompt": "Convert 2 in to mm",
+      "status": "feasible",
+      "answers": {
+        "unit_conversion": [
+          50.8,
+          "mm"
+        ]
+      }
+    },
+    {
+      "id": "shaft-offset",
+      "split": "held",
+      "family": "shaft",
+      "prompt": "Simply supported shaft reactions. Span 0.9 m. Downward load 1.2 kN at 300 mm from left.",
+      "status": "feasible",
+      "answers": {
+        "left": [
+          800,
+          "N"
+        ],
+        "right": [
+          400,
+          "N"
+        ]
+      }
+    },
+    {
+      "id": "shaft-end",
+      "split": "held",
+      "family": "shaft",
+      "prompt": "Simply supported shaft reactions. Downward load 95 N at 40 cm from left. Span 400 mm.",
+      "status": "feasible",
+      "answers": {
+        "left": [
+          0,
+          "N"
+        ],
+        "right": [
+          95,
+          "N"
+        ]
+      }
+    },
+    {
+      "id": "shaft-overhang",
+      "split": "held",
+      "family": "shaft",
+      "prompt": "Simply supported shaft reactions. Downward load 30 N at 36 cm from left. Span 30 cm.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "shaft-no-lever",
+      "split": "held",
+      "family": "shaft",
+      "prompt": "Simply supported shaft reactions. Span 1 m. Downward load 30 N.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "shaft-wrong-support",
+      "split": "held",
+      "family": "shaft",
+      "prompt": "Cantilever shaft reactions. Span 1 m. Downward load 30 N at 50 cm from left.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "gear-idler",
+      "split": "held",
+      "family": "gear",
+      "prompt": "External gear train. Teeth 18 -> 30 -> 54. Input 900 rpm CW.",
+      "status": "feasible",
+      "answers": {
+        "output_speed": [
+          300,
+          "rpm"
+        ],
+        "direction": "CW"
+      }
+    },
+    {
+      "id": "gear-pair",
+      "split": "held",
+      "family": "gear",
+      "prompt": "External gear train. Input 1000 rpm CCW. Teeth 22 -> 55.",
+      "status": "feasible",
+      "answers": {
+        "output_speed": [
+          400,
+          "rpm"
+        ],
+        "direction": "CW"
+      }
+    },
+    {
+      "id": "gear-four",
+      "split": "held",
+      "family": "gear",
+      "prompt": "External gear train. Teeth 12 -> 36 -> 30 -> 48. Input 800 rpm CW.",
+      "status": "feasible",
+      "answers": {
+        "output_speed": [
+          200,
+          "rpm"
+        ],
+        "direction": "CCW"
+      }
+    },
+    {
+      "id": "gear-zero",
+      "split": "held",
+      "family": "gear",
+      "prompt": "External gear train. Teeth 32 -> 0. Input 1600 rpm CW.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "gear-unknown",
+      "split": "held",
+      "family": "gear",
+      "prompt": "External gear train. Teeth 36 -> 18. Input 750 rpm.",
+      "status": "insufficient_information",
+      "answers": {}
+    },
+    {
+      "id": "thermal-path",
+      "split": "held",
+      "family": "thermal",
+      "prompt": "Series thermal resistance. Power 6 W. Resistances 1.2 K/W + 0.3 K/W. Maximum rise 10 K.",
+      "status": "feasible",
+      "answers": {
+        "total_resistance": [
+          1.5,
+          "K/W"
+        ],
+        "rise": [
+          9,
+          "K"
+        ]
+      }
+    },
+    {
+      "id": "thermal-limit",
+      "split": "held",
+      "family": "thermal",
+      "prompt": "Series thermal resistance. Resistances 2 K/W + 3 K/W. Power 2.1 W. Maximum rise 10 K.",
+      "status": "proven_infeasible",
+      "answers": {
+        "rise": [
+          10.5,
+          "K"
+        ]
+      }
+    },
+    {
+      "id": "thermal-boundary",
+      "split": "held",
+      "family": "thermal",
+      "prompt": "Series thermal resistance. Power 200 mW. Maximum rise 1 K. Resistances 2 K/W + 2.5 K/W + 0.5 K/W.",
+      "status": "feasible",
+      "answers": {
+        "rise": [
+          1,
+          "K"
+        ]
+      }
+    },
+    {
+      "id": "thermal-negative",
+      "split": "held",
+      "family": "thermal",
+      "prompt": "Series thermal resistance. Power 4 W. Resistances 1 K/W + -2 K/W.",
+      "status": "unsupported_analysis",
+      "answers": {}
+    },
+    {
+      "id": "thermal-missing",
+      "split": "held",
+      "family": "thermal",
+      "prompt": "Series thermal resistance. Resistances 5 K/W + 6 K/W.",
+      "status": "insufficient_information",
+      "answers": {}
+    }
+  ]
+}
