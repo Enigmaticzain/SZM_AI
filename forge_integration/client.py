@@ -261,6 +261,54 @@ class ForgeIntelligenceClient:
             })
         return resp.to_dict()
 
+    def analyze_design(
+        self,
+        project: ProjectContext,
+        component: ComponentRef,
+        question: str,
+        *,
+        base_revision: int,
+        context: str = "",
+        evidence: Optional[EvidenceRef] = None,
+    ) -> dict:
+        """Route through the normal assistant and preserve the 1.0 approval boundary."""
+        operation = "analyze_design"
+        if (not project.project_id or not component.component_id
+                or type(project.revision) is not int or type(base_revision) is not int
+                or min(project.revision, base_revision) < 0):
+            return ContractResponse(operation, "invalid", errors=["Invalid identity or revision"]).to_dict()
+        permission = permission_decision(operation, project, base_revision)
+        if not permission["allowed"]:
+            return ContractResponse(operation, "denied", errors=[permission["reason"]]).to_dict()
+        if evidence is not None:
+            stale = evidence.staleness(project)
+            if stale or evidence.revision != base_revision:
+                return ContractResponse(operation, "stale-evidence",
+                                        errors=[stale or "Evidence revision mismatch"]).to_dict()
+        core = self.system.structured_answer(
+            question, context=context,
+            metadata={"project_id": project.project_id, "revision": base_revision})
+        plan = core.get("analysis")
+        if not plan or core["model_participated"] or core["part"] != "engineering":
+            return ContractResponse(operation, "invalid",
+                                    errors=["No deterministic design analysis"]).to_dict()
+        detail = dict(project_id=project.project_id, component_id=component.component_id,
+                      base_revision=base_revision, project_revision=project.revision, core=core)
+        if evidence:
+            detail["evidence"] = evidence.to_dict()
+        decision = plan["status"]
+        if decision == "feasible" and plan["changes"]:
+            summary = ", ".join(
+                f"{row['parameter']} = {row['proposed']} {row['unit']}" for row in plan["changes"])
+            reply = self.design_change_proposal(project, DesignProposal(
+                component.component_id, summary, core["explanation"], plan["predictions"], base_revision))
+            reply["detail"].update(detail)
+            return reply
+        status = {"feasible": "ok", "proven_infeasible": "ok",
+                  "insufficient_information": "missing-input"}.get(decision, "invalid")
+        errors = [] if status == "ok" else [core["explanation"]]
+        return ContractResponse(operation, status, detail, errors).to_dict()
+
     def design_change_proposal(
         self,
         project: ProjectContext,

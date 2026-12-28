@@ -90,12 +90,17 @@ def _clearance(text: str) -> Optional[PartResult]:
     if len(lengths) < 2:
         return None
     bore, pin = lengths[0].value, lengths[1].value
-    clearance_mm = abs(bore - pin)
+    # Preserve interference when roles are supplied, including pin-first questions.
+    bore_label = re.search(r"\b(?:bore|hole)\b", text, re.I)
+    pin_label = re.search(r"\b(?:pin|shaft|bolt)\b", text, re.I)
+    if bore_label and pin_label and pin_label.start() < bore_label.start():
+        bore, pin = pin, bore
+    clearance_mm = bore - pin
     unit = _target_unit(text, ["mm", "cm", "m"], "mm")
     result = convert(clearance_mm, "mm", unit)
     calc = Calculation(
         name="diametral_clearance",
-        formula="c = |bore - pin|",
+        formula="c = bore - pin",
         result=result,
         unit=unit,
         inputs={"bore_mm": bore, "pin_mm": pin},
@@ -104,8 +109,8 @@ def _clearance(text: str) -> Optional[PartResult]:
         part="engineering",
         final=f"{format_number(result)} {unit}",
         explanation=(
-            f"Diametral clearance = |bore - pin| = |{format_number(bore)} - "
-            f"{format_number(pin)}| mm = {format_number(result)} {unit}."
+            f"Diametral clearance = bore - pin = {format_number(bore)} - "
+            f"{format_number(pin)} mm = {format_number(result)} {unit}."
         ),
         calculations=(calc,),
         confidence=0.95,
@@ -1653,7 +1658,7 @@ class CalculatorSpec:
 
 CALCULATOR_SPECS: tuple[CalculatorSpec, ...] = (
     CalculatorSpec("energy", "E = P * t", "SI energy-power relation", "constant power", _energy),
-    CalculatorSpec("diametral_clearance", "c = |bore - pin|", "fits and tolerances definition", "two diameters given", _clearance),
+    CalculatorSpec("diametral_clearance", "c = bore - pin", "fits and tolerances definition", "two diameters given", _clearance),
     CalculatorSpec("temperature_rise", "dT = P * R_th", "thermal resistance definition", "steady dissipation", _thermal),
     CalculatorSpec("nyquist_frequency", "f_N = 1 / (2 * dt)", "Nyquist sampling theorem", "uniform sampling period", _sampling),
     CalculatorSpec("simply_supported_deflection", "delta = F L^3 / (48 E I)", "elastic beam theory (constant bending moment curvature integration)", "central point load, prismatic beam", _simply_supported_deflection),
@@ -1703,6 +1708,11 @@ class EngineeringPart:
 
     def handle(self, request: EngineeringRequest) -> Optional[PartResult]:
         text = f"{request.question}\n{request.context}".strip()
+        if self.calculators is CALCULATORS:
+            from ..design import analyze
+            decision = analyze(request)
+            if decision is not None:
+                return decision
         for calculator in self.calculators:
             result = calculator(text)
             if result is not None:

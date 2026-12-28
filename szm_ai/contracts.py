@@ -102,6 +102,8 @@ class PartResult:
     #: Applicability limits of the method used, when known.
     applicability: tuple[str, ...] = ()
 
+    analysis: Optional[dict[str, Any]] = None
+
     @property
     def model_participated(self) -> bool:
         return self.part == "reasoning"
@@ -115,6 +117,7 @@ class PartResult:
         which parts were actually verified.
         """
         return {
+            **({"analysis": self.analysis} if self.analysis is not None else {}),
             "part": self.part,
             "final": self.final,
             "explanation": self.explanation,

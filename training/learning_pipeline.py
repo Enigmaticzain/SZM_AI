@@ -51,6 +51,7 @@ ALLOWED_LICENSES = {
     "bsd-2-clause", "bsd-3-clause", "public-domain", "authored-szm",
 }
 HELD_OUT_FILES = [
+    REPO_ROOT / "evaluation" / "design_cases.json",
     REPO_ROOT / "training" / "acceptance_benchmark_v1.json",
     REPO_ROOT / "training" / "acceptance_benchmark_v2.json",
     REPO_ROOT / "training" / "acceptance_benchmark_v3.json",

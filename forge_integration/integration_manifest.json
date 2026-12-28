@@ -43,6 +43,12 @@
   },
   "operations": [
     {
+      "name": "analyze_design",
+      "purpose": "Revision-bound deterministic analysis. A feasible edit returns design_change_proposal. Read detail.core.analysis.status for the engineering decision.",
+      "request": {"project": "ProjectContext", "component": "ComponentRef", "question": "string", "base_revision": "integer", "context?": "string", "evidence?": "EvidenceRef"},
+      "statuses": ["ok", "proposal", "missing-input", "invalid", "stale-evidence", "denied"]
+    },
+    {
       "name": "fastener_question",
       "purpose": "Axial preload stress of a fastener shank",
       "request": {"project": "ProjectContext", "component": "ComponentRef", "preload": "QuantityValue (force)", "diameter": "QuantityValue (length)"},

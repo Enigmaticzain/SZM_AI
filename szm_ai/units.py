@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Iterable, Optional
 
 NUMBER_PATTERN = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
@@ -28,6 +29,8 @@ _TRANSLATION = str.maketrans(
 # canonical unit -> (dimension, factor to the dimension's base unit)
 _UNIT_DEFS: dict[str, tuple[str, float]] = {
     # length
+    "in": ("length", 0.0254),
+    "ft": ("length", 0.3048),
     "mm": ("length", 1e-3),
     "cm": ("length", 1e-2),
     "m": ("length", 1.0),
@@ -100,6 +103,7 @@ _UNIT_DEFS: dict[str, tuple[str, float]] = {
     "m/min": ("velocity", 1.0 / 60.0),
     "km/h": ("velocity", 1000.0 / 3600.0),
     # volume
+    "mm^3": ("volume", 1e-9),
     "mL": ("volume", 1e-6),
     "L": ("volume", 1e-3),
     "cm^3": ("volume", 1e-6),
@@ -146,6 +150,10 @@ _UNIT_DEFS: dict[str, tuple[str, float]] = {
 }
 
 _ALIASES: dict[str, str] = {
+    "inch": "in",
+    "inches": "in",
+    "feet": "ft",
+    "foot": "ft",
     "mm": "mm",
     "millimeter": "mm",
     "millimetres": "mm",
@@ -289,6 +297,7 @@ _ALIASES: dict[str, str] = {
     "cm4": "cm^4",
     "mm^4": "mm^4",
     "mm4": "mm^4",
+    "percent": "%",
     "%": "%",
     "m^3/h": "m^3/h",
     "m3/h": "m^3/h",
@@ -375,6 +384,24 @@ def normalize_unit(unit: str) -> str:
         if key in _ALIASES:
             return _ALIASES[key]
     raise ValueError(f"Unsupported unit: {unit!r}")
+
+
+def dimension(unit: str) -> str:
+    return _UNIT_DEFS[normalize_unit(unit)][0]
+
+
+def canonical_quantity(value: str, unit: str, target: str) -> "Quantity":
+    """Use decimal scaling before rounding labelled design inputs to float."""
+    source, dest = normalize_unit(unit), normalize_unit(target)
+    if dimension(source) != dimension(dest):
+        raise ValueError(f"Expected {dimension(dest)}, received {unit}")
+    number = Decimal(value)
+    if not number.is_finite() or abs(number.adjusted()) > 30:
+        raise ValueError("Input outside numeric range")
+    scaled = number * Decimal(str(_UNIT_DEFS[source][1])) / Decimal(str(_UNIT_DEFS[dest][1]))
+    if len(scaled.normalize().as_tuple().digits) > 16 and source != "rad/s":
+        raise ValueError("Excess precision for nominal design quantity")
+    return Quantity(float(scaled), dest)
 
 
 def convert(value: float, from_unit: str, to_unit: str) -> float:
