@@ -29,6 +29,20 @@ python3 -m szm_ai --benchmark          # acceptance v1
 
 _requires Python ≥ 3.11; core imports are standard-library only._
 
+## Manufacturing choices and bounded design
+
+Compare stock sizes, check signed tolerances, and rank several adjustable
+dimensions through the same engineering assistant and advisory Forge client.
+
+```bash
+python3 -m forge_integration.manufacturing_demo
+python3 evaluation/replay_manufacturing.py
+```
+
+See the [worked challenges and input reference](docs/MANUFACTURING.md),
+[tests, costs and continuation](docs/MANUFACTURING_REVIEW.md) and
+[baseline custody record](docs/MANUFACTURING_BASELINE.md).
+
 ## Multi-step design reasoning
 
 Run the plate challenges and inspect a revision-bound proposal offline.
@@ -47,7 +61,7 @@ for the controlled language, continuous limits and comparison protocol.
 ## Verified results (observed on this branch)
 
 ```bash
-python3 -m unittest discover -s tests -v            # 132 tests OK
+python3 -m unittest discover -s tests -v            # 154 tests OK
 python3 -m unittest discover -s training/tests -q   # 63 tests OK
 python3 -m szm_ai --benchmark                       # v1: 10/10
 python3 -m szm_ai --benchmark training/acceptance_benchmark_v2.json  # 17/17
@@ -103,7 +117,8 @@ also fixed (space/dot/star/word unit spellings).
 - Language coverage is template/regex based; unseen paraphrases decline
   safely instead of guessing.
 - Calculators are closed-form relations with stated applicability; no
-  FEA/CFD. Optimization covers one continuous plate parameter at a time. Nominal Forge material data must be verified
+  FEA/CFD. Continuous optimization covers one plate parameter at a time. Coupled
+  choices need finite inventories. Nominal Forge material data must be verified
   against governing specs.
 - Electron GUI launch and packaged-app Python discovery need reviewer
   verification; the IPC subprocess and dev bridge are tested here.
