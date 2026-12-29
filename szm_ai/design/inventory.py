@@ -85,7 +85,12 @@ def quantity(text, unit):
     m = re.fullmatch(Q, text.strip()) if isinstance(text, str) else None
     if not m:
         raise ValueError(f"Expected a labelled quantity in {unit} or compatible units")
-    q = D(str(canonical_quantity(m[1], m[2], unit).value))
+    # Wh can have a recurring decimal for a finite joule input. Divide using
+    # the same precision and operation as charge × voltage in the forward model.
+    if unit == "Wh":
+        q = D(str(canonical_quantity(m[1], m[2], "J").value))/3600
+    else:
+        q = D(str(canonical_quantity(m[1], m[2], unit).value))
     if q and not D("1e-12") <= abs(q) <= D("1e12"):
         raise ValueError("Manufacturing quantity outside numeric domain")
     return q

@@ -272,6 +272,7 @@ class ForgeIntelligenceClient:
         base_revision: int,
         context: str = "",
         evidence: Optional[EvidenceRef] = None,
+        manufacturing: Optional[dict] = None,
     ) -> dict:
         """Route through the normal assistant and preserve the 1.0 approval boundary."""
         operation = "analyze_design"
@@ -287,9 +288,10 @@ class ForgeIntelligenceClient:
             if stale or evidence.revision != base_revision:
                 return ContractResponse(operation, "stale-evidence",
                                         errors=[stale or "Evidence revision mismatch"]).to_dict()
-        core = self.system.structured_answer(
-            question, context=context,
-            metadata={"project_id": project.project_id, "revision": base_revision})
+        metadata = {"project_id": project.project_id, "revision": base_revision}
+        if manufacturing is not None:
+            metadata["manufacturing"] = manufacturing
+        core = self.system.structured_answer(question, context=context, metadata=metadata)
         plan = core.get("analysis")
         if not plan or core["model_participated"] or core["part"] != "engineering":
             return ContractResponse(operation, "invalid",
@@ -299,17 +301,46 @@ class ForgeIntelligenceClient:
         if evidence:
             detail["evidence"] = evidence.to_dict()
         decision = plan["status"]
-        if decision == "feasible" and plan["changes"]:
+        requirements = plan["requirements"]
+        if (requirements["project_id"] != project.project_id
+                or requirements["revision"] != base_revision or type(requirements["revision"]) is not int):
+            return ContractResponse(operation, "invalid", errors=["Result identity mismatch"]).to_dict()
+        study = plan.get("study")
+        eligible = (decision == "feasible" and bool(plan["verification"])
+                    and all(check["passed"] for check in plan["verification"])
+                    and all(row["satisfied"] for row in plan["constraints"]))
+        if manufacturing is not None and not study and decision == "feasible":
+            eligible = False
+        if study:
+            eligible = eligible and study["selected"] is not None and (
+                study["selected"] == study["best_guaranteed"] if study["bounded"]
+                else study["selected"] == study["best_nominal"] or study["continuous"] is not None)
+        if decision == "feasible" and not eligible:
+            return ContractResponse(operation, "invalid", errors=["Unverified engineering decision"]).to_dict()
+        # Contract 1.0 retains 'ok' for completed proofs. Always surface the engineering decision.
+        detail.update(engineering_status=decision, feasible=eligible, approved=False)
+        flags = dict(engineering_status=decision, feasible=eligible, approved=False, requires_forge_approval=True)
+        if eligible and plan["changes"]:
+            detail["engineering_proposal"] = dict(
+                schema="szm-engineering-proposal/1.0", project_id=project.project_id,
+                component_id=component.component_id, base_revision=base_revision,
+                original=requirements["inputs"], proposed=plan["changes"],
+                manufacturing=requirements["manufacturing"], assumptions=core["applicability"],
+                predicted=plan["predictions"], alternatives=plan["alternatives"],
+                study=study, constraints=plan["constraints"], verification=plan["verification"],
+                evidence=detail.get("evidence"), source_references=plan["evidence_references"],
+                limitations=core["warnings"], further_checks=plan["additional_verification"],
+                approved=False, may_mutate_project=False)
             summary = ", ".join(
                 f"{row['parameter']} = {row['proposed']} {row['unit']}" for row in plan["changes"])
             reply = self.design_change_proposal(project, DesignProposal(
                 component.component_id, summary, core["explanation"], plan["predictions"], base_revision))
             reply["detail"].update(detail)
-            return reply
+            return {**reply, **flags}
         status = {"feasible": "ok", "proven_infeasible": "ok",
                   "insufficient_information": "missing-input"}.get(decision, "invalid")
         errors = [] if status == "ok" else [core["explanation"]]
-        return ContractResponse(operation, status, detail, errors).to_dict()
+        return {**ContractResponse(operation, status, detail, errors).to_dict(), **flags}
 
     def design_change_proposal(
         self,

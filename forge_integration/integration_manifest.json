@@ -35,7 +35,8 @@
   },
   "evidence_policy": {
     "stale_when": [
-      "evidence revision < project revision",
+      "evidence revision differs from project revision or is invalid",
+      "evidence identity missing, date malformed or issued in the future",
       "evidence superseded_by is set",
       "evidence expires_date < project as_of_date"
     ],
@@ -45,7 +46,8 @@
     {
       "name": "analyze_design",
       "purpose": "Revision-bound deterministic analysis. A feasible edit returns design_change_proposal. Read detail.core.analysis.status for the engineering decision.",
-      "request": {"project": "ProjectContext", "component": "ComponentRef", "question": "string", "base_revision": "integer", "context?": "string", "evidence?": "EvidenceRef"},
+      "request": {"project": "ProjectContext", "component": "ComponentRef", "question": "string", "base_revision": "integer", "context?": "string", "evidence?": "EvidenceRef", "manufacturing?": "szm-manufacturing/1.0 options"},
+      "decision": "engineering_status and feasible describe the analysis. approved is always false. Only eligible edits include detail.engineering_proposal (szm-engineering-proposal/1.0).",
       "statuses": ["ok", "proposal", "missing-input", "invalid", "stale-evidence", "denied"]
     },
     {
