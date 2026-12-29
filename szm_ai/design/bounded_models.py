@@ -99,13 +99,13 @@ def plate(inputs, reference, rate=None, fee=None):
     if reference:
         key = "mass" if "mass" in m else "volume"
         base = reference[key].mid
-        # Use exact cancellation when only thickness changes.
-        if (all(point(inputs[k].mid) == inputs[k] and inputs[k].mid == reference[k].mid for k in
-                ("hole", "length", "width")) and
-                ("density" not in inputs or inputs["density"] == reference["density"])):
-            base = reference["depth"].mid
-            key = "depth"
-        m["reduction"] = Band(*((base-v)*100/base for v in reversed(endpoints(m[key]))))
+        remaining = endpoints(m[key])
+        # Cancel identical cross sections before comparing thickness or material at equality.
+        if all(inputs[k] == reference[k] for k in ("hole", "length", "width")):
+            base = reference["depth"].mid*reference.get("density", point(D(1))).mid
+            remaining = tuple(t*rho for t, rho in zip(endpoints(inputs["depth"]),
+                                                       endpoints(inputs.get("density", point(D(1))))))
+        m["reduction"] = Band(*((base-v)*100/base for v in reversed(remaining)))
     return m
 
 

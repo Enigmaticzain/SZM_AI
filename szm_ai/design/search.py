@@ -45,7 +45,8 @@ def make_constraints(r, v, limits):
         pair[side] = val
 
     if r.family == "plate":
-        add("hole", "min", v["hole"])
+        if "hole" in r.adjustable:
+            add("hole", "min", v["hole"])
         add("envelope_slack", "min", D(0))
         for name, key, side in [("min_diameter", "hole", "min"), ("cap", "hole", "max"),
                                 ("floor", "depth", "min"), ("max_thickness", "depth", "max"),
@@ -91,7 +92,7 @@ class Domain:
         self.family = family
         self.variables = sorted(r.adjustable)
         self.v = v = {k: D(str(q.value)) for k, q in r.known.items()}
-        self.limits = limits = {k: quantity(val, LIMITS[family][k]) for k, val in spec.get("limits", {}).items()}
+        limits = {k: quantity(val, LIMITS[family][k]) for k, val in spec.get("limits", {}).items()}
         self.dev = {k: tolerance(val, UNITS[k]) for k, val in spec.get("tolerances", {}).items()}
         r.require(*self.dev)
         raw = spec.get("choices", {})
@@ -138,6 +139,7 @@ class Domain:
         if family == "plate" and slack(self.params).mid < 0:
             raise ValueError("Reference holes overlap or break out")
         self.original = self.evaluate(self.params, {}, baseline=True)
+        self.reference = {**self.params, **self.original}
         self.window = None
         self.empty = False
         if (r.adjustable == {"hole"} and not self.dev.keys()-{"hole"}
@@ -171,7 +173,7 @@ class Domain:
         fee = selection["process"].price if "process" in selection else D(0)
         if fee is None:
             rate = None
-        reference = None if baseline else {**self.params, **self.original}
+        reference = None if baseline else self.reference
         return plate(inputs, reference, rate, fee)
 
     def inputs(self, selection):
@@ -202,9 +204,7 @@ def score(domain, metrics, params, bounded):
             constraints.append(row)
             margins.append(margin)
     failed = [f"{c['parameter']} {c['operator']} {c['bound']} {c['unit']}" for c in constraints if not c["satisfied"]]
-    if failed:
-        return constraints, failed, {}
-    if len(constraints) != len(domain.rules):
+    if not failed and len(constraints) != len(domain.rules):
         raise Inconclusive("Missing constraint result")
     scores = {}
     for objective in domain.objectives:
@@ -213,13 +213,18 @@ def score(domain, metrics, params, bounded):
             scores[objective] = sum((abs(params[k].mid-domain.v[k]) /
                                      ((abs(domain.v[k]) or 1) if domain.family == "dc" else 1)
                                      for k in domain.variables if k in params), D(0))
+        elif objective == "min_hole":
+            scores[objective] = params["hole"].mid
         elif objective == "max_margin":
             scores[objective] = min(margins)
         else:
             direction, key = objective.split("_")
+            if key not in metrics or (bounded and key in {"cost", "volume", "mass"}
+                                      and metrics["envelope_slack"].lo < 0):
+                continue  # undefined after breakout
             value = metrics[key]
             scores[objective] = (value.mid if not bounded else value.lo if direction == "max" else value.hi)
-    return constraints, [], scores
+    return constraints, failed, scores
 
 
 def ranks(rows):

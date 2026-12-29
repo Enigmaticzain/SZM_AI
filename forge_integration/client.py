@@ -9,6 +9,7 @@ SZM Forge itself is not modified by this package.
 
 from __future__ import annotations
 
+from decimal import Decimal, localcontext
 import hashlib
 import math
 import sys
@@ -31,6 +32,12 @@ from .contract import (  # noqa: E402
     permission_decision,
 )
 from .materials import MATERIALS, MATERIAL_SOURCE  # noqa: E402
+
+
+def _literal(value: float) -> str:
+    """Plain, round-trip decimal for the controlled grammar, even for tiny inputs."""
+    text = format(Decimal(str(value)), "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def _fmt(value: float, unit: str) -> str:
@@ -56,7 +63,7 @@ class ForgeIntelligenceClient:
             return None, f"missing:{name}"
         try:
             value = convert(float(quantity.value), quantity.unit, canonical_unit)
-        except (ValueError, TypeError) as exc:
+        except (ValueError, TypeError, OverflowError) as exc:
             return None, f"invalid:{name}: {exc}"
         if not math.isfinite(value) or isinstance(quantity.value, bool):
             return None, f"invalid:{name}: expected a finite quantity"
@@ -106,8 +113,10 @@ class ForgeIntelligenceClient:
             resp = self._classify(errors); resp.operation = "fastener_question"
             return resp.to_dict()
         area_mm2 = math.pi * diameter_mm * diameter_mm / 4.0
+        if not math.isfinite(area_mm2) or area_mm2 <= 0:
+            return ContractResponse("fastener_question", "invalid", errors=["Unrepresentable area"]).to_dict()
         prompt = (
-            f"A {format_number(force_n)} N axial load acts on a {format_number(area_mm2)} "
+            f"A {_literal(force_n)} N axial load acts on a {_literal(area_mm2)} "
             "mm^2 cross-section. What is the axial stress in MPa?"
         )
         resp = self._ask("fastener_question", prompt)
@@ -148,14 +157,14 @@ class ForgeIntelligenceClient:
             return resp.to_dict()
         if speed_rpm is not None:
             prompt = (
-                f"A gearbox has gear ratio {format_number(gear_ratio)}:1. "
-                f"Input speed is {format_number(speed_rpm)} rpm. "
+                f"A gearbox has gear ratio {_literal(gear_ratio)}:1. "
+                f"Input speed is {_literal(speed_rpm)} rpm. "
                 "What is the output speed in rpm?"
             )
         else:
             prompt = (
-                f"A gearbox has gear ratio {format_number(gear_ratio)}:1. "
-                f"Input torque is {format_number(torque_nm)} N.m. "
+                f"A gearbox has gear ratio {_literal(gear_ratio)}:1. "
+                f"Input torque is {_literal(torque_nm)} N.m. "
                 "What is the output torque in N.m?"
             )
         resp = self._ask("gearbox_calculation", prompt)
@@ -240,26 +249,33 @@ class ForgeIntelligenceClient:
             resp = self._classify(errors); resp.operation = operation
             return resp.to_dict()
         prompt = (
-            f"A component dissipates {format_number(power_w)} W through a thermal "
-            f"resistance of {format_number(rth)} K/W. What is the temperature rise in K?"
+            f"A component dissipates {_literal(power_w)} W through a thermal "
+            f"resistance of {_literal(rth)} K/W. What is the temperature rise in K?"
         )
         resp = self._ask(operation, prompt)
         if resp.status == "ok":
             rise = resp.detail["core"]["calculations"][0]["result"]
+            if not math.isfinite(rise):
+                return ContractResponse(operation, "invalid", errors=["Temperature rise overflow"]).to_dict()
+            with localcontext() as ctx:
+                ctx.prec = 50
+                exact_rise = Decimal(str(power_w))*Decimal(str(rth))
+            if float(exact_rise) == 0 and exact_rise:
+                return ContractResponse(operation, "invalid", errors=["Temperature rise underflow"]).to_dict()
             interpretation = (
-                f"Temperature rise {format_number(rise)} K above ambient "
+                f"Temperature rise {_literal(exact_rise)} K above ambient "
                 f"(advisory; ambient and limits are Forge-side inputs)."
             )
             if limit_k is not None:
-                verdict = "within" if rise <= limit_k else "above"
+                verdict = "within" if exact_rise <= Decimal(str(limit_k)) else "above"
                 interpretation += (
-                    f" Rise is {verdict} the supplied {format_number(limit_k)} K limit."
+                    f" Rise is {verdict} the supplied {_literal(limit_k)} K limit."
                 )
             resp.detail.update({
                 "component_id": component.component_id,
                 "evidence": evidence.to_dict(),
                 "interpretation": interpretation,
-                "temperature_rise": _fmt(rise, "K"),
+                "temperature_rise": _literal(exact_rise)+" K",
             })
         return resp.to_dict()
 

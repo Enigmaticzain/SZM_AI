@@ -3,7 +3,7 @@ import unittest
 
 from evaluation.manufacturing_gate import A
 from forge_integration import ForgeIntelligenceClient
-from forge_integration.contract import ComponentRef, DesignProposal, EvidenceRef, ProjectContext
+from forge_integration.contract import ComponentRef, DesignProposal, EvidenceRef, ProjectContext, QuantityValue
 from szm_ai import SzmAI
 from szm_ai.units import convert
 
@@ -35,3 +35,12 @@ class DesignBoundaries(unittest.TestCase):
         for revision in (None, True, 1.0, -1):
             proposal = DesignProposal("part", "edit", "for review", base_revision=revision)
             self.assertEqual(client.design_change_proposal(project, proposal)["status"], "denied")
+
+    def test_thermal_verdict_uses_supplied_precision(self):
+        for power, resistance, limit, expected in [(1.0000004, 1, 1, "above"), (.1, 3, .3, "within")]:
+            decision = ForgeIntelligenceClient().interpret_thermal_result(
+                ProjectContext("test", 1), ComponentRef("part"), EvidenceRef("ref", 1),
+                power=QuantityValue(power, "W"), thermal_resistance=QuantityValue(resistance, "K/W"),
+                limit_rise=QuantityValue(limit, "K"))
+            self.assertIn(expected, decision["detail"]["interpretation"])
+            self.assertEqual(decision["detail"]["core"]["calculations"][0]["inputs"]["power_W"], power)

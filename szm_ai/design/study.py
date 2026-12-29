@@ -13,7 +13,7 @@ def report(domain, selection):
     metrics = domain.evaluate(inputs, selection)
     nominal, rejected, scores = score(domain, metrics, inputs, False)
     bounded, failures, robust = score(domain, metrics, inputs, True) if domain.dev else (nominal, rejected, scores)
-    if robust and rejected:
+    if not failures and rejected:
         raise Inconclusive("A guaranteed design failed nominal validation")
     bad_geometry = "envelope_slack" in metrics and metrics["envelope_slack"].lo < 0
     classification = ("infeasible" if rejected else "conditionally_feasible" if failures else
@@ -31,7 +31,7 @@ def report(domain, selection):
     if "clearance" in metrics:
         c = metrics["clearance"]
         entry.update(interference_possible=c.lo < 0, interference_certain=c.hi < 0)
-    return entry, scores, robust
+    return entry, {} if rejected else scores, {} if failures else robust
 
 
 def solve(a):
@@ -71,8 +71,13 @@ def _solve(a):
         a.verify("Analytic nominal window agrees with forward endpoint substitution",
                  domain.empty == (best is None))
     a.verify("Inventory coverage and monotone endpoint reconstruction", len(rows) == domain.count)
+    a.verify("Closed extrema enclose each nominal prediction",
+             all(lo <= mid <= hi for row in rows for lo, mid, hi in row["performance"].values()))
     # Cross-check ranking without the sweep, including priority order and tie handling.
-    for candidates, winner in ((nominal, best_nominal), (robust, best)):
+    checks = [(nominal, best_nominal)]
+    if bounded:
+        checks.append((robust, best))
+    for candidates, winner in checks:
         def preference(index):
             values = candidates[index]
             return tuple(values[k] if k.startswith("min_") else -values[k] for k in domain.objectives)
@@ -81,7 +86,8 @@ def _solve(a):
     if best is not None:
         a.verify("Selected design is nondominated and all constraints pass",
                  best in front and all(c["satisfied"] for c in rows[best]["constraints"]))
-    selected = rows[best if best is not None else best_nominal if best_nominal is not None else 0]
+    witness = best if best is not None else best_nominal
+    selected = rows[witness if witness is not None else 0]
     a.constraints = selected["constraints"]
     a.alternatives = rows
     original = {key: float(value.mid) for key, value in domain.original.items()}
@@ -122,6 +128,13 @@ def _solve(a):
     if continuous:
         study["unresolved"].append("Available manufacturing inventory unspecified")
         study["best_nominal"] = None  # ideal_minimum is the continuous nominal answer
+    if best is not None and len(front) > 1:
+        # Show the best competing secondary objective, independent of inventory order.
+        secondary = domain.objectives[1] if len(domain.objectives) > 1 else domain.objectives[0]
+        other = min(front-{best}, key=lambda i: (
+            robust[i][secondary] if secondary.startswith("min_") else -robust[i][secondary], i))
+        study["tradeoff"] = dict(alternative=other, selected=best,
+                                 delta_from_selected={k: float(v-robust[best][k]) for k, v in robust[other].items()})
     if best is None:
         study["optimality"] = "empty feasible set in declared domain"
     study["objective_units"] = {
@@ -144,6 +157,11 @@ def _solve(a):
         if family == "dc":
             summary.append(f"Power bounds {selected['performance']['power'][::2]} W and "
                            f"energy bounds {selected['performance']['energy'][::2]} Wh.")
+        if "tradeoff" in study:
+            delta = study["tradeoff"]["delta_from_selected"]
+            summary.append(f"Alternative #{other} changes " + ", ".join(
+                f"{k} by {v:+.6g} {study['objective_units'][k]}" for k, v in delta.items() if v) + "."
+                if any(delta.values()) else f"Alternative #{other} ties on all priorities.")
         summary.append("Revalidate any rounded dimension. Forge approval required.")
         return a.finish(" ".join(summary))
     proof = ("Every supplied combination violates a declared constraint at a realizable endpoint."
