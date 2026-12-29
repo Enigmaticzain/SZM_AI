@@ -412,7 +412,7 @@ def canonical_quantity(value: str, unit: str, target: str) -> "Quantity":
     # microscopic interference can round to an apparently exact line fit.
     with localcontext() as ctx:
         ctx.prec = 60
-        if len(number.normalize().as_tuple().digits) > 16:
+        if len("".join(map(str, number.as_tuple().digits)).rstrip("0")) > 16:
             raise ValueError("Excess precision for nominal design quantity")
         scaled = number * Decimal(str(_UNIT_DEFS[source][1])) / Decimal(str(_UNIT_DEFS[dest][1]))
         if source != "rad/s" and Decimal(str(float(scaled))) != scaled:

@@ -20,6 +20,7 @@ class Analysis:
         self.req = req
         self.graph = Graph({})
         self.checks = []
+        self.extra = {}
         self.constraints = []
         self.proof = None
         self.proposals = []
@@ -70,7 +71,7 @@ class Analysis:
         predictions = {c.name: [c.result, c.unit] for c in trace}
         if decided:
             predictions.update(self.predictions)
-        data = dict(status=status, infeasibility_proof=self.proof, requirements=self.req.record(),
+        data = dict(**self.extra, status=status, infeasibility_proof=self.proof, requirements=self.req.record(),
                     dependencies={c.name: list(c.inputs) for c in trace},
                     constraints=self.constraints, predictions=predictions,
                     changes=self.proposals if accepted else [],

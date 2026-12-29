@@ -42,6 +42,8 @@ class Requirements:
     labels: dict = field(default_factory=dict)
     ranges: dict = field(default_factory=dict)
     uncertainty: list = field(default_factory=list)
+    study: dict = field(default_factory=dict)
+    original: dict = field(default_factory=dict)
 
     def require(self, *names):
         absent = [name for name in names if name not in self.known]
@@ -49,7 +51,7 @@ class Requirements:
             raise Missing(*absent)
 
     def record(self):
-        return dict(project_id=self.project_id, revision=self.revision, family=self.family,
+        return dict(original=self.original, manufacturing=self.study, project_id=self.project_id, revision=self.revision, family=self.family,
                     objective=self.objective, material=self.material, labels=self.labels,
                     inputs={name: dict(value=q.value, unit=q.unit, **self.origins[name],
                                       dimension="count" if q.unit == "count" else dimension(q.unit))
@@ -62,6 +64,9 @@ class Requirements:
 
 
 def family(text):
+    if ("±" in text or "+/-" in text or re.search(r"worst.case|tolerance", text, re.I)) and (
+            re.search(r"\bclearance\b", text, re.I) and not re.search(r"\bplate\b", text, re.I)):
+        return "fit"
     # A plate fit is a plate subproblem.
     for key, pattern in FAMILIES.items():
         if not re.search(pattern, text, re.I):
@@ -81,7 +86,12 @@ def parse(req, context, question):
         raise ValueError("Strength, stiffness and fatigue cannot be certified with a geometric model.")
     if len(context) + len(question) > 4000:
         raise ValueError("Request exceeds design input limit")
+    from .inventory import clause as manufacturing_clause, declare
     for source, text in (("context", context), ("question", question)):
+        if req.family == "fit":
+            text = re.sub(r"\s+and\s+(?=pin|shaft|bore|bolt|hole)", ";", text, flags=re.I)
+        text = re.sub(r"(available [a-z_ ]+ )([0-9.e+ -]+(?:,[0-9.e+ -]+)+)(?=[a-z]+\b)",
+                      lambda m: m[1]+m[2].replace(",", "|"), text, flags=re.I)
         # Preserve compound dimension labels when a drawing uses a line break.
         text = re.sub(r":\s*\n\s*(?=\d)", ": ", text)
         for raw in re.split(r"[,;\n!?]|\.(?!\d)", normalize_expression(text)):
@@ -101,6 +111,13 @@ def parse(req, context, question):
                 clause = clause.split(maxsplit=1)[1]
             event = dict(source=source, text=raw, correction=correction, kind=kind)
             req.history.append(event)
+            if manufacturing_clause(req, clause, correction):
+                continue
+            if req.family in ("fit", "dc") and (m := re.fullmatch(
+                    rf"(bore|pin|shaft|voltage|current|duration)\s+{Q}\s*(?:±|\+/-)\s*{Q}", clause, re.I)):
+                key = "pin" if m[1].lower() == "shaft" else m[1].lower()
+                declare(req.study, "tolerances", key, "±"+m[4]+" "+m[5])
+                clause = key+" "+m[2]+" "+m[3]
             if re.search(r"\bor\b|±|\+/-", clause, re.I):
                 event["kind"] = "ambiguous"
                 raise Missing("one nominal value for " + clause)
@@ -128,6 +145,8 @@ def parse(req, context, question):
                 return re.fullmatch(pattern, clause, re.I)
 
             if req.family == "plate":
+                if req.labels.get("joint") and match(r"(only .*|everything fixed except .*|permit .*|keep material fixed|material (?:remains )?unchanged|do not change material)"):
+                    raise Conflict("Conflicting change authorization")
                 if match("a uniform plate with no additional features"):
                     continue
                 if m := match(rf"(?:(alumini?um|steel) )?plate\s*:?\s*{L}\s*x\s*{L}\s*x\s*{Q}"):
@@ -186,7 +205,10 @@ def parse(req, context, question):
                         req.adjustable.discard("depth")
                     req.forbidden.add("depth")
                     continue
-                if match(r"(?:material (?:remains )?unchanged|keep material fixed|do not change material|uniform plate with no additional features)"):
+                if match(r"(?:material (?:remains )?unchanged|keep material fixed|do not change material)"):
+                    req.forbidden.add("material")
+                    continue
+                if match("uniform plate with no additional features"):
                     continue
                 if match("calculate mass in kg|net volume|check nominal fit"):
                     label("task", clause.lower())
@@ -209,9 +231,12 @@ def parse(req, context, question):
                     put("bore", m[1], m[2])
                     put("pin", m[3], m[4])
                     continue
+                if match("worst[- ]case (?:diametral )?clearance"):
+                    req.labels["worst_case"] = True
+                    continue
                 if match("(?:check )?(?:nominal|dimensional) fit|radial clearance"):
                     continue
-                fields = {"bore|hole": "bore", "pin|bolt": "pin", "minimum radial clearance": "clearance"}
+                fields = {"bore|hole": "bore", "pin|bolt|shaft": "pin", "minimum radial clearance": "clearance"}
             elif req.family == "dc":
                 if match("(?:calculate )?dc power and energy"):
                     continue
@@ -265,7 +290,9 @@ def parse(req, context, question):
             else:
                 event["kind"] = "unrecognized"
                 raise ValueError(f"Unsupported requirement '{raw}'. No unparsed condition was waived.")
+    if req.labels.get("worst_case") and not req.study.get("tolerances"):
+        raise Missing("dimensional bounds")
     if req.family == "plate" and "changed_hole" in req.known:
         req.labels.setdefault("task", "check nominal fit")
-    if req.adjustable & req.forbidden or len(req.adjustable) > 1:
+    if req.adjustable & req.forbidden or (len(req.adjustable) > 1 and not req.labels.get("joint")):
         raise Conflict("A parameter is both fixed and adjustable or two exclusive changes were requested.")

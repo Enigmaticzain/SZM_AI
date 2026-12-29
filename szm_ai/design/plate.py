@@ -6,7 +6,7 @@ from .requirements import UNITS
 from .model import close, dec
 from .graph import Conflict, Missing, Inconclusive
 
-PI = Decimal("3.141592653589793238462643383279502884197")
+PI = Decimal("3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679")
 
 
 def solid(length, width, thickness, diameter):
