@@ -55,13 +55,15 @@ def clause(r, text, correction):
             raise Conflict("Specify a single set of authorized variables")
         r.adjustable.update(name(key) for key in m[1].split("|"))
         r.labels["joint"] = True
-    elif m := match(r"available (hole diameters|holes|thicknesses|[a-z_]+) (.+)"):
+    elif m := match(r"available (?:nominal )?(?:finished )?(hole diameters|holes|thicknesses|[a-z_]+)\s*:?\s+(.+)"):
         items = [i.strip() for i in m[2].split("|")]
         last = re.fullmatch(Q, items[-1])
         if not last:
             raise Missing("labelled stock sizes")
         declare(spec, "choices", name(m[1]),
                 [i+" "+last[2] if re.fullmatch(NUMBER_PATTERN, i) else i for i in items])
+    elif m := match(r"apply independent (.+) finished[- ]diameter tolerances to the four modified holes"):
+        declare(spec, "tolerances", "hole", m[1])
     elif m := match(r"([a-z_ ]+) tolerance (.+)"):
         declare(spec, "tolerances", name(m[1]), m[2])
     elif m := match(r"(minimum|maximum) (power|energy|radial clearance|pitch_x|pitch_y) (.+)"):

@@ -1,0 +1,122 @@
+{
+  "total": 16,
+  "passed": 16,
+  "valid": 6,
+  "valid_correct": 6,
+  "false_refusals": 0,
+  "false_feasible": 0,
+  "ledger": [
+    {
+      "case": "A",
+      "expected": 9.964366170059561,
+      "observed": 9.964366170059561,
+      "passed": true,
+      "valid": true
+    },
+    {
+      "case": "B",
+      "expected": 9.97,
+      "observed": 9.97,
+      "passed": true,
+      "valid": true
+    },
+    {
+      "case": "C",
+      "expected": 9.98,
+      "observed": 9.98,
+      "passed": true,
+      "valid": true
+    },
+    {
+      "case": "D",
+      "expected": "proven_infeasible",
+      "observed": "proven_infeasible",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "C-low",
+      "expected": "proven_infeasible",
+      "observed": "proven_infeasible",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "C-high",
+      "expected": "proven_infeasible",
+      "observed": "proven_infeasible",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "fixed-condition",
+      "expected": 9.964366170059561,
+      "observed": 9.964366170059561,
+      "passed": true,
+      "valid": true
+    },
+    {
+      "case": "exact-instruction",
+      "expected": 10.0,
+      "observed": 10.0,
+      "passed": true,
+      "valid": true
+    },
+    {
+      "case": "excess-precision",
+      "expected": "unsupported_analysis",
+      "observed": "unsupported_analysis",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "clearance-roles",
+      "expected": "proven_infeasible",
+      "observed": "proven_infeasible",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "prefix-case",
+      "expected": 1000000.0,
+      "observed": 1000000.0,
+      "passed": true,
+      "valid": true
+    },
+    {
+      "case": "F",
+      "expected": "unsupported with missing inputs",
+      "observed": "unsupported with missing inputs",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "future-date",
+      "expected": "stale-evidence",
+      "observed": "stale-evidence",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "bool-revision",
+      "expected": "stale-evidence",
+      "observed": "stale-evidence",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "empty-id",
+      "expected": "stale-evidence",
+      "observed": "stale-evidence",
+      "passed": true,
+      "valid": false
+    },
+    {
+      "case": "missing-base",
+      "expected": "denied",
+      "observed": "denied",
+      "passed": true,
+      "valid": false
+    }
+  ]
+}

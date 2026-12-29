@@ -1,0 +1,107 @@
+{
+  "python": "3.12.14",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "workloads": [
+    {
+      "name": "A",
+      "candidates": 1,
+      "solver_calls": 1,
+      "first_ms": 17.0429,
+      "repeats": 100,
+      "median_ms": 0.6275,
+      "max_ms": 1.052,
+      "peak_rss_mib": 14.5
+    },
+    {
+      "name": "B",
+      "candidates": 5,
+      "solver_calls": 1,
+      "first_ms": 22.7675,
+      "repeats": 100,
+      "median_ms": 1.0699,
+      "max_ms": 2.9511,
+      "peak_rss_mib": 14.62
+    },
+    {
+      "name": "C",
+      "candidates": 5,
+      "solver_calls": 1,
+      "first_ms": 17.5482,
+      "repeats": 100,
+      "median_ms": 1.1035,
+      "max_ms": 1.7424,
+      "peak_rss_mib": 14.75
+    },
+    {
+      "name": "D",
+      "candidates": 1,
+      "solver_calls": 1,
+      "first_ms": 15.2629,
+      "repeats": 100,
+      "median_ms": 0.623,
+      "max_ms": 1.2012,
+      "peak_rss_mib": 14.62
+    },
+    {
+      "name": "E",
+      "candidates": 15,
+      "solver_calls": 1,
+      "first_ms": 19.4314,
+      "repeats": 100,
+      "median_ms": 2.5306,
+      "max_ms": 3.224,
+      "peak_rss_mib": 14.88
+    },
+    {
+      "name": "G",
+      "candidates": 4,
+      "solver_calls": 1,
+      "first_ms": 22.5703,
+      "repeats": 100,
+      "median_ms": 1.1988,
+      "max_ms": 2.2868,
+      "peak_rss_mib": 14.75
+    },
+    {
+      "name": "fit",
+      "candidates": 3,
+      "solver_calls": 1,
+      "first_ms": 12.1884,
+      "repeats": 100,
+      "median_ms": 0.4518,
+      "max_ms": 1.3807,
+      "peak_rss_mib": 14.62
+    },
+    {
+      "name": "dc",
+      "candidates": 3,
+      "solver_calls": 1,
+      "first_ms": 14.7061,
+      "repeats": 100,
+      "median_ms": 0.469,
+      "max_ms": 1.0917,
+      "peak_rss_mib": 14.62
+    },
+    {
+      "name": "stock-256",
+      "candidates": 256,
+      "solver_calls": 1,
+      "first_ms": 62.884,
+      "repeats": 5,
+      "median_ms": 31.7661,
+      "max_ms": 35.0255,
+      "peak_rss_mib": 17.0
+    },
+    {
+      "name": "stock-4096",
+      "candidates": 4096,
+      "solver_calls": 1,
+      "first_ms": 754.3566,
+      "repeats": 5,
+      "median_ms": 528.2595,
+      "max_ms": 568.6717,
+      "peak_rss_mib": 53.21
+    }
+  ]
+}

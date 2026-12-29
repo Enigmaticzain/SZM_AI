@@ -157,3 +157,29 @@ class PlateManufacturing(unittest.TestCase):
         self.assertEqual(a["changes"][0]["proposed"], 9.98)
         self.assertEqual(a["study"]["classification"], "nominally_feasible")
         self.assertIsNone(a["study"]["best_guaranteed"])
+
+    def test_labelled_drawing_and_finished_stock(self):
+        text = """Reference plate
+Length: 100 mm
+Width: 60 mm
+Thickness: 10 mm
+Four existing through-holes: 9 mm diameter
+Rectangular hole pattern: 80 mm × 40 mm
+Nominal bolt envelope: 8 mm
+Uniform unchanged plate material
+Reduce plate mass by at least 1 percent.
+Only increase the common hole diameter.
+Maximum actual permitted diameter: 10 mm.
+Available nominal finished hole diameters: 9.95 mm, 9.96 mm, 9.97 mm, 9.98 mm, 10.00 mm.
+Apply independent ±0.01 mm finished-diameter tolerances to the four modified holes."""
+        a = plan(text)
+        self.assertEqual(a["status"], "feasible", a)
+        self.assertEqual(a["changes"][0]["proposed"], 9.98)
+
+    def test_objective_and_constraint_sensitivity(self):
+        for objective, winner in [("max_clearance", 9.99), ("min_volume", 9.99), ("min_hole", 9.97)]:
+            a = plan(A, {"choices": {"hole": ["9.97 mm", "9.99 mm"]}, "objectives": [objective]})
+            self.assertEqual(a["changes"][0]["proposed"], winner)
+        result = plan("Nominal fit. Bore 10 mm. Pin 9.9 mm. Maximum radial clearance 0.1 mm. Adjust shaft.",
+                      {"choices": {"pin": ["9.82 mm", "9.99 mm", "9.98 mm"]}, "objectives": ["max_margin"]})
+        self.assertEqual(result["changes"][0]["proposed"], 9.82)

@@ -90,8 +90,11 @@ def parse(req, context, question):
     for source, text in (("context", context), ("question", question)):
         if req.family == "fit":
             text = re.sub(r"\s+and\s+(?=pin|shaft|bore|bolt|hole)", ";", text, flags=re.I)
-        text = re.sub(r"(available [a-z_ ]+ )([0-9.e+ -]+(?:,[0-9.e+ -]+)+)(?=[a-z]+\b)",
-                      lambda m: m[1]+m[2].replace(",", "|"), text, flags=re.I)
+        # Recognize a list only inside a labelled inventory. Preserve commas that
+        # separate independent clauses and keep the original request in the record.
+        def inventory_list(m):
+            return re.sub(r",\s*(?=[+-.0-9])", " | ", m[0])
+        text = re.sub(r"\bavailable (?:[^;!?\n.]|\.(?=\d))+", inventory_list, text, flags=re.I)
         # Preserve compound dimension labels when a drawing uses a line break.
         text = re.sub(r":\s*\n\s*(?=\d)", ": ", text)
         for raw in re.split(r"[,;\n!?]|\.(?!\d)", normalize_expression(text)):
@@ -147,7 +150,7 @@ def parse(req, context, question):
             if req.family == "plate":
                 if req.labels.get("joint") and match(r"(only .*|everything fixed except .*|permit .*|keep material fixed|material (?:remains )?unchanged|do not change material)"):
                     raise Conflict("Conflicting change authorization")
-                if match("a uniform plate with no additional features"):
+                if match(r"(?:reference )?plate:?|a uniform plate with no additional features"):
                     continue
                 if m := match(rf"(?:(alumini?um|steel) )?plate\s*:?\s*{L}\s*x\s*{L}\s*x\s*{Q}"):
                     mat, a, u, b, v, c, w = m.groups()
@@ -158,12 +161,12 @@ def parse(req, context, question):
                     put("width", b, v or w)
                     put("depth", c, w)
                     continue
-                if m := match(rf"(?:centered |centred )?(?:hole )?(?:centers?|pattern)\s*:?\s*{L}\s*x\s*{Q}(?: rectangular pattern)?"):
+                if m := match(rf"(?:centered |centred |rectangular )?(?:hole )?(?:centers?|pattern)\s*:?\s*{L}\s*x\s*{Q}(?: rectangular pattern)?"):
                     a, u, b, v = m.groups()
                     put("pitch_x", a, u or v)
                     put("pitch_y", b, v)
                     continue
-                if m := match(rf"(?:four|4) (?:through[- ]holes?\s*:?\s*)?{Q}(?: (?:through[- ])?holes?| diameter each)"):
+                if m := match(rf"(?:four|4) (?:existing )?(?:through[- ]holes?\s*:?\s*)?{Q}(?: (?:through[- ])?holes?| diameter(?: each)?)"):
                     put("hole", *m.groups())
                     continue
                 if m := match(rf"(?:(?:four|4) )?(?:nominal )?{Q} (?:cylindrical )?bolts?(?: shanks?)?"):
@@ -183,7 +186,7 @@ def parse(req, context, question):
                         if not re.search(r"\bat most\b", clause, re.I):
                             put("min_diameter", *m.groups())
                     continue
-                if match(r"(?:everything fixed except hole diameter|only the four existing holes may increase in diameter)"):
+                if match(r"(?:everything fixed except hole diameter|only the four existing holes may increase in diameter|only increase (?:the )?common hole diameter)"):
                     if correction:
                         req.adjustable.clear()
                         req.forbidden.discard("hole")
@@ -205,7 +208,7 @@ def parse(req, context, question):
                         req.adjustable.discard("depth")
                     req.forbidden.add("depth")
                     continue
-                if match(r"(?:material (?:remains )?unchanged|keep material fixed|do not change material)"):
+                if match(r"(?:uniform unchanged plate material|material (?:remains )?unchanged|keep material fixed|do not change material)"):
                     req.forbidden.add("material")
                     continue
                 if match("uniform plate with no additional features"):
@@ -221,8 +224,9 @@ def parse(req, context, question):
                     put("bolt", m[3], m[4])
                     label("task", "check nominal fit")
                     continue
-                fields = {"bolts?": "bolt", "change one hole to": "changed_hole",
-                          "maximum (?:hole )?diameter": "cap", "minimum (?:hole )?diameter": "min_diameter",
+                fields = {"(?:nominal )?bolts?(?: envelope)?": "bolt", "change one hole to": "changed_hole",
+                          "length": "length", "width": "width", "thickness": "depth",
+                          "maximum (?:actual )?(?:permitted )?(?:hole )?diameter": "cap", "minimum (?:hole )?diameter": "min_diameter",
                           "minimum thickness": "floor", "maximum thickness": "max_thickness",
                           "density": "density", "minimum radial clearance": "clearance",
                           "maximum mass": "weight_limit"}
