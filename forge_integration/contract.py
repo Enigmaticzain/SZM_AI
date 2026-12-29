@@ -32,7 +32,7 @@ class ProjectContext:
     as_of_date: Optional[str] = None  # ISO YYYY-MM-DD; defaults to today
 
     def reference_date(self) -> datetime.date:
-        if self.as_of_date:
+        if self.as_of_date is not None:
             return datetime.date.fromisoformat(self.as_of_date)
         return datetime.date.today()
 
@@ -67,20 +67,21 @@ class EvidenceRef:
 
     def staleness(self, project: ProjectContext) -> Optional[str]:
         """Return a reason string if this evidence is stale, else None."""
-        if self.superseded_by:
-            return f"superseded by {self.superseded_by}"
-        if self.revision < project.revision:
-            return (
-                f"evidence revision {self.revision} predates project "
-                f"revision {project.revision}"
-            )
-        if self.expires_date:
-            try:
-                expiry = datetime.date.fromisoformat(self.expires_date)
-            except ValueError:
-                return f"unparseable expiry date {self.expires_date!r}"
-            if expiry < project.reference_date():
-                return f"evidence expired {self.expires_date}"
+        if not isinstance(self.evidence_id, str) or not self.evidence_id.strip():
+            return "missing evidence identity"
+        if self.superseded_by is not None:
+            return "superseded evidence"
+        if (type(self.revision) is not int or type(project.revision) is not int
+                or self.revision < 0 or self.revision != project.revision):
+            return "evidence revision mismatch"
+        try:
+            today = project.reference_date()
+            if self.issued_date is not None and datetime.date.fromisoformat(self.issued_date) > today:
+                return "evidence not yet issued"
+            if self.expires_date is not None and datetime.date.fromisoformat(self.expires_date) < today:
+                return "evidence expired"
+        except (ValueError, TypeError):
+            return "invalid evidence or project date"
         return None
 
     def to_dict(self) -> dict:
@@ -132,6 +133,10 @@ def permission_decision(operation: str, project: ProjectContext,
                       "permissioned engineering commands and human approval.",
             "may_mutate_project": False,
         }
+    if operation in ("analyze_design", "design_change_proposal") and (
+            type(project.revision) is not int or project.revision < 0 or type(base_revision) is not int
+            or not isinstance(project.project_id, str) or not project.project_id.strip()):
+        return {"allowed": False, "reason": "Invalid project identity or revision", "may_mutate_project": False}
     if base_revision is not None and base_revision != project.revision:
         return {
             "allowed": False,

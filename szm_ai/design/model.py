@@ -41,7 +41,9 @@ class Analysis:
     def constrain(self, parameter, value, op, bound, unit):
         passed = {"=": eq, ">=": ge, "<=": le}[op](value, bound)
         self.constraints.append(dict(parameter=parameter, actual=float(value), operator=op,
-                                     bound=float(bound), unit=unit, satisfied=passed))
+                                     bound=float(bound), unit=unit, satisfied=passed,
+                                     margin=float({">=": value-bound, "<=": bound-value,
+                                                   "=": -abs(value-bound)}[op])))
         return passed
 
     def change(self, name, value):

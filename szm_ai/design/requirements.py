@@ -75,6 +75,10 @@ def family(text):
 
 
 def parse(req, context, question):
+    if req.family == "plate" and re.search(r"\b(strength|stiffness|fatigue)\b", context+" "+question, re.I):
+        req.missing.extend(["loads and load history", "supports and boundary conditions",
+                            "material properties and allowables", "validated structural analysis method"])
+        raise ValueError("Strength, stiffness and fatigue cannot be certified with a geometric model.")
     if len(context) + len(question) > 4000:
         raise ValueError("Request exceeds design input limit")
     for source, text in (("context", context), ("question", question)):
@@ -110,7 +114,9 @@ def parse(req, context, question):
                 if name in req.known and req.known[name] != q and not correction:
                     raise Conflict(f"Conflicting values for {name}. Use an explicit correction.")
                 req.known[name] = q
-                req.origins[name] = dict(kind=kind, source=source, clause=len(req.history)-1)
+                req.origins[name] = dict(kind=kind, source=source, clause=len(req.history)-1,
+                                         original=[val, unit], provenance={"confirmed": "user_supplied",
+                                         "estimate": "estimated", "assumption": "assumed"}[kind])
                 event.setdefault("parameters", []).append(name)
 
             def label(name, val):
@@ -155,6 +161,8 @@ def parse(req, context, question):
                     req.adjustable.add("hole")
                     if m[1]:
                         put("cap", *m.groups())
+                        if not re.search(r"\bat most\b", clause, re.I):
+                            put("min_diameter", *m.groups())
                     continue
                 if match(r"(?:everything fixed except hole diameter|only the four existing holes may increase in diameter)"):
                     if correction:

@@ -58,6 +58,8 @@ class ForgeIntelligenceClient:
             value = convert(float(quantity.value), quantity.unit, canonical_unit)
         except (ValueError, TypeError) as exc:
             return None, f"invalid:{name}: {exc}"
+        if not math.isfinite(value) or isinstance(quantity.value, bool):
+            return None, f"invalid:{name}: expected a finite quantity"
         if positive and value <= 0:
             return None, f"invalid:{name}: must be positive, got {value}"
         if nonnegative and value < 0:
@@ -131,7 +133,7 @@ class ForgeIntelligenceClient:
         errors: list[str] = []
         if gear_ratio is None:
             errors.append("missing:gear_ratio")
-        elif gear_ratio <= 0:
+        elif isinstance(gear_ratio, bool) or not math.isfinite(gear_ratio) or gear_ratio <= 0:
             errors.append(f"invalid:gear_ratio: must be positive, got {gear_ratio}")
         speed_rpm, err = self._quantity("input_speed", input_speed, "rpm", nonnegative=True) \
             if input_speed is not None else (None, None)
@@ -273,7 +275,7 @@ class ForgeIntelligenceClient:
     ) -> dict:
         """Route through the normal assistant and preserve the 1.0 approval boundary."""
         operation = "analyze_design"
-        if (not project.project_id or not component.component_id
+        if (not all(isinstance(k, str) and k.strip() for k in (project.project_id, component.component_id))
                 or type(project.revision) is not int or type(base_revision) is not int
                 or min(project.revision, base_revision) < 0):
             return ContractResponse(operation, "invalid", errors=["Invalid identity or revision"]).to_dict()
@@ -316,8 +318,10 @@ class ForgeIntelligenceClient:
     ) -> dict:
         operation = "design_change_proposal"
         permission = permission_decision(operation, project, proposal.base_revision)
+        if not isinstance(proposal.component_id, str) or not proposal.component_id.strip():
+            permission = {"allowed": False, "reason": "Invalid component identity", "may_mutate_project": False}
         proposal_id = hashlib.sha256(
-            f"{proposal.component_id}|{proposal.change_summary}|{project.project_id}"
+            f"{proposal.component_id}|{proposal.change_summary}|{project.project_id}|{proposal.base_revision}"
             .encode("utf-8")
         ).hexdigest()[:12]
         return {

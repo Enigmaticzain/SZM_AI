@@ -10,7 +10,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from typing import Iterable, Optional
 
 NUMBER_PATTERN = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
@@ -28,6 +28,15 @@ _TRANSLATION = str.maketrans(
 
 # canonical unit -> (dimension, factor to the dimension's base unit)
 _UNIT_DEFS: dict[str, tuple[str, float]] = {
+    # Distinct SI prefixes must be resolved before word/alias case folding.
+    "MV": ("voltage", 1e6),
+    "MA": ("current", 1e6),
+    "MN": ("force", 1e6),
+    "MJ": ("energy", 1e6),
+    "MWh": ("energy", 3.6e9),
+    "mPa": ("stress", 1e-3),
+    "mHz": ("frequency", 1e-3),
+    "mohm": ("resistance", 1e-3),
     # length
     "in": ("length", 0.0254),
     "ft": ("length", 0.3048),
@@ -363,6 +372,7 @@ def normalize_expression(text: str) -> str:
 
 
 _EXACT_CASE_UNITS: dict[str, str] = {
+    "mΩ": "mohm",
     "Nm": "N.m",
     "Nmm": "N.mm",
 }
@@ -398,9 +408,15 @@ def canonical_quantity(value: str, unit: str, target: str) -> "Quantity":
     number = Decimal(value)
     if not number.is_finite() or abs(number.adjusted()) > 30:
         raise ValueError("Input outside numeric range")
-    scaled = number * Decimal(str(_UNIT_DEFS[source][1])) / Decimal(str(_UNIT_DEFS[dest][1]))
-    if len(scaled.normalize().as_tuple().digits) > 16 and source != "rad/s":
-        raise ValueError("Excess precision for nominal design quantity")
+    # Check the supplied significand *before* context rounding. Otherwise a
+    # microscopic interference can round to an apparently exact line fit.
+    with localcontext() as ctx:
+        ctx.prec = 60
+        if len(number.normalize().as_tuple().digits) > 16:
+            raise ValueError("Excess precision for nominal design quantity")
+        scaled = number * Decimal(str(_UNIT_DEFS[source][1])) / Decimal(str(_UNIT_DEFS[dest][1]))
+        if source != "rad/s" and Decimal(str(float(scaled))) != scaled:
+            raise ValueError("Nominal quantity loses precision after conversion")
     return Quantity(float(scaled), dest)
 
 

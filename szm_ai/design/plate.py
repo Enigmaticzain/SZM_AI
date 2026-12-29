@@ -67,14 +67,10 @@ def plate(a):
         if not r.adjustable:
             raise Missing("permitted change (hole diameter or thickness)")
         if "hole" in r.adjustable:
-            if "floor" in v or "max_thickness" in v:
-                raise Conflict("Thickness is fixed. Remove thickness bounds or select thickness.")
             if "cap" not in v:
                 raise Missing("maximum hole diameter")
             optimize_holes(a, goals, v, envelope)
         else:
-            if "cap" in v or "min_diameter" in v:
-                raise Conflict("Hole size is fixed. Remove diameter bounds or select holes.")
             optimize_depth(a, goals, v)
 
     out = g.run(*goals)
@@ -231,6 +227,12 @@ def check_design(a, v, out, base, envelope):
             a.change(name, value)
         else:
             a.constrain(name, value, "=", v[name], "mm")
+            low, high = ("floor", "max_thickness") if name == "depth" else ("min_diameter", "cap")
+            if low in v and high in v and v[low] > v[high]:
+                raise Conflict("Contradictory fixed dimension limits")
+            for key, op in ((low, ">="), (high, "<=")):
+                if key in v:
+                    a.constrain("fixed "+name, value, op, v[key], "mm")
     if "bolt" in v:
         gap = (dec(d)-dec(v["bolt"]))/2
         a.constrain("radial clearance", gap, ">=", dec(v.get("clearance", 0)), "mm")
@@ -266,6 +268,10 @@ def check_design(a, v, out, base, envelope):
     violations = [c["parameter"] for c in a.constraints if not c["satisfied"]]
     if violations:
         # A violated candidate is proof only at the best endpoint for that constraint.
+        fixed_failure = any(k.startswith("fixed ") for k in violations)
+        if fixed_failure:
+            return a.finish(" ".join(lines + ["Fixed dimension violates its declared limit."]),
+                            proof="Changing the authorized variable cannot alter the fixed dimension.")
         if "diameter" in out and d != cap:
             raise Inconclusive("Failed candidate away from diameter bound.")
         if "thickness" in out and any(k != "radial clearance" for k in violations):
