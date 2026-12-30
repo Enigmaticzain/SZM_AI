@@ -10,7 +10,7 @@ From `docs/SZM_AI_PARTS.md` and `training/results/` (Tesla T4 runs,
 | Deterministic assembly (`szm_ai`) | **10/10** | then and now (v2 17/17, v3 22/22, expanded 564/564) |
 | Qwen3-4B-Instruct-2507 alone (4-bit) | 7/10 | arithmetic slip (`180×25/60 → 7.5 Wh`), double `FINAL:` lines, wrong disposition |
 | Qwen3-4B as router to part labels | 14/14 routing | language/routing is the model's strength |
-| Self-learn v2 adapter (Qwen2.5-7B lineage) | 9/10 (base 7/10) | fixed format/dispositions, still failed energy arithmetic |
+| [Self-learn v2 adapter](../training/results/selflearn_v2_20261218/README.md) (Qwen3-4B-Instruct-2507) | 9/10 (base 7/10) | fixed format/dispositions, still failed energy arithmetic |
 | Self-learn v3 adapter (Qwen3.5-9B distilled) | 9/10 (base 7/10) | fixed energy/guard, still failed interval disposition |
 
 Conclusion enforced by architecture: the model is for intent

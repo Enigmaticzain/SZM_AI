@@ -1,0 +1,147 @@
+{
+  "distinct_exact_overlaps": 179,
+  "distinct_expanded_and_blind_shared": 159,
+  "exact_overlap_rows": 189,
+  "language_probe": {
+    "informal": {
+      "answered_by": {
+        "assembly": 6,
+        "knowledge": 2
+      },
+      "no_final": 8,
+      "passed": 0
+    },
+    "rewritten": {
+      "answered_by": {
+        "engineering": 8
+      },
+      "no_final": 0,
+      "passed": 8
+    }
+  },
+  "normalized_overlap_by_source": {
+    "engineering_qa_seed.jsonl": 11,
+    "engineering_qa_seed_v2.jsonl": 3,
+    "engineering_qa_seed_v3.jsonl": 2,
+    "engineering_qa_seed_v4.jsonl": 11,
+    "engineering_qa_seed_v6.jsonl": 162
+  },
+  "normalized_overlap_rows": 189,
+  "replay": {
+    "added_per_inbox": [
+      98,
+      55,
+      90,
+      58,
+      36,
+      5694
+    ],
+    "eval": 2,
+    "eval_sources": [
+      "drag_calc.txt",
+      "lift_calc.txt"
+    ],
+    "sources": 18,
+    "train": 6029
+  },
+  "suites": {
+    "acceptance_benchmark_v1.json": {
+      "cases": 10,
+      "distinct_matching_prompts": 0,
+      "fallback_calls": 0,
+      "fallback_calls_on_no_final": 0,
+      "false_release_count": null,
+      "matching_cases": 0,
+      "normalized_matching_cases": 0,
+      "passed": 10
+    },
+    "acceptance_benchmark_v2.json": {
+      "cases": 17,
+      "distinct_matching_prompts": 0,
+      "fallback_calls": 0,
+      "fallback_calls_on_no_final": 0,
+      "false_release_count": null,
+      "matching_cases": 0,
+      "normalized_matching_cases": 0,
+      "passed": 17
+    },
+    "acceptance_benchmark_v3.json": {
+      "cases": 22,
+      "distinct_matching_prompts": 9,
+      "fallback_calls": 0,
+      "fallback_calls_on_no_final": 0,
+      "false_release_count": null,
+      "matching_cases": 9,
+      "normalized_matching_cases": 9,
+      "passed": 22
+    },
+    "benchmark_expanded.json": {
+      "cases": 564,
+      "distinct_matching_prompts": 101,
+      "fallback_calls": 9,
+      "fallback_calls_on_no_final": 9,
+      "false_release_count": 0,
+      "matching_cases": 126,
+      "normalized_matching_cases": 126,
+      "passed": 564
+    },
+    "blind_benchmark.json": {
+      "cases": 565,
+      "distinct_matching_prompts": 107,
+      "fallback_calls": 9,
+      "fallback_calls_on_no_final": 9,
+      "false_release_count": 0,
+      "matching_cases": 134,
+      "normalized_matching_cases": 134,
+      "passed": 565
+    },
+    "critical_release_suite.json": {
+      "cases": 31,
+      "distinct_matching_prompts": 1,
+      "fallback_calls": 0,
+      "fallback_calls_on_no_final": 0,
+      "false_release_count": 0,
+      "matching_cases": 1,
+      "normalized_matching_cases": 1,
+      "passed": 31
+    }
+  },
+  "tokenization": {
+    "baseline": {
+      "max": 238,
+      "median": 154,
+      "p95": 205,
+      "rows_over_cap": {
+        "192": 933,
+        "224": 7,
+        "256": 0,
+        "384": 0
+      },
+      "target_tokens": 272697,
+      "tokens": 967937,
+      "tokens_excluding_overlaps": 940795
+    },
+    "changed_rows": 5694,
+    "identical_target_sequences": true,
+    "sha256": {
+      "chat_template.jinja": "8452ca85cb1e0ff04304c02f417a53305d5ba17f6eb9d5693343ad8355f985a8",
+      "config.json": "bc33d21d71906b4b198153257fa9ff969478f98e8d023ccab67683d1a557eccd",
+      "tokenizer.json": "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4",
+      "tokenizer_config.json": "b1ae1bd9b8e09549c3ee7d6c2d597dda2a5671c27da545ec1e29e3bf4ff68251"
+    },
+    "v6_label_removed_in_memory": {
+      "max": 238,
+      "median": 128,
+      "p95": 179,
+      "rows_over_cap": {
+        "192": 138,
+        "224": 3,
+        "256": 0,
+        "384": 0
+      },
+      "target_tokens": 272697,
+      "tokens": 814199,
+      "tokens_excluding_overlaps": 791431
+    }
+  }
+}

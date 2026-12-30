@@ -15,6 +15,10 @@ safety-relevant `HOLD`/`INSUFFICIENT`. All inspection dispositions are
 > Not production-ready; pending independent review (see
 > `docs/UPGRADE_CONTINUATION.md`).
 
+[Training research for a single T4](docs/research/training-memory/README.md)
+compares 4B, 9B and 14B models, checks overlap between training and evaluation,
+and explains when to use RAM or local SSD storage during training.
+
 ## Quick start (Python core, no GPU, no network)
 
 ```bash
